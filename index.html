@@ -23,8 +23,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://dudu-life-sync.duting51.workers.dev">
   <link rel="dns-prefetch" href="https://dudu-life-sync.duting51.workers.dev">
-  <link rel="preload" href="feishu_data/dashboard_data.js?v=data-20261129-1335" as="script">
-  <link rel="preload" href="feishu_data/extra_data.js?v=extra-20261129-1335" as="script">
+  <link rel="preload" href="feishu_data/dashboard_data.js?v=data-20261129-1350" as="script">
+  <link rel="preload" href="feishu_data/extra_data.js?v=extra-20261129-1350" as="script">
   <link rel="preload" href="feishu_data/douban_data.js?v=douban-48faeaf-2" as="script">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet"></noscript>
@@ -637,6 +637,41 @@
     .inspire-action-bar {
       display: flex; gap: 8px; margin-bottom: 1.2rem; flex-wrap: wrap;
     }
+    /* 灵感宝箱 v2：输入区在上，列表左右双栏（临时任务 / 换个脑子） */
+    .inspire-input-card {
+      background: var(--card-bg); border-radius: 20px;
+      padding: 1.2rem 1.4rem; box-shadow: 0 2px 12px rgba(45,45,58,0.05);
+      display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 1.1rem;
+    }
+    .inspire-input-card .jot-area { margin: 0; min-height: 110px; }
+    .inspire-input-card .jot-tags { display: flex; gap: 10px; flex-wrap: wrap; }
+    .inspire-input-card .jot-submit-btn { width: fit-content; align-self: flex-end; }
+    .jot-tag.break { background: var(--green-light); color: #4A8A5C; border-color: rgba(168,213,186,0.5); }
+
+    .inspire-dual-board { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; margin-top: 0.2rem; align-items: start; }
+    .inspire-board {
+      background: var(--card-bg); border-radius: 20px;
+      padding: 1.1rem 1.2rem; box-shadow: 0 2px 12px rgba(45,45,58,0.05);
+      display: flex; flex-direction: column; gap: 0.7rem; min-height: 220px;
+    }
+    .inspire-board-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-weight: 700; font-size: 0.95rem; color: var(--ink);
+      padding-bottom: 0.5rem; border-bottom: 2px solid var(--yellow-bg);
+    }
+    .inspire-board-head.break { border-bottom-color: var(--green-light); }
+    .inspire-board-count {
+      font-size: 0.72rem; font-weight: 600; color: var(--ink-faint);
+      background: var(--yellow-bg); border-radius: 12px; padding: 2px 10px;
+    }
+    .inspire-board-head.break .inspire-board-count { background: var(--green-light); }
+    .inspire-board-list { display: flex; flex-direction: column; max-height: 52vh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    .inspire-board-empty { text-align: center; padding: 1.6rem 0; color: var(--ink-faint); font-size: 0.82rem; }
+    @media (max-width: 768px) {
+      .inspire-dual-board { grid-template-columns: 1fr; }
+      .inspire-board-list { max-height: none; }
+    }
+
     .inspire-action-btn {
       padding: 5px 16px; border-radius: 14px;
       border: 2px solid transparent; cursor: pointer;
@@ -2045,55 +2080,41 @@
       <div class="section-header reveal">
         <span class="section-number">💡 03</span>
         <h2 class="section-title">灵感宝箱</h2>
-        <p class="section-sub">输入：灵感 · 收获 · 情绪觉察（飞书同步） · 输出：每周 AI 复盘</p>
+        <p class="section-sub">随手记下要做的事 · 左边「临时任务」右边「换个脑子」（飞书同步）</p>
       </div>
 
-      <!-- 左右双卡片布局 -->
-      <div class="inspire-dual-layout">
-
-        <!-- ===== 左侧卡片：灵感输入区 ===== -->
-        <div class="inspire-left-card">
-          <!-- 语音输入 -->
-          <div class="jot-voice-row">
-            <button type="button" class="jot-voice-btn" id="jotVoiceBtn" title="点一下开始说话，再点一下结束"><span id="jotVoiceIcon">🎤</span> <span id="jotVoiceLabel">语音输入</span></button>
-            <span class="jot-voice-tip" id="jotVoiceTip">对着说话自动写进框里 · 没反应就换 Edge/Safari</span>
-          </div>
-
-          <!-- 输入框 -->
-          <textarea class="jot-area" id="jot-area" rows="6" placeholder="突然想到什么？随时写在这里～
-比如：下午3点和小红书约谈 · 今天有点失落 · 可以做一期孕早期焦虑缓解的内容"></textarea>
-
-          <!-- 分类按钮 -->
-          <div class="inspire-left-label">🏷️ 标记当前内容</div>
-          <div class="jot-tags">
-            <button class="jot-tag task" data-type="task" onclick="selectJotTag(this)">📋 标记为任务</button>
-            <button class="jot-tag inspiration" data-type="inspiration" onclick="selectJotTag(this)">💡 放入灵感宝箱</button>
-            <button class="jot-tag harvest" data-type="harvest" onclick="selectJotTag(this)">🌱 标记为收获</button>
-            <button class="jot-tag mood" data-type="mood" onclick="selectJotTag(this)">💭 标记为情绪</button>
-          </div>
-
-          <!-- 提交 -->
-          <button class="jot-submit-btn" id="jot-submit-btn" onclick="submitJot()">📤 提交</button>
+      <!-- 输入区（移到上方，全宽） -->
+      <div class="inspire-input-card">
+        <!-- 语音输入 -->
+        <div class="jot-voice-row">
+          <button type="button" class="jot-voice-btn" id="jotVoiceBtn" title="点一下开始说话，再点一下结束"><span id="jotVoiceIcon">🎤</span> <span id="jotVoiceLabel">语音输入</span></button>
+          <span class="jot-voice-tip" id="jotVoiceTip">对着说话自动写进框里 · 没反应就换 Edge/Safari</span>
         </div>
+        <!-- 输入框 -->
+        <textarea class="jot-area" id="jot-area" rows="6" placeholder="突然想到什么？随时写在这里～
+做事的写「临时任务」· 想放松的写「换个脑子」（洗碗、下楼打水、看个电影…）"></textarea>
+        <!-- 分类按钮 -->
+        <div class="inspire-left-label">🏷️ 标记当前内容</div>
+        <div class="jot-tags">
+          <button class="jot-tag task" data-type="task" onclick="selectJotTag(this)">📋 临时任务</button>
+          <button class="jot-tag break" data-type="break" onclick="selectJotTag(this)">🌱 换个脑子</button>
+        </div>
+        <!-- 提交 -->
+        <button class="jot-submit-btn" id="jot-submit-btn" onclick="submitJot()">📤 提交</button>
+      </div>
 
-        <!-- ===== 右侧卡片：灵感整理区 ===== -->
-        <div class="inspire-right-card">
-          <!-- 筛选 + 刷新 -->
-          <div class="inspire-filter-bar">
-            <button class="inspire-action-btn task active" data-filter="all" onclick="filterInspiration('all', this)">全部</button>
-            <button class="inspire-action-btn task" data-filter="task" onclick="filterInspiration('task', this)">📋 任务</button>
-            <button class="inspire-action-btn inspiration" data-filter="inspiration" onclick="filterInspiration('inspiration', this)">💡 灵感</button>
-            <button class="inspire-action-btn harvest" data-filter="harvest" onclick="filterInspiration('harvest', this)">🌱 收获</button>
-            <button class="inspire-action-btn mood" data-filter="mood" onclick="filterInspiration('mood', this)">💭 情绪</button>
-            <button class="inspire-refresh-btn" id="inspireRefreshBtn" onclick="refreshInspiration()">
-              <span id="inspireRefreshIcon">✦</span> 刷新
-            </button>
-          </div>
-
-          <!-- 历史记录列表 -->
-          <div id="inspirationContainer">
-            <!-- Dynamically populated -->
-          </div>
+      <!-- 左右双栏：临时任务 / 换个脑子 -->
+      <div class="inspire-dual-board">
+        <div class="inspire-board">
+          <div class="inspire-board-head"><span>📋 临时任务</span><span class="inspire-board-count" id="taskBoardCount">0 件</span></div>
+          <button class="inspire-refresh-btn" id="inspireRefreshBtn" onclick="refreshInspiration()" style="align-self:flex-start;">
+            <span id="inspireRefreshIcon">✦</span> 刷新飞书
+          </button>
+          <div class="inspire-board-list" id="taskContainer"><!-- 动态填充 --></div>
+        </div>
+        <div class="inspire-board">
+          <div class="inspire-board-head break"><span>🌱 换个脑子</span><span class="inspire-board-count" id="breakBoardCount">0 件</span></div>
+          <div class="inspire-board-list" id="breakContainer"><!-- 动态填充 --></div>
         </div>
       </div>
       <!-- 周报占位卡 -->
@@ -2551,10 +2572,10 @@
     </div>
   </section>
 
-  <script src="cloud-sync.js?v=sync-20261129-1335" defer></script>
-  <script src="feishu_data/dashboard_data.js?v=data-20261129-1335" defer></script>
-  <script src="feishu_data/extra_data.js?v=extra-20261129-1335" defer></script>
-  <script src="reminder.js?v=remind-20261129-1335" defer></script>
+  <script src="cloud-sync.js?v=sync-20261129-1350" defer></script>
+  <script src="feishu_data/dashboard_data.js?v=data-20261129-1350" defer></script>
+  <script src="feishu_data/extra_data.js?v=extra-20261129-1350" defer></script>
+  <script src="reminder.js?v=remind-20261129-1350" defer></script>
   <script src="feishu_data/douban_data.js?v=douban-48faeaf-2" defer></script>
   <script>
     // 全局错误兜底：任何脚本运行时错误都显示可见错误条，并强制显示所有内容，避免移动端白屏「打不开」
@@ -3465,7 +3486,7 @@
       const text = textarea?.value.trim();
       if (!text) return;
       const type = selectedJotType || 'inspiration';
-      const destLabel = { task: '灵感宝箱·任务', inspiration: '灵感宝箱', harvest: '收获', mood: '情绪' }[type] || '灵感宝箱';
+      const destLabel = (type === 'break') ? '换个脑子' : '临时任务';
       // 新增后强制回到「全部」筛选，确保刚写的内容一定可见（避免被某个分类筛选藏起来）
       currentInspireFilter = 'all';
       document.querySelectorAll('.inspire-action-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
@@ -3491,8 +3512,8 @@
         const newItems = parts.map((part, index) => ({
           id: `local_${now.getTime()}_${index}`,
           date: dateStr,
-          type,
-          text: part,
+          type: 'task',
+          text: (type === 'break' ? '🌱 ' : '') + part,
           done: false,
           ts: now.toISOString(),
           syncPending: true
@@ -3512,7 +3533,10 @@
       try {
         if (!window.FeishuSync) throw new Error('同步服务尚未加载');
         for (const part of parts) {
-          await window.FeishuSync.mutate({ action: 'create', type, text: part });
+          // 「换个脑子」是 task 子类：飞书仍写 E 列，用 🌱 前缀区分；不动飞书列映射
+          const feishuType = (type === 'break') ? 'task' : type;
+          const feishuText = (type === 'break' ? '🌱 ' : '') + part;
+          await window.FeishuSync.mutate({ action: 'create', type: feishuType, text: feishuText });
         }
         showToast('✅ 已加入' + destLabel + '，并同步飞书');
       } catch (error) {
@@ -3550,20 +3574,38 @@
     async function reclassifyJot(id, newType) {
       // Close all menus
       document.querySelectorAll('.reclassify-menu').forEach(m => m.style.display = 'none');
+      // v2：临时任务 / 换个脑子 都是 task，「换个脑子」用 🌱 前缀区分（飞书仍写 E 列）
+      const toBreak = (newType === 'break');
+      const curItem = findInspireItemById(id);
+      const curRaw = curItem ? String(curItem.text || '') : '';
+      const curIsBreak = /^\s*🌱/.test(curRaw);
+      const stripEmoji = (t) => String(t || '').replace(/^\s*🌱\s*/, '');
+      const addEmoji = (t) => '🌱 ' + stripEmoji(t);
 
       if (id.startsWith('live_')) {
         try {
-          await window.FeishuSync.mutate({ action: 'reclassify', id, type: newType });
+          if (curIsBreak !== toBreak && curRaw) {
+            // 前缀要变 → 用 update 改文本（不换飞书列）
+            await window.FeishuSync.mutate({ action: 'update', id, type: 'task', text: toBreak ? addEmoji(curRaw) : stripEmoji(curRaw) });
+          } else {
+            await window.FeishuSync.mutate({ action: 'reclassify', id, type: newType });
+          }
           showToast('✅ 分类已同步到飞书');
         } catch (error) {
           showToast('❌ 分类同步失败：' + error.message);
         }
       } else if (id.startsWith('local_')) {
         const jotData = (JSON.parse(localStorage.getItem('dudu_jots') || '[]')).filter(isValidJotItem);
-        const { baseId } = parseJotId(id);
+        const { baseId, index } = parseJotId(id);
         const jot = findJotByBaseId(jotData, baseId);
         if (jot) {
-          jot.type = newType;
+          const subs = splitJotText(jot.text, jot.type);
+          const target = (index >= 0 && index < subs.length) ? index : 0;
+          if (subs.length > 0) {
+            subs[target] = toBreak ? addEmoji(subs[target]) : stripEmoji(subs[target]);
+            jot.text = subs.join('\n');
+          }
+          jot.type = 'task';
           localStorage.setItem('dudu_jots', JSON.stringify(jotData));
           if (window.CloudSync) window.CloudSync.saveNow();
         }
@@ -3658,7 +3700,10 @@
     }
 
     function renderInspirations() {
-      const container = document.getElementById('inspirationContainer');
+      // v2：列表拆成左右两栏（taskContainer / breakContainer）；旧页面回退 inspirationContainer
+      const taskBox = document.getElementById('taskContainer') || document.getElementById('inspirationContainer');
+      const breakBox = document.getElementById('breakContainer');
+      const container = taskBox;
       if (!container) return;
 
       // 「已放几天」：复用提醒弹窗口径（中文日期/ISO 都认，未来日期自动归去年）
@@ -3862,8 +3907,9 @@
       // 任务/灵感：当天展示、隔天消失。「当天」按两种情形判定：
       // ① 条目本身的日期是今天（来自飞书/本地）；② 划掉动作发生在今天（doneMeta 时间戳）。
       // 满足任一，划掉后当天仍展示（带删除线）；都不满足才隔天消失。
+      // v2：灵感宝箱只展示两类任务 —— 普通 task + 🌱前缀的 break；收获/情绪/灵感数据保留但不在本板块展示
       items = items.filter(function (item) {
-        if (item.type !== 'task' && item.type !== 'inspiration') return true;
+        if (item.type !== 'task') return false;
         const isToday = item.date && item.date.indexOf(todayStr) !== -1;
         const isStruck = (item.fp && doneMap[item.fp] === true) || doneMap[item.id] === true || item.done === true ||
           (item.text && (item.text.includes('✅') || item.text.includes('~~')));
@@ -3882,7 +3928,7 @@
       // 「冒泡」排序：未划掉的任务/灵感按停留天数从久到新排前面，躺得久的每天一开网站就撞进眼里。
       // 已划掉的沉底；收获/情绪是当天快照，排在未划掉的任务/灵感之后。
       items.sort(function (a, b) {
-        var isToggle = function (it) { return it.type === 'task' || it.type === 'inspiration'; };
+        var isToggle = function (it) { return it.type === 'task'; };
         var isStruck = function (it) {
           return (it.fp && doneMap[it.fp] === true) || doneMap[it.id] === true || it.done === true ||
             (it.text && (it.text.includes('✅') || it.text.includes('~~')));
@@ -3907,19 +3953,19 @@
         'mood':       '💭 情绪'
       };
 
-      if (!items.length) {
-        container.innerHTML = '<div style="text-align:center;padding:2rem 0;color:var(--ink-faint);font-size:0.85rem;">今日暂无记录，写下一条灵感吧 🌱</div>';
-        return;
-      }
 
-      container.innerHTML = '<div class="inspire-check-list">' +
-        items.map(item => {
-          // 划线（删除线）判定：本地划掉 / 飞书划线 / 旧 ✅~~ 文本 都视为「已完成」显示划线
+      // v2：按 🌱 前缀分成两组。显示时去掉前缀（栏目头已有图标），但 id/指纹/写回仍用原文
+      const isBreak = function (it) { return /^\s*🌱/.test(String(it.text || '')); };
+      const taskItems = items.filter(function (it) { return !isBreak(it); });
+      const breakItems = items.filter(isBreak);
+
+      function renderOne(list) {
+        if (!list.length) return '<div class="inspire-board-empty">这里还是空的，写一条试试～</div>';
+        return '<div class="inspire-check-list">' + list.map(item => {
+          const displayText = String(item.text || '').replace(/^\s*🌱\s*/, '');
           const isStruck = (item.fp && doneMap[item.fp] === true) || doneMap[item.id] === true || item.done === true ||
             (item.text && (item.text.includes('✅') || item.text.includes('~~')));
-          // 任务 / 灵感带可点击的「划掉」勾选框；收获 / 情绪不遵从划掉逻辑，用隐藏占位保持布局对齐
-          const isToggle = (item.type === 'task' || item.type === 'inspiration');
-          // 未划掉的任务/灵感：次日起显示放置天数（当天=0不显示）；收获/情绪是当天快照，不显示
+          const isToggle = (item.type === 'task');
           const _age = (!isStruck && isToggle) ? _ageDays(item.ageDate || item.date) : null;
           const _ageHtml = (_age !== null && _age >= 1)
             ? `<span class="inspire-age${_age>=30?' hot':(_age>=7?' warm':'')}" title="从第一次写下那天算起">⏳ 已放 ${_age} 天</span>` : '';
@@ -3929,20 +3975,31 @@
           return `<div class="inspire-check-item ${isStruck ? 'struck' : ''}" data-id="${item.id}" data-type="${item.type}">
             ${checkHtml}
             <div class="inspire-check-body">
-              <div class="inspire-check-text ${isStruck ? 'done' : ''}">${item.text}${_ageHtml}</div>
+              <div class="inspire-check-text ${isStruck ? 'done' : ''}">${displayText}${_ageHtml}</div>
             </div>
             <div class="inspire-check-actions">
               <div class="reclassify-menu" style="display:none;position:absolute;bottom:100%;right:0;background:white;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.15);padding:8px;z-index:10;gap:4px;flex-wrap:wrap;max-width:200px;">
-                <button class="reclassify-opt task" onclick="reclassifyJot('${item.id}','task')">📋 任务</button>
-                <button class="reclassify-opt inspiration" onclick="reclassifyJot('${item.id}','inspiration')">💡 灵感</button>
-                <button class="reclassify-opt harvest" onclick="reclassifyJot('${item.id}','harvest')">🌱 收获</button>
-                <button class="reclassify-opt mood" onclick="reclassifyJot('${item.id}','mood')">💭 情绪</button>
+                <button class="reclassify-opt task" onclick="reclassifyJot('${item.id}','task')">📋 临时任务</button>
+                <button class="reclassify-opt break" onclick="reclassifyJot('${item.id}','break')">🌱 换个脑子</button>
               </div>
               <button class="reclassify-btn" onclick="showReclassifyMenu(this, '${item.id}')" title="重新分类" style="background:none;border:none;cursor:pointer;font-size:0.7rem;padding:2px 5px;border-radius:6px;color:var(--ink-faint);transition:all 0.2s;">🔄</button>
               <button onclick="deleteJot(${JSON.stringify(item.id)}, ${JSON.stringify(item.text)})" title="删除" style="background:none;border:none;cursor:pointer;font-size:0.7rem;padding:2px 5px;border-radius:6px;color:var(--ink-faint);transition:all 0.2s;">🗑️</button>
             </div>
           </div>`;
         }).join('') + '</div>';
+      }
+
+      const taskCount = document.getElementById('taskBoardCount');
+      if (taskCount) taskCount.textContent = taskItems.length + ' 件';
+      const breakCount = document.getElementById('breakBoardCount');
+      if (breakCount) breakCount.textContent = breakItems.length + ' 件';
+
+      if (breakBox) {
+        container.innerHTML = renderOne(taskItems);
+        breakBox.innerHTML = renderOne(breakItems);
+      } else {
+        container.innerHTML = renderOne(items);
+      }
     }
 
     function toggleInspireCheck(id, fpOverride, itemType, itemText, itemDate) {
