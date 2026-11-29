@@ -4,7 +4,7 @@ window.PODCASTS_DATA = {
   "list": [
     {
       "name": "嗨咻",
-      "latest": "最新单集加载中…"
+      "latest": "116. 和张家诚聊天 ｜ 别把我想得太窄，我不觉得“俗”丢人"
     },
     {
       "name": "头回当妈",
@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "悔相道之不察兮，延伫乎吾将反。回朕车以复路兮，及行迷之未远。",
-  "source": "离骚"
+  "content": "万古青天一株莲，生又如何，死又如何，从混沌中来，回混沌中去！",
+  "source": "遮天.青帝"
 };
 window.updated = {
   "name": "嗨咻",
