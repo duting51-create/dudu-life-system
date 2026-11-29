@@ -1,9 +1,9 @@
 window.DAILY_BOARD = {
-  "updated_at": "2026-11-28T01:00:44.331Z",
-  "date": "2026-11-28",
+  "updated_at": "2026-11-29T01:00:44.713Z",
+  "date": "2026-11-29",
   "source": "cloudflare-worker",
   "tasks": {
-    "date": "11月28日",
+    "date": "11月29日",
     "items": [],
     "raw_text": "",
     "tasks": [],
@@ -11,13 +11,6 @@ window.DAILY_BOARD = {
   },
   "inspirations": {
     "items": [
-      {
-        "date": "6月29日",
-        "inspiration": "",
-        "harvest": "",
-        "task": "",
-        "mood": ""
-      },
       {
         "date": "6月30日",
         "inspiration": "",
@@ -430,9 +423,16 @@ window.DAILY_BOARD = {
         "harvest": "",
         "task": "1.完善我的自媒体工作台，学习那两个 AI 博主的分享，做一下选题库、封面制作专家，尤其选题库\n2.完善一下人生系统skill的使用规则，和日常对话进行联动和分析\n3.有时间看【抹茶冰冰！】的视频，学习一下电商思路",
         "mood": ""
+      },
+      {
+        "date": "11月28日",
+        "inspiration": "",
+        "harvest": "",
+        "task": "1.电商产品图做一批，每个产品做至少15张图，下周可以直接发笔记\n2.回看提示词和做出来的图片，看看哪些描述做出来的效果好，可以让 AI 帮我总结",
+        "mood": ""
       }
     ],
-    "last_updated": "11月27日",
+    "last_updated": "11月28日",
     "today_updated": false,
     "done_map": {
       "inspiration:ima 知识库，一个共享知识库里的内容，是否可以部分开放？比如有人买读书笔记，我就只开放这几个文件夹📂，有人买产后恢复运动，我就开放相应的文件——不能隐藏文件夹，只能隐藏单个文件": true,
@@ -463,7 +463,9 @@ window.DAILY_BOARD = {
       "task:备忘录的灵感，分类做一下整理": true,
       "task:做一个教程HTML，用于后面 AI 账号做内容讲解时的展示": true,
       "task:整理一下各个微信群的信息": true,
-      "task:买一 次 性 手 套 和 烧 烤 空 气 炸 锅 烧 纸": true
+      "task:买一 次 性 手 套 和 烧 烤 空 气 炸 锅 烧 纸": true,
+      "task:完善一下人生系统skill的使用规则，和日常对话进行联动和分析": true,
+      "task:电商产品图做一批，每个产品做至少15张图，下周可以直接发笔记": true
     }
   },
   "memos": {
