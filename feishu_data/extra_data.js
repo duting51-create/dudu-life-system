@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "适量的痛苦使人喋喋不休，真正的痛苦却使人沉默。",
-  "source": "紫川"
+  "content": "君埋泉下泥销骨，我寄人间雪满头。",
+  "source": "梦微之"
 };
 window.updated = {
   "name": "嗨咻",
