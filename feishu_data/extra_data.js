@@ -4,7 +4,7 @@ window.PODCASTS_DATA = {
   "list": [
     {
       "name": "嗨咻",
-      "latest": "116. 和张家诚聊天 ｜ 别把我想得太窄，我不觉得“俗”丢人"
+      "latest": "最新单集加载中…"
     },
     {
       "name": "头回当妈",
@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "君埋泉下泥销骨，我寄人间雪满头。",
-  "source": "梦微之"
+  "content": "所谓辉煌的人生，不过是欲望的囚徒。",
+  "source": "网络"
 };
 window.updated = {
   "name": "嗨咻",
