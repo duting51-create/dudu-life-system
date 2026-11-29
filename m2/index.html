@@ -23,8 +23,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://dudu-life-sync.duting51.workers.dev">
   <link rel="dns-prefetch" href="https://dudu-life-sync.duting51.workers.dev">
-  <link rel="preload" href="../feishu_data/dashboard_data.js?v=data-20261129-1444" as="script">
-  <link rel="preload" href="../feishu_data/extra_data.js?v=extra-20261129-1444" as="script">
+  <link rel="preload" href="../feishu_data/dashboard_data.js?v=data-20261129-1450" as="script">
+  <link rel="preload" href="../feishu_data/extra_data.js?v=extra-20261129-1450" as="script">
   <link rel="preload" href="../feishu_data/douban_data.js?v=douban-48faeaf-2" as="script">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet"></noscript>
@@ -2568,10 +2568,10 @@
     </div>
   </section>
 
-  <script src="../cloud-sync.js?v=sync-20261129-1444" defer></script>
-  <script src="../feishu_data/dashboard_data.js?v=data-20261129-1444" defer></script>
-  <script src="../feishu_data/extra_data.js?v=extra-20261129-1444" defer></script>
-  <script src="../reminder.js?v=remind-20261129-1444" defer></script>
+  <script src="../cloud-sync.js?v=sync-20261129-1450" defer></script>
+  <script src="../feishu_data/dashboard_data.js?v=data-20261129-1450" defer></script>
+  <script src="../feishu_data/extra_data.js?v=extra-20261129-1450" defer></script>
+  <script src="../reminder.js?v=remind-20261129-1450" defer></script>
   <script src="../feishu_data/douban_data.js?v=douban-48faeaf-2" defer></script>
   <script>
     // 全局错误兜底：任何脚本运行时错误都显示可见错误条，并强制显示所有内容，避免移动端白屏「打不开」
@@ -3480,7 +3480,8 @@
           text: (type === 'break' ? '🌱 ' : '') + part,
           done: false,
           ts: now.toISOString(),
-          syncPending: true
+          // 换个脑子只存网站/云端，不写飞书，所以不必挂「待同步飞书」标记
+          syncPending: type !== 'break'
         }));
         newItems.reverse().forEach(item => jotData.unshift(item));
         localStorage.setItem('dudu_jots', JSON.stringify(jotData));
@@ -3494,13 +3495,17 @@
       selectedJotType = null;
 
       // 2) 再尝试写回飞书（桌面端 server.py 运行时可用）
+      // 🔥「换个脑子」是生活琐事，只存网站/云端，绝不写飞书 E 列。
+      if (type === 'break') {
+        showToast('✅ 已加入换个脑子（只存在网站，不写飞书）');
+        submitBtn.disabled = false;
+        submitBtn.textContent = '📤 提交';
+        return;
+      }
       try {
         if (!window.FeishuSync) throw new Error('同步服务尚未加载');
         for (const part of parts) {
-          // 「换个脑子」是 task 子类：飞书仍写 E 列，用 🌱 前缀区分；不动飞书列映射
-          const feishuType = (type === 'break') ? 'task' : type;
-          const feishuText = (type === 'break' ? '🌱 ' : '') + part;
-          await window.FeishuSync.mutate({ action: 'create', type: feishuType, text: feishuText });
+          await window.FeishuSync.mutate({ action: 'create', type: type, text: part });
         }
         showToast('✅ 已加入' + destLabel + '，并同步飞书');
       } catch (error) {
@@ -3805,36 +3810,15 @@
             if (!txt) return;
             const isToday = i.date && i.date.includes(todayStr);
             const fp = inspireFp(t, txt);
-            // 收获 / 情绪：仅展示「当天」；任务 / 灵感：跨天保留（未划掉就展示）
-            if (t === 'harvest' || t === 'mood') {
-              if (isToday) items.push({ id: i.id || `live_${di}`, date: i.date, type: t, text: txt, ts: i.ts, fp: fp });
-            } else {
-              items.push({ id: i.id || `live_${di}`, date: i.date, ageDate: _firstDate(i.date, txt), type: t, text: txt, done: i.done, ts: i.ts, fp: fp });
-            }
+            // 灵感宝箱只处理 task；收获/情绪已从本板块移除，不再读取对应列
+            if (t === 'harvest' || t === 'mood') return;
+            items.push({ id: i.id || `live_${di}`, date: i.date, ageDate: _firstDate(i.date, txt), type: t, text: txt, done: i.done, ts: i.ts, fp: fp });
             return;
           }
         if (hasLiveItems) return;
         // 嵌入式兜底数据为「行」结构 {date, inspiration, harvest, task, mood}
         const isToday = i.date && i.date.includes(todayStr);
-        // 收获 / 情绪：仅展示「当天」发生的，过期自动消失，不遵从「划掉」逻辑
-        if (isToday && i.harvest) {
-          const harvestParts = splitNumberedText(i.harvest);
-          harvestParts.forEach((t, hi) => {
-            const id = `feishu_h_${di}_${hi}`;
-            if (!_isFeishuDeleted(id, t)) {
-              items.push({ id, date: i.date, type: 'harvest', text: t, fp: inspireFp('harvest', t) });
-            }
-          });
-        }
-        if (isToday && i.mood) {
-          const moodParts = splitNumberedText(i.mood);
-          moodParts.forEach((t, mi) => {
-            const id = `feishu_md_${di}_${mi}`;
-            if (!_isFeishuDeleted(id, t)) {
-              items.push({ id, date: i.date, type: 'mood', text: t, fp: inspireFp('mood', t) });
-            }
-          });
-        }
+        // 收获 / 情绪已从灵感宝箱移除，不再读取 F/G 列
         // 任务 / 灵感：不按日期过滤，遵从「没划掉就继续展示」——未划掉的跨天保留
         // 用 splitJotText 分条展示（无编号时按换行拆）
         if (i.task) {
@@ -3859,11 +3843,8 @@
       localJots.forEach(j => {
         const isToday = j.date && j.date.includes(todayStr);
         const baseId = j.id || `local_${j.ts}`;
-        // 收获 / 情绪：仅当天展示，不拆条（保留长文本）
-        if (j.type === 'harvest' || j.type === 'mood') {
-          if (isToday) items.push({ id: baseId, date: j.date, type: j.type, text: j.text, ts: j.ts, fp: inspireFp(j.type, j.text) });
-          return;
-        }
+        // 收获 / 情绪已从灵感宝箱移除，本地旧数据也不再展示
+        if (j.type === 'harvest' || j.type === 'mood') return;
         // 任务 / 灵感 / 备忘：分条展示，一条一个复选框
         // 子条目 id 形如 `<父id>#<序号>`（用 # 而非 :，因为 ts 里含冒号）
         const subTexts = splitJotText(j.text, j.type);
@@ -3911,10 +3892,6 @@
         items = items.filter(i => i.type === 'task');
       } else if (currentInspireFilter === 'inspiration') {
         items = items.filter(i => i.type === 'inspiration');
-      } else if (currentInspireFilter === 'harvest') {
-        items = items.filter(i => i.type === 'harvest');
-      } else if (currentInspireFilter === 'mood') {
-        items = items.filter(i => i.type === 'mood');
       }
 
       // Load done state
@@ -3965,9 +3942,7 @@
       const typeLabelMap = {
         'task':       '📋 任务',
         'inspiration':'💡 灵感',
-        'harvest':    '🌱 收获',
         'urgent':     '📌 备忘',
-        'mood':       '💭 情绪'
       };
 
 
@@ -4036,7 +4011,9 @@
       if (window.CloudSync) window.CloudSync.saveNow();
       // 划掉 → 在飞书对应列「该条内容」上写删除线（精准到行）；飞书划线即跨设备一致的「已完成」真相源。
       // 仅用户显式划掉时才写飞书，渲染/展示绝不触发写飞书（避免重复写）。
-      if (window.FeishuSync && itemType && itemText && itemDate) {
+      // 🔥「换个脑子」只存在网站，划线不写飞书；临时任务照旧精准回写删除线。
+      const isBreakItem = /^\s*🌱/.test(String(itemText || ''));
+      if (window.FeishuSync && itemType && itemText && itemDate && !isBreakItem) {
         window.FeishuSync.mutate({ action: nowDone ? 'done' : 'undone', type: itemType, text: itemText, date: itemDate })
           .catch(function (e) { console.warn('划线同步飞书失败（本地已保留）:', e); });
       }
