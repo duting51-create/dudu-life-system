@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "万古青天一株莲，生又如何，死又如何，从混沌中来，回混沌中去！",
-  "source": "遮天.青帝"
+  "content": "适量的痛苦使人喋喋不休，真正的痛苦却使人沉默。",
+  "source": "紫川"
 };
 window.updated = {
   "name": "嗨咻",
