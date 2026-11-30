@@ -23,8 +23,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://dudu-life-sync.duting51.workers.dev">
   <link rel="dns-prefetch" href="https://dudu-life-sync.duting51.workers.dev">
-  <link rel="preload" href="feishu_data/dashboard_data.js?v=data-20261130-1638" as="script">
-  <link rel="preload" href="feishu_data/extra_data.js?v=extra-20261130-1638" as="script">
+  <link rel="preload" href="feishu_data/dashboard_data.js?v=data-20261130-1716" as="script">
+  <link rel="preload" href="feishu_data/extra_data.js?v=extra-20261130-1716" as="script">
   <link rel="preload" href="feishu_data/douban_data.js?v=douban-48faeaf-2" as="script">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet"></noscript>
@@ -2569,10 +2569,10 @@
     </div>
   </section>
 
-  <script src="cloud-sync.js?v=sync-20261130-1638" defer></script>
-  <script src="feishu_data/dashboard_data.js?v=data-20261130-1638" defer></script>
-  <script src="feishu_data/extra_data.js?v=extra-20261130-1638" defer></script>
-  <script src="reminder.js?v=remind-20261130-1638" defer></script>
+  <script src="cloud-sync.js?v=sync-20261130-1716" defer></script>
+  <script src="feishu_data/dashboard_data.js?v=data-20261130-1716" defer></script>
+  <script src="feishu_data/extra_data.js?v=extra-20261130-1716" defer></script>
+  <script src="reminder.js?v=remind-20261130-1716" defer></script>
   <script src="feishu_data/douban_data.js?v=douban-48faeaf-2" defer></script>
   <script>
     // 全局错误兜底：任何脚本运行时错误都显示可见错误条，并强制显示所有内容，避免移动端白屏「打不开」
@@ -3625,7 +3625,14 @@
         showToast('✅ 已加入' + destLabel + '，并同步飞书');
       } catch (error) {
         console.warn('飞书写入降级为本地:', error);
-        showToast('⚠️ 已加入' + destLabel + '（本机已保存，飞书稍后同步）');
+        // 🔥 11/30 关键修复：写飞书失败不再「弹个提示就结束」，入队等待下次自动补写。
+        // 否则弱网/超时/Worker 临时不可用时，条目会永久停在网站、飞书里没有。
+        for (const part of parts) {
+          if (window.FeishuSync && typeof window.FeishuSync.enqueuePending === 'function') {
+            window.FeishuSync.enqueuePending(type, part);
+          }
+        }
+        showToast('⚠️ 已加入' + destLabel + '（本机已保存，联网后自动补写飞书）');
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = '📤 提交';

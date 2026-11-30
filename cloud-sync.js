@@ -39,6 +39,8 @@
     'dudu_movies_wish',
     'dudu_movies_collect',
     'dudu_deleted_feishu_text',
+    // 🔥 11/30 写飞书失败重试队列：跨设备保存「本地已存但飞书未写成功」的条目
+    'dudu_feishu_pending',
     // 🔥 11/30 今日安排「移到明天」墓碑：归一化文本→移动日期，跨设备防止旧快照复活
     'dudu_plan_moved',
     // 🔥 11/12 v2 小巴提醒：逐条分诊动作必须跨设备，否则手机处理完电脑又弹一遍
@@ -747,6 +749,20 @@
           return;
         }
 
+        if (key === 'dudu_feishu_pending') {
+          // 待补写飞书队列：云端+本地按 id 并集，避免新设备空数组冲掉待写项。
+          var pA = Array.isArray(cloudValue) ? cloudValue : [];
+          var pB = Array.isArray(localValue) ? localValue : [];
+          var pMap = {};
+          pA.concat(pB).forEach(function (it) {
+            if (!it || !it.text) return;
+            var id = it.id || _normalizeJotText(it.text);
+            if (!pMap[id] || Number(it.ts || 0) > Number(pMap[id].ts || 0)) pMap[id] = it;
+          });
+          merged[key] = Object.keys(pMap).map(function (id) { return pMap[id]; });
+          return;
+        }
+
         merged[key] = localValue !== undefined ? localValue : cloudValue;
       });
 
@@ -1072,6 +1088,46 @@
     }).catch(function () { return null; });
   }
 
+  // ===== 🔥 11/30 写飞书失败重试队列 =====
+  // 背景：submitJot 本地保存成功但写飞书失败（弱网/超时/Worker 临时不可用）时，
+  // 旧代码只弹「稍后同步」就结束，没有任何重试，条目永久停在网站、飞书里没有。
+  // 现在失败入队（跨设备同步），每次 refresh 成功后自动补写，成功后出队。
+  function _enqueueFeishuPending(type, text) {
+    try {
+      var arr = JSON.parse(localStorage.getItem('dudu_feishu_pending') || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      var key = _normalizeJotText(text);
+      if (arr.some(function (x) { return x && _normalizeJotText(x.text) === key; })) return;
+      arr.push({ id: key, type: type || 'task', text: text, ts: Date.now() });
+      localStorage.setItem('dudu_feishu_pending', JSON.stringify(arr));
+      if (window.CloudSync) window.CloudSync.saveNow();
+    } catch (e) {}
+  }
+  function _dequeueFeishuPending(text) {
+    try {
+      var key = _normalizeJotText(text);
+      var arr = JSON.parse(localStorage.getItem('dudu_feishu_pending') || '[]');
+      var next = (Array.isArray(arr) ? arr : []).filter(function (x) { return !x || _normalizeJotText(x.text) !== key; });
+      localStorage.setItem('dudu_feishu_pending', JSON.stringify(next));
+      if (window.CloudSync) window.CloudSync.saveNow();
+    } catch (e) {}
+  }
+  function _flushFeishuPending(liveItems) {
+    var arr;
+    try { arr = JSON.parse(localStorage.getItem('dudu_feishu_pending') || '[]'); } catch (e) { return; }
+    if (!Array.isArray(arr) || !arr.length) return;
+    // 已在飞书里的（按归一化文本匹配）直接出队，避免重复写入
+    var liveTexts = {};
+    (liveItems || []).forEach(function (it) { if (it && it.text) liveTexts[_normalizeJotText(it.text)] = true; });
+    arr.forEach(function (it) {
+      if (!it || !it.text) return;
+      if (liveTexts[_normalizeJotText(it.text)]) { _dequeueFeishuPending(it.text); return; }
+      _workerFeishu('POST', { action: 'create', type: it.type || 'task', text: it.text })
+        .then(function (wres) { if (wres.ok) _dequeueFeishuPending(it.text); })
+        .catch(function () {});
+    });
+  }
+
   var FeishuSync = {
     // 🔥 11/26 修复：原本这里是空壳，从不读飞书实时数据。前端 renderInspirations 一直在读
     // window.LIVE_INSPIRATIONS_DATA，但全项目没有一处给它赋值 —— 网站只能显示静态
@@ -1085,6 +1141,7 @@
         // API 明确返回成功（哪怕空列表）才覆盖，确保删除最后一条也能同步；
         // 网络/解析失败走 catch，保留已有数据不被冲掉。
         window.LIVE_INSPIRATIONS_DATA = { items: items };
+        try { _flushFeishuPending(items); } catch (e) {}  // 🔥 自动补写之前失败的飞书写入
         try { if (typeof window.renderInspirations === 'function') window.renderInspirations(); } catch (e) {}
         try { if (window.DuduReminder && typeof window.DuduReminder.refresh === 'function') window.DuduReminder.refresh(); } catch (e) {}
         return { status: 'ok', items: items, via: 'worker' };
@@ -1102,12 +1159,12 @@
           ? _postLocalFeishu('/api/write-inspiration', { type: type, text: text })
           : Promise.resolve({ ok: false, unreachable: true, data: {} });
         return localCreate.then(function (res) {
-          if (res.ok) return { status: 'ok', via: 'local' };
+          if (res.ok) { _dequeueFeishuPending(text); return { status: 'ok', via: 'local' }; }
           // 关键：Worker 失败必须抛错，让调用方提示「飞书稍后同步」，
           // 绝不再假装成功（假成功正是内容悄悄丢失的根源）。
           return _workerFeishu('POST', { action: 'create', type: type, text: text })
             .then(function (wres) {
-              if (wres.ok) return { status: 'ok', via: 'worker' };
+              if (wres.ok) { _dequeueFeishuPending(text); return { status: 'ok', via: 'worker' }; }
               throw new Error((wres.data && wres.data.message) || '飞书写入失败');
             });
         });
@@ -1149,5 +1206,6 @@
 
   CloudSync._interceptLocalStorage();
   window.CloudSync = CloudSync;
+  FeishuSync.enqueuePending = _enqueueFeishuPending;
   window.FeishuSync = FeishuSync;
 })();
