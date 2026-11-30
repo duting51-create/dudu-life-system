@@ -1148,6 +1148,49 @@
     });
   }
 
+  // 🔥 11/30 修复：用户主动点「刷新飞书」时，以飞书的划线状态校准本地完成态。
+  // 过去 refresh() 只替换 LIVE_INSPIRATIONS_DATA 并重渲染，本地 dudu_inspire_done
+  // 里的旧 true 一直留着 → 飞书明明没划线，网站却显示已完成，越刷新越错。
+  // ⚠️ 只写 false/true 并盖新时间戳，不能 delete key：云端合并在 cloudTime 更新时
+  //    会用云端的 true 顶回来（删除墓碑必须显式写值）。
+  function _reconcileDoneWithFeishu(items) {
+    if (!Array.isArray(items) || !items.length) return false;
+    var doneKey = 'dudu_inspire_done';
+    var metaKey = 'dudu_inspire_done_meta';
+    var doneMap, metaMap;
+    try { doneMap = JSON.parse(localStorage.getItem(doneKey) || '{}'); } catch (e) { doneMap = {}; }
+    try { metaMap = JSON.parse(localStorage.getItem(metaKey) || '{}'); } catch (e) { metaMap = {}; }
+    if (!doneMap || typeof doneMap !== 'object') doneMap = {};
+    if (!metaMap || typeof metaMap !== 'object') metaMap = {};
+    var live = {};
+    items.forEach(function (it) {
+      if (!it || !it.text) return;
+      live[_normalizeJotText(it.text)] = it.done === true;
+    });
+    var changed = false;
+    var now = Date.now();
+    Object.keys(doneMap).forEach(function (k) {
+      var colon = k.indexOf(':');
+      if (colon < 0) return;
+      var n = _normalizeJotText(k.slice(colon + 1));
+      if (!n || !(n in live)) return;
+      var want = live[n];
+      if (doneMap[k] !== want) {
+        doneMap[k] = want;
+        metaMap[k] = now;
+        changed = true;
+      }
+    });
+    if (changed) {
+      try {
+        localStorage.setItem(doneKey, JSON.stringify(doneMap));
+        localStorage.setItem(metaKey, JSON.stringify(metaMap));
+        if (window.CloudSync && typeof window.CloudSync.saveNow === 'function') window.CloudSync.saveNow();
+      } catch (e) {}
+    }
+    return changed;
+  }
+
   var FeishuSync = {
     // 🔥 11/26 修复：原本这里是空壳，从不读飞书实时数据。前端 renderInspirations 一直在读
     // window.LIVE_INSPIRATIONS_DATA，但全项目没有一处给它赋值 —— 网站只能显示静态
@@ -1162,6 +1205,9 @@
         // 网络/解析失败走 catch，保留已有数据不被冲掉。
         window.LIVE_INSPIRATIONS_DATA = { items: items };
         try { _flushFeishuPending(items); } catch (e) {}  // 🔥 自动补写之前失败的飞书写入
+        // 🔥 11/30：仅「主动刷新」时以飞书划线为准校准本地完成态；
+        // 自动轮询不校准，避免刚划掉、Worker 还没写完时被旧快照复活。
+        try { if (notify === true) _reconcileDoneWithFeishu(items); } catch (e) {}
         try { if (typeof window.renderInspirations === 'function') window.renderInspirations(); } catch (e) {}
         try { if (window.DuduReminder && typeof window.DuduReminder.refresh === 'function') window.DuduReminder.refresh(); } catch (e) {}
         return { status: 'ok', items: items, via: 'worker' };
@@ -1221,12 +1267,12 @@
   FeishuSync.enqueuePending = _enqueueFeishuPending;
   window.FeishuSync = FeishuSync;
 
-  // 🔥 11/30 一次性迁移：清除「新增即划线」bug 污染到本机的完成态。
-  // 根因：飞书 E 列遗留整格删除线 → 静态 done_map 把这 5 条标成已完成 →
-  // 页面加载时合并进 localStorage。云端与静态数据已修，这里清掉本机残留。
+  // 🔥 11/30 v2 一次性迁移：清除「新增即划线」bug 污染到本机的完成态。
+  // v1 只 delete key —— 云端仍为 true 且时间戳更新，_merge 时又把 true 顶回来。
+  // 因此改为显式写 done=false + 新时间戳，确保跨设备合并后仍是「未完成」。
   (function () {
     try {
-      if (localStorage.getItem('dudu_strike_fix_20261130')) return;
+      if (localStorage.getItem('dudu_strike_fix_20261130b')) return;
       var bad = [
         '电商号的笔记，在写作台按照产品归类，不然标题太长根本看不到是什么东西，这个产品归类文件名后续也可以改或者删',
         '寻找跨设备（Mac 和华为手机）同步图片文案的方法——找到了，微信输入法的跨设备',
@@ -1242,6 +1288,7 @@
       }
       var badNorm = bad.map(normText);
       var changed = false;
+      var now = Date.now();
       ['dudu_inspire_done', 'dudu_inspire_done_meta'].forEach(function (key) {
         var obj;
         try { obj = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { return; }
@@ -1251,13 +1298,18 @@
           var n = normText(body);
           if (!n) return;
           if (badNorm.some(function (b) { return n === b || n.indexOf(b) >= 0; })) {
-            delete obj[k];
-            changed = true;
+            if (key === 'dudu_inspire_done') {
+              if (obj[k] !== false) changed = true;
+              obj[k] = false;
+            } else {
+              obj[k] = now;
+              changed = true;
+            }
           }
         });
-        if (changed) localStorage.setItem(key, JSON.stringify(obj));
+        localStorage.setItem(key, JSON.stringify(obj));
       });
-      localStorage.setItem('dudu_strike_fix_20261130', '1');
+      localStorage.setItem('dudu_strike_fix_20261130b', '1');
       if (changed && typeof CloudSync.saveNow === 'function') CloudSync.saveNow();
     } catch (e) {}
   })();
