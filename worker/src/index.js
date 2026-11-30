@@ -560,9 +560,16 @@ async function mutateInspiration(env, body) {
     assertType(type);
     if (!text) throw new Error("内容不能为空");
     const config = TYPE_CONFIG[type];
-    const lines = parseLines(row[config.index]);
-    lines.push(storedText(type, text));
-    await updateCell(env, token, config.column, rowNumber, serializeLines(lines));
+    // 🔥 11/30 修复「新增条目自动划线」：
+    // 过去用 updateCell 写纯文本，会丢掉已有行的逐段删除线；更糟的是单元格里
+    // 历史遗留的整格 line-through 样式不会被清除，新增行跟着一起显示划线。
+    // 改为 writeLinesRich：保留旧行各自的 struck 状态，新行明确 struck:false。
+    const lines = getColumnLinesWithStyle(row[config.index]).map((l) => ({
+      text: stripLeadingNumber(l.raw),
+      struck: l.struck === true,
+    }));
+    lines.push({ text: storedText(type, text), struck: false });
+    await writeLinesRich(env, token, config.column, rowNumber, lines);
     return {
       item: {
         id: `live_${rowNumber}_${config.column}_${lines.length - 1}`,

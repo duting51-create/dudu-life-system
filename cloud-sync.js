@@ -1112,6 +1112,26 @@
       if (window.CloudSync) window.CloudSync.saveNow();
     } catch (e) {}
   }
+  // Worker 不可达时的本地兜底（仅页面自身在本地时尝试 server.py）
+  function _localCreateFallback(type, text) {
+    if (!_canUseLocalFeishu()) {
+      return Promise.reject(new Error('飞书写入失败（Worker 与本地服务均不可用）'));
+    }
+    return _postLocalFeishu('/api/write-inspiration', { type: type, text: text })
+      .then(function (res) {
+        if (res.ok) return { status: 'ok', via: 'local' };
+        throw new Error((res.data && res.data.message) || '飞书写入失败');
+      });
+  }
+  function _localStrikeFallback(action, type, text, date) {
+    if (!_canUseLocalFeishu()) return Promise.resolve({ status: 'ok', deferred: true });
+    return _postLocalFeishu('/api/strike-inspiration', {
+      type: type, text: text, date: date, struck: action === 'done'
+    }).then(function (res) {
+      return res.ok ? { status: 'ok', via: 'local' } : { status: 'ok', deferred: true };
+    });
+  }
+
   function _flushFeishuPending(liveItems) {
     var arr;
     try { arr = JSON.parse(localStorage.getItem('dudu_feishu_pending') || '[]'); } catch (e) { return; }
@@ -1152,41 +1172,33 @@
     mutate: function (payload) {
       var action = (payload && payload.action) || 'create';
 
+      // 🔥 11/30 修复「新增一条就自动划线」：
+      // 本地 server.py → lark-cli +cells-set 写富文本时，会把首段样式提升成整格
+      // cell_styles.font_line='line-through'，且增量写入无法清除。结果后来新增的行
+      // 在飞书里整格显示划线。改为 Worker 优先（飞书原生 API 写逐段 segmentStyle，
+      // 新行明确 struck:false），本地 lark-cli 只作为 Worker 不可达时的兜底。
       if (action === 'create') {
         var type = payload.type || 'inspiration';
         var text = payload.text;
-        var localCreate = _canUseLocalFeishu()
-          ? _postLocalFeishu('/api/write-inspiration', { type: type, text: text })
-          : Promise.resolve({ ok: false, unreachable: true, data: {} });
-        return localCreate.then(function (res) {
-          if (res.ok) { _dequeueFeishuPending(text); return { status: 'ok', via: 'local' }; }
-          // 关键：Worker 失败必须抛错，让调用方提示「飞书稍后同步」，
-          // 绝不再假装成功（假成功正是内容悄悄丢失的根源）。
-          return _workerFeishu('POST', { action: 'create', type: type, text: text })
-            .then(function (wres) {
-              if (wres.ok) { _dequeueFeishuPending(text); return { status: 'ok', via: 'worker' }; }
-              throw new Error((wres.data && wres.data.message) || '飞书写入失败');
-            });
-        });
+        return _workerFeishu('POST', { action: 'create', type: type, text: text })
+          .then(function (wres) {
+            if (wres.ok) { _dequeueFeishuPending(text); return { status: 'ok', via: 'worker' }; }
+            return _localCreateFallback(type, text);
+          });
       }
 
       if (action === 'done' || action === 'undone') {
         var strikeType = payload.type;
         var strikeText = payload.text;
-        var localStrike = _canUseLocalFeishu()
-          ? _postLocalFeishu('/api/strike-inspiration', {
-              type: strikeType, text: strikeText, date: payload.date, struck: action === 'done'
-            })
-          : Promise.resolve({ ok: false, unreachable: true, data: {} });
-        return localStrike.then(function (res) {
-          if (res.ok) return { status: 'ok', via: 'local' };
-          return _workerResolveItemId(strikeType, strikeText).then(function (id) {
-            // 匹配不到（例如条目不是今天的）就保持本地态，不阻塞划掉交互
-            if (!id) return { status: 'ok', deferred: true };
+        return _workerResolveItemId(strikeType, strikeText).then(function (id) {
+          if (id) {
             return _workerFeishu('POST', { action: action, id: id }).then(function (wres) {
-              return wres.ok ? { status: 'ok', via: 'worker' } : { status: 'ok', deferred: true };
+              if (wres.ok) return { status: 'ok', via: 'worker' };
+              return _localStrikeFallback(action, strikeType, strikeText, payload.date);
             });
-          });
+          }
+          // 匹配不到（例如条目不是今天的）用本地按日期+文本兜底，仍不阻塞划掉交互
+          return _localStrikeFallback(action, strikeType, strikeText, payload.date);
         });
       }
 
@@ -1208,4 +1220,45 @@
   window.CloudSync = CloudSync;
   FeishuSync.enqueuePending = _enqueueFeishuPending;
   window.FeishuSync = FeishuSync;
+
+  // 🔥 11/30 一次性迁移：清除「新增即划线」bug 污染到本机的完成态。
+  // 根因：飞书 E 列遗留整格删除线 → 静态 done_map 把这 5 条标成已完成 →
+  // 页面加载时合并进 localStorage。云端与静态数据已修，这里清掉本机残留。
+  (function () {
+    try {
+      if (localStorage.getItem('dudu_strike_fix_20261130')) return;
+      var bad = [
+        '电商号的笔记，在写作台按照产品归类，不然标题太长根本看不到是什么东西，这个产品归类文件名后续也可以改或者删',
+        '寻找跨设备（Mac 和华为手机）同步图片文案的方法——找到了，微信输入法的跨设备',
+        '整理写好的 IP 号图片和文案，编辑保存到草稿箱，同时更新排期表',
+        '把网友分享的屏蔽词整理到文档也投喂给 AI，消化一下，可以用来起标题',
+        '把新做的IP 号选题，图片下载，排期整理编辑好'
+      ];
+      function normText(t) {
+        return String(t == null ? '' : t)
+          .replace(/^\s*\d+\s*[.、：:）)\-]\s*/, '')
+          .replace(/\s+/g, '')
+          .trim();
+      }
+      var badNorm = bad.map(normText);
+      var changed = false;
+      ['dudu_inspire_done', 'dudu_inspire_done_meta'].forEach(function (key) {
+        var obj;
+        try { obj = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { return; }
+        if (!obj || typeof obj !== 'object') return;
+        Object.keys(obj).forEach(function (k) {
+          var body = k.indexOf(':') >= 0 ? k.slice(k.indexOf(':') + 1) : k;
+          var n = normText(body);
+          if (!n) return;
+          if (badNorm.some(function (b) { return n === b || n.indexOf(b) >= 0; })) {
+            delete obj[k];
+            changed = true;
+          }
+        });
+        if (changed) localStorage.setItem(key, JSON.stringify(obj));
+      });
+      localStorage.setItem('dudu_strike_fix_20261130', '1');
+      if (changed && typeof CloudSync.saveNow === 'function') CloudSync.saveNow();
+    } catch (e) {}
+  })();
 })();
