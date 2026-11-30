@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "色彩和形式的和谐，从严格意义上说必须以触及人类灵魂的原则作为唯一基础。",
-  "source": "论艺术的精神"
+  "content": "一切已失去，不可以再追。",
+  "source": "梦伴"
 };
 window.updated = {
   "name": "嗨咻",
