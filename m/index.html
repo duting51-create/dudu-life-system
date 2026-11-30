@@ -23,8 +23,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://dudu-life-sync.duting51.workers.dev">
   <link rel="dns-prefetch" href="https://dudu-life-sync.duting51.workers.dev">
-  <link rel="preload" href="../feishu_data/dashboard_data.js?v=data-20261130-1130" as="script">
-  <link rel="preload" href="../feishu_data/extra_data.js?v=extra-20261130-1130" as="script">
+  <link rel="preload" href="../feishu_data/dashboard_data.js?v=data-20261130-1137" as="script">
+  <link rel="preload" href="../feishu_data/extra_data.js?v=extra-20261130-1137" as="script">
   <link rel="preload" href="../feishu_data/douban_data.js?v=douban-48faeaf-2" as="script">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet"></noscript>
@@ -2568,10 +2568,10 @@
     </div>
   </section>
 
-  <script src="../cloud-sync.js?v=sync-20261130-1130" defer></script>
-  <script src="../feishu_data/dashboard_data.js?v=data-20261130-1130" defer></script>
-  <script src="../feishu_data/extra_data.js?v=extra-20261130-1130" defer></script>
-  <script src="../reminder.js?v=remind-20261130-1130" defer></script>
+  <script src="../cloud-sync.js?v=sync-20261130-1137" defer></script>
+  <script src="../feishu_data/dashboard_data.js?v=data-20261130-1137" defer></script>
+  <script src="../feishu_data/extra_data.js?v=extra-20261130-1137" defer></script>
+  <script src="../reminder.js?v=remind-20261130-1137" defer></script>
   <script src="../feishu_data/douban_data.js?v=douban-48faeaf-2" defer></script>
   <script>
     // 全局错误兜底：任何脚本运行时错误都显示可见错误条，并强制显示所有内容，避免移动端白屏「打不开」
@@ -3127,20 +3127,28 @@
       const list = document.getElementById('today-tasks-list');
       if (!list) return;
 
-      // Update card header with today's date and edit button
+      // 🔥 11/30 修复：今日安排卡片的标题结构是 .todo-sub-header + .todo-sub-title，
+      // 旧代码找的是 .card-badge（本卡片里根本不存在），所以「＋新增」一直是死代码、从未显示。
+      // 这里直接在今日安排自己的标题栏追加按钮容器，不碰长期任务卡片。
       const card = list.closest('.app-card');
       if (card) {
-        const dateLabel = card.querySelector('.card-badge');
-        if (dateLabel) {
+        const header = card.querySelector('.todo-sub-header');
+        if (header) {
+          let actions = header.querySelector('.plan-header-actions');
+          if (!actions) {
+            actions = document.createElement('span');
+            actions.className = 'plan-header-actions';
+            actions.style.cssText = 'margin-left:auto;display:inline-flex;align-items:center;gap:8px;';
+            header.appendChild(actions);
+          }
           const dateStr = TASKS_DATA?.date || new Date().toLocaleDateString('zh-CN', {month:'numeric',day:'numeric'}) + '日';
-          dateLabel.innerHTML = `📋 今日安排 <span style="font-size:0.65rem;color:var(--ink-faint);margin-left:6px;">${dateStr}</span>
-            <button onclick="addPlanTask()" title="新增一条今日安排（同步飞书）" style="background:none;border:none;cursor:pointer;font-size:0.78rem;margin-left:6px;opacity:0.6;transition:opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.6'">＋新增</button>
-            <button onclick="openTaskEditor()" title="手动编辑任务" style="background:none;border:none;cursor:pointer;font-size:0.72rem;margin-left:6px;opacity:0.5;transition:opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.5'">✏️</button>`;
+          actions.innerHTML = `<span style="font-size:0.65rem;color:var(--ink-faint);">${dateStr}</span>
+            <button onclick="addPlanTask()" title="新增一条今日安排（同步飞书）" style="background:none;border:none;cursor:pointer;font-size:0.75rem;color:var(--purple);padding:2px 4px;white-space:nowrap;">＋新增</button>`;
         }
       }
 
       if (!tasks.length) {
-        list.innerHTML = `<div class="todo-item"><div class="todo-check"></div><div><p class="todo-text" style="color:var(--ink-faint);font-size:0.85rem;">今日暂无安排 · 点击右上角 ✏️ 手动添加</p></div></div>`;
+        list.innerHTML = `<div class="todo-item"><div class="todo-check"></div><div><p class="todo-text" style="color:var(--ink-faint);font-size:0.85rem;">今日暂无安排 · 点击右上角 ＋新增</p></div></div>`;
         return;
       }
 
