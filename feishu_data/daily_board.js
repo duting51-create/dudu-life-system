@@ -1,23 +1,78 @@
 window.DAILY_BOARD = {
-  "updated_at": "2026-11-29T01:00:44.713Z",
-  "date": "2026-11-29",
+  "updated_at": "2026-11-30T01:00:43.142Z",
+  "date": "2026-11-30",
   "source": "cloudflare-worker",
   "tasks": {
-    "date": "11月29日",
-    "items": [],
-    "raw_text": "",
-    "tasks": [],
-    "raw_tasks_text": ""
+    "date": "11月30日",
+    "items": [
+      {
+        "text": "在自媒体工作台，安排 AI员工去写写3条口播脚本，去Obsidian编辑润色好",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "text": "尽量在自媒体工作台操作整个流程，让它变得好用",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "text": "化淡妆录一条口播，看看会遇到哪些问题",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "text": "回看提示词和做出来的图片，看看哪些描述做出来的效果好，可以让 AI 帮我总结",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "text": "电商号发布9篇笔记（做好定时发布）",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      }
+    ],
+    "raw_text": "1.在自媒体工作台，安排 AI员工去写写3条口播脚本，去Obsidian编辑润色好\n2.尽量在自媒体工作台操作整个流程，让它变得好用\n3.化淡妆录一条口播，看看会遇到哪些问题\n4.回看提示词和做出来的图片，看看哪些描述做出来的效果好，可以让 AI 帮我总结\n5.电商号发布9篇笔记（做好定时发布）",
+    "tasks": [
+      {
+        "text": "在自媒体工作台，安排 AI员工去写写3条口播脚本，去Obsidian编辑润色好",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "text": "尽量在自媒体工作台操作整个流程，让它变得好用",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "text": "化淡妆录一条口播，看看会遇到哪些问题",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "text": "回看提示词和做出来的图片，看看哪些描述做出来的效果好，可以让 AI 帮我总结",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "text": "电商号发布9篇笔记（做好定时发布）",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      }
+    ],
+    "raw_tasks_text": "1.在自媒体工作台，安排 AI员工去写写3条口播脚本，去Obsidian编辑润色好\n2.尽量在自媒体工作台操作整个流程，让它变得好用\n3.化淡妆录一条口播，看看会遇到哪些问题\n4.回看提示词和做出来的图片，看看哪些描述做出来的效果好，可以让 AI 帮我总结\n5.电商号发布9篇笔记（做好定时发布）"
   },
   "inspirations": {
     "items": [
-      {
-        "date": "6月30日",
-        "inspiration": "",
-        "harvest": "",
-        "task": "",
-        "mood": ""
-      },
       {
         "date": "7月1日",
         "inspiration": "",
@@ -142,7 +197,7 @@ window.DAILY_BOARD = {
         "inspiration": "",
         "harvest": "孕期知识库是我的第一个产品，不一定是我人生唯一产品",
         "task": "1.买山药粉\n2.确认一下 AI 资讯数据来源和已发布笔记数据是否正确",
-        "mood": ""
+        "mood": "https://developers.weixin.qq.com/miniprogram/dev/framework/"
       },
       {
         "date": "8月1日",
@@ -425,15 +480,22 @@ window.DAILY_BOARD = {
         "mood": ""
       },
       {
-        "date": "11月28日",
+        "date": "11月29日",
         "inspiration": "",
         "harvest": "",
         "task": "1.电商产品图做一批，每个产品做至少15张图，下周可以直接发笔记\n2.回看提示词和做出来的图片，看看哪些描述做出来的效果好，可以让 AI 帮我总结",
         "mood": ""
+      },
+      {
+        "date": "11月30日",
+        "inspiration": "",
+        "harvest": "",
+        "task": "1.电商号的笔记，在写作台按照产品归类，不然标题太长根本看不到是什么东西，这个产品归类文件名后续也可以改或者删",
+        "mood": ""
       }
     ],
-    "last_updated": "11月28日",
-    "today_updated": false,
+    "last_updated": "11月30日",
+    "today_updated": true,
     "done_map": {
       "inspiration:ima 知识库，一个共享知识库里的内容，是否可以部分开放？比如有人买读书笔记，我就只开放这几个文件夹📂，有人买产后恢复运动，我就开放相应的文件——不能隐藏文件夹，只能隐藏单个文件": true,
       "inspiration:3️⃣自己制作一套提示词/skills，这个要实操一下": true,
@@ -462,8 +524,7 @@ window.DAILY_BOARD = {
       "task:把账号信息和数据整理到表格，每周进行数据分析，当成工作来做": true,
       "task:备忘录的灵感，分类做一下整理": true,
       "task:做一个教程HTML，用于后面 AI 账号做内容讲解时的展示": true,
-      "task:整理一下各个微信群的信息": true,
-      "task:买一 次 性 手 套 和 烧 烤 空 气 炸 锅 烧 纸": true,
+      "task:完善我的自媒体工作台，学习那两个 AI 博主的分享，做一下选题库、封面制作专家，尤其选题库": true,
       "task:完善一下人生系统skill的使用规则，和日常对话进行联动和分析": true,
       "task:电商产品图做一批，每个产品做至少15张图，下周可以直接发笔记": true
     }
