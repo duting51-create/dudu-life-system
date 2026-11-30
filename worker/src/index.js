@@ -442,6 +442,61 @@ async function readTodayInspirations(env) {
   };
 }
 
+// ===== 今日安排（C 列 = index 2）专用：格式「1.任务 / ✅1.任务 / ❌1.任务」 =====
+// 归一化任务文本：去掉 ✅/❌ 与行首编号，用于跨数据源匹配（与前端 cleanTaskText 一致）。
+function planLineText(raw) {
+  return String(raw == null ? '' : raw)
+    .replace(/[✅❌]/g, '')
+    .replace(/^\s*\d+[.、：:）)\-\s]+/, '')
+    .trim();
+}
+// 解析 C 列单元格为 [{raw, text}]，raw 保留原始行（含标记），text 为归一化文本。
+function parsePlanCell(value) {
+  const text = cellText(value);
+  if (!text) return [];
+  return text.split("\n").map((l) => l.trim()).filter(Boolean).map((raw) => ({
+    raw,
+    text: planLineText(raw),
+  }));
+}
+// 重建 C 列：保留每行的 ✅/❌ 前缀，按当前顺序重新编号。
+function reindexPlanLines(lines) {
+  return lines.map((line, i) => {
+    let raw = String(line.raw == null ? '' : line.raw).trim();
+    let prefix = '';
+    const marked = /^([✅❌]\s*)/.exec(raw);
+    if (marked) { prefix = marked[1]; raw = raw.slice(marked[0].length); }
+    raw = raw.replace(/^\s*\d+[.、：:）)\-\s]+/, '').trim();
+    return prefix + (i + 1) + '.' + raw;
+  }).join('\n');
+}
+// 按指定日期找行（dateCellMatches 只认今天；这里要找「明天」）。
+function findRowByDate(rows, date) {
+  for (let i = 0; i < rows.length; i += 1) {
+    if (!rows[i] || !rows[i].length) continue;
+    const v = rows[i][0];
+    if (typeof v === 'number') {
+      const d = new Date(Date.UTC(1899, 11, 30 + Math.trunc(v)));
+      if (d.getUTCFullYear() === date.year && d.getUTCMonth() + 1 === date.month && d.getUTCDate() === date.day) {
+        return { rowNumber: i + 1, row: rows[i] };
+      }
+    } else {
+      const text = cellText(v);
+      const patterns = [
+        `${date.month}月${date.day}日`, `${date.month}/${date.day}`,
+        `${date.year}-${String(date.month).padStart(2, '0')}-${String(date.day).padStart(2, '0')}`,
+        `${date.year}/${date.month}/${date.day}`,
+      ];
+      if (patterns.some((pt) => text.includes(pt))) return { rowNumber: i + 1, row: rows[i] };
+    }
+  }
+  return null;
+}
+function shanghaiNextDay(date) {
+  const d = new Date(Date.UTC(date.year, date.month - 1, date.day + 1));
+  return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
+}
+
 function assertType(type) {
   if (!TYPE_CONFIG[type]) throw new Error(`不支持的分类：${type}`);
 }
@@ -461,6 +516,43 @@ async function mutateInspiration(env, body) {
   const token = await getTenantToken(env);
   const rows = await readSheet(env, token);
   const { rowNumber, row, today } = findTodayRow(rows);
+
+  // 🔥 11/30 新需求：今日安排（C 列计划任务）的「新增 / 移到明天」。
+  // 这两个动作直接操作 C 列，不经过 TYPE_CONFIG（D/E/F/G 是灵感宝箱，互不干扰）。
+  if (action === "create-plan") {
+    const text = String(body.text || "").trim();
+    if (!text) throw new Error("内容不能为空");
+    const lines = parsePlanCell(row[2]);
+    lines.push({ raw: text, text: planLineText(text) });
+    await updateCell(env, token, "C", rowNumber, reindexPlanLines(lines));
+    return {
+      item: {
+        text,
+        date: `${today.month}月${today.day}日`,
+        sourceIndex: lines.length - 1,
+      },
+    };
+  }
+
+  if (action === "move-plan") {
+    const text = String(body.text || "").trim();
+    if (!text) throw new Error("内容不能为空");
+    const norm = planLineText(text);
+    // 先确认明天那一行存在，避免「今天删成功、明天写失败」导致任务丢失。
+    const next = shanghaiNextDay(today);
+    const nextRow = findRowByDate(rows, next);
+    if (!nextRow) throw new Error(`飞书里没有找到明天（${next.month}月${next.day}日）的日期行`);
+    const todayLines = parsePlanCell(row[2]);
+    const idx = todayLines.findIndex((l) => planLineText(l.raw) === norm);
+    if (idx < 0) throw new Error("今天的任务里没有找到这条，请刷新后重试");
+    const moved = todayLines[idx];
+    todayLines.splice(idx, 1);
+    await updateCell(env, token, "C", rowNumber, reindexPlanLines(todayLines));
+    const nextLines = parsePlanCell(nextRow.row[2]);
+    nextLines.push({ raw: moved.text, text: moved.text });
+    await updateCell(env, token, "C", nextRow.rowNumber, reindexPlanLines(nextLines));
+    return { moved: true, text: moved.text, to: `${next.month}月${next.day}日` };
+  }
 
   if (action === "create") {
     const type = body.type || "inspiration";

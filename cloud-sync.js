@@ -39,6 +39,8 @@
     'dudu_movies_wish',
     'dudu_movies_collect',
     'dudu_deleted_feishu_text',
+    // 🔥 11/30 今日安排「移到明天」墓碑：归一化文本→移动日期，跨设备防止旧快照复活
+    'dudu_plan_moved',
     // 🔥 11/12 v2 小巴提醒：逐条分诊动作必须跨设备，否则手机处理完电脑又弹一遍
     'dudu_reminder_item_actions',
     'dudu_reminder_seen_date',
@@ -730,6 +732,21 @@
           return;
         }
 
+        if (key === 'dudu_plan_moved') {
+          // 今日安排移到明天的墓碑：按文本取最新移动日期（YYYY-MM-DD 字符串可直接比较）。
+          var mvA = (cloudValue && typeof cloudValue === 'object' && !Array.isArray(cloudValue)) ? cloudValue : {};
+          var mvB = (localValue && typeof localValue === 'object' && !Array.isArray(localValue)) ? localValue : {};
+          var mvKeys = {};
+          Object.keys(mvA).concat(Object.keys(mvB)).forEach(function (k) { mvKeys[k] = true; });
+          var mergedMv = {};
+          Object.keys(mvKeys).forEach(function (k) {
+            var d = String(mvA[k] || '') > String(mvB[k] || '') ? String(mvA[k]) : String(mvB[k]);
+            if (d) mergedMv[k] = d;
+          });
+          merged[key] = mergedMv;
+          return;
+        }
+
         merged[key] = localValue !== undefined ? localValue : cloudValue;
       });
 
@@ -1114,6 +1131,15 @@
             });
           });
         });
+      }
+
+      // 🔥 11/30 今日安排（C 列）：新增 / 移到明天，直接走 Worker，不碰本地 server.py
+      if (action === 'create-plan' || action === 'move-plan') {
+        return _workerFeishu('POST', { action: action, text: payload.text })
+          .then(function (wres) {
+            if (wres.ok) return { status: 'ok', via: 'worker' };
+            throw new Error((wres.data && wres.data.message) || '飞书写入失败');
+          });
       }
 
       // delete / update / reclassify：暂不写飞书（保持本地），避免误改飞书单元格

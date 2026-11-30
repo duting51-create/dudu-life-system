@@ -23,8 +23,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://dudu-life-sync.duting51.workers.dev">
   <link rel="dns-prefetch" href="https://dudu-life-sync.duting51.workers.dev">
-  <link rel="preload" href="feishu_data/dashboard_data.js?v=data-20261130-1054" as="script">
-  <link rel="preload" href="feishu_data/extra_data.js?v=extra-20261130-1054" as="script">
+  <link rel="preload" href="feishu_data/dashboard_data.js?v=data-20261130-1130" as="script">
+  <link rel="preload" href="feishu_data/extra_data.js?v=extra-20261130-1130" as="script">
   <link rel="preload" href="feishu_data/douban_data.js?v=douban-48faeaf-2" as="script">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet"></noscript>
@@ -2572,10 +2572,10 @@
     </div>
   </section>
 
-  <script src="cloud-sync.js?v=sync-20261130-1054" defer></script>
-  <script src="feishu_data/dashboard_data.js?v=data-20261130-1054" defer></script>
-  <script src="feishu_data/extra_data.js?v=extra-20261130-1054" defer></script>
-  <script src="reminder.js?v=remind-20261130-1054" defer></script>
+  <script src="cloud-sync.js?v=sync-20261130-1130" defer></script>
+  <script src="feishu_data/dashboard_data.js?v=data-20261130-1130" defer></script>
+  <script src="feishu_data/extra_data.js?v=extra-20261130-1130" defer></script>
+  <script src="reminder.js?v=remind-20261130-1130" defer></script>
   <script src="feishu_data/douban_data.js?v=douban-48faeaf-2" defer></script>
   <script>
     // 全局错误兜底：任何脚本运行时错误都显示可见错误条，并强制显示所有内容，避免移动端白屏「打不开」
@@ -3111,6 +3111,17 @@
     function renderTasks() {
       // 今日安排 = TASKS_DATA.items（今日计划）；为空时回退长期任务 / 原始文本
       let tasks = TASKS_DATA?.items || [];
+      // 🔥 11/30「移到明天」：按墓碑过滤已从今天移走的任务，避免旧静态快照把它带回今天。
+      // 墓碑值 = 被移走的日期；只有「移走当天」隐藏，次日正常显示（它已写进飞书明天行）。
+      try {
+        var _movedMap = JSON.parse(localStorage.getItem('dudu_plan_moved') || '{}');
+        var _todayKey = localDateKey();
+        tasks = tasks.filter(function (t) {
+          var fp = cleanTaskText(t && t.text).toLocaleLowerCase('zh-CN');
+          return !(fp && _movedMap[fp] === _todayKey);
+        });
+        if (window.TASKS_DATA && Array.isArray(window.TASKS_DATA.items)) window.TASKS_DATA.items = tasks;
+      } catch (e) {}
       if (!tasks.length) tasks = TASKS_DATA?.tasks || [];
       const rawText = TASKS_DATA?.raw_tasks_text || TASKS_DATA?.raw_text || '';
       if (!tasks.length && rawText) {
@@ -3136,6 +3147,7 @@
         if (dateLabel) {
           const dateStr = TASKS_DATA?.date || new Date().toLocaleDateString('zh-CN', {month:'numeric',day:'numeric'}) + '日';
           dateLabel.innerHTML = `📋 今日安排 <span style="font-size:0.65rem;color:var(--ink-faint);margin-left:6px;">${dateStr}</span>
+            <button onclick="addPlanTask()" title="新增一条今日安排（同步飞书）" style="background:none;border:none;cursor:pointer;font-size:0.78rem;margin-left:6px;opacity:0.6;transition:opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.6'">＋新增</button>
             <button onclick="openTaskEditor()" title="手动编辑任务" style="background:none;border:none;cursor:pointer;font-size:0.72rem;margin-left:6px;opacity:0.5;transition:opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.5'">✏️</button>`;
         }
       }
@@ -3167,6 +3179,7 @@
                onblur="saveTaskText(${i}, this.textContent)"
                title="点击编辑">${t.text}</p>
           </div>
+          <button class="plan-next-btn" onclick="movePlanToTomorrow(${i})" title="移到明天（同步飞书）" style="flex:none;background:none;border:none;cursor:pointer;font-size:0.7rem;color:var(--ink-faint);padding:4px 6px;white-space:nowrap;opacity:0.6;transition:opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.6'">→明天</button>
         </div>`;
       }).join('');
     }
@@ -3296,6 +3309,67 @@
       localStorage.setItem('dudu_tasks_updated_at', String(Date.now()));
       if (window.CloudSync) window.CloudSync.saveNow();
     }
+
+    // ===== 11/30 今日安排：＋新增 / →明天（只处理 TASKS_DATA.items，不动长期任务与现有勾选） =====
+    window.addPlanTask = function () {
+      var text = (window.prompt('新增一条今日安排（会同步写回飞书 C 列）：') || '').trim();
+      if (!text) return;
+      var items = window.TASKS_DATA && Array.isArray(window.TASKS_DATA.items) ? window.TASKS_DATA.items : [];
+      var k = cleanTaskText(text).toLocaleLowerCase('zh-CN');
+      if (items.some(function (t) { return taskTextKey(t) === k; })) {
+        if (window.showToast) showToast('这条已经在今日安排里了');
+        return;
+      }
+      items.push({ text: text, done: false, priority: 'low',
+        sourceId: 'local:' + localDateKey() + ':' + Date.now() + ':', updatedAt: Date.now() });
+      window.TASKS_DATA.items = items;
+      persistTaskOperation();
+      renderTasks();
+      if (window.showToast) showToast('已加到今日安排，正在同步飞书…');
+      if (window.FeishuSync && typeof FeishuSync.mutate === 'function') {
+        FeishuSync.mutate({ action: 'create-plan', text: text }).then(function (r) {
+          if (window.showToast) showToast(r && r.via === 'worker' ? '✅ 已同步到飞书今日安排' : '已存本地，飞书稍后同步');
+        }).catch(function () {
+          if (window.showToast) showToast('已存本地，飞书同步稍后重试');
+        });
+      }
+    };
+
+    window.movePlanToTomorrow = function (index) {
+      var items = window.TASKS_DATA && Array.isArray(window.TASKS_DATA.items) ? window.TASKS_DATA.items : [];
+      // 渲染可能有墓碑过滤，按 data-index 拿到的是过滤后数组的下标；window.TASKS_DATA.items 已被同步为过滤后数组，
+      // 因此这里直接用 index 定位即可（renderTasks 过滤时已回写 items）。
+      var task = items[index];
+      if (!task) return;
+      var text = cleanTaskText(task.text);
+      if (!text) return;
+      if (!window.confirm('把「' + text + '」移到明天？\n（今天移除，飞书里也会移到明天的计划）')) return;
+      var k = text.toLocaleLowerCase('zh-CN');
+      try {
+        var movedMap = JSON.parse(localStorage.getItem('dudu_plan_moved') || '{}');
+        movedMap[k] = localDateKey();
+        localStorage.setItem('dudu_plan_moved', JSON.stringify(movedMap));
+      } catch (e) {}
+      items.splice(index, 1);
+      window.TASKS_DATA.items = items;
+      persistTaskOperation();
+      renderTasks();
+      updateTodoProgress();
+      if (window.showToast) showToast('已移到明天，正在同步飞书…');
+      if (window.FeishuSync && typeof FeishuSync.mutate === 'function') {
+        FeishuSync.mutate({ action: 'move-plan', text: text }).then(function (r) {
+          if (window.showToast) showToast(r && r.via === 'worker' ? '✅ 飞书里也已移到明天' : '本地已移，飞书稍后同步');
+        }).catch(function (err) {
+          // 写回失败：回滚墓碑与本地移除，避免「网站移了飞书没移」造成数据不一致
+          try {
+            var mm = JSON.parse(localStorage.getItem('dudu_plan_moved') || '{}');
+            delete mm[k];
+            localStorage.setItem('dudu_plan_moved', JSON.stringify(mm));
+          } catch (e) {}
+          if (window.showToast) showToast('飞书同步失败：' + ((err && err.message) || '请稍后重试'));
+        });
+      }
+    };
 
     // 🔥 10/28 修复：勾选按任务身份(sourceId / 归一化文本)定位，不再用数组下标。
     // 原因：initializeTasksForToday / 云端 reconcile 会在加载后频繁重建并重新渲染整个
