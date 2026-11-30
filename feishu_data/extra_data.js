@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "千金纵买相如赋，脉脉此情谁诉。",
-  "source": "摸鱼儿·更能消几番风雨"
+  "content": "慎终如始，则无败事。",
+  "source": "道德经"
 };
 window.updated = {
   "name": "嗨咻",
