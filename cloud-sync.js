@@ -947,15 +947,18 @@
         }
         var items = window.TASKS_DATA.items;
         function findMatch(t) {
-          if (t && t.sourceId) {
+          // 🔥 12/1 修复：文本指纹优先，位置型 sourceId 只做「文本也一致」的兜底。
+          // 旧逻辑先按 sourceId 匹配：sourceId 是 feishu:日期:序号，飞书增删/调序后
+          // 同序号指向别的任务，云端的 done 会串到错误任务上（划掉复活/没划被划）。
+          var tText = t && typeof taskTextKey === 'function' ? taskTextKey(t) : null;
+          if (tText) {
             for (var i = 0; i < items.length; i += 1) {
-              if (items[i] && items[i].sourceId === t.sourceId) return items[i];
+              if (items[i] && typeof taskTextKey === 'function' && taskTextKey(items[i]) === tText) return items[i];
             }
           }
-          var tKeys = keysOf(t);
-          for (var i = 0; i < items.length; i += 1) {
-            var iKeys = keysOf(items[i]);
-            for (var k in tKeys) { if (iKeys[k]) return items[i]; }
+          for (var i2 = 0; i2 < items.length; i2 += 1) {
+            if (t && t.sourceId && items[i2] && items[i2].sourceId === t.sourceId
+                && tText && typeof taskTextKey === 'function' && taskTextKey(items[i2]) === tText) return items[i2];
           }
           return null;
         }

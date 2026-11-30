@@ -2565,7 +2565,7 @@
     </div>
   </section>
 
-  <script src="../cloud-sync.js?v=sync-20261130-2342" defer></script>
+  <script src="../cloud-sync.js?v=sync-20261201-0039" defer></script>
   <script src="../feishu_data/dashboard_data.js?v=data-20261130-2342" defer></script>
   <script src="../feishu_data/extra_data.js?v=extra-20261130-2342" defer></script>
   <script src="../reminder.js?v=remind-20261130-2342" defer></script>
@@ -5338,14 +5338,20 @@
         const usedSavedIndexes = new Set();
         nextTasks = preparedFeed.map((task) => {
           let matchedIndex = -1;
-          if (task.sourceId) {
-            matchedIndex = savedNormalized.findIndex((savedTask, index) =>
-              !usedSavedIndexes.has(index) && savedTask.sourceId === task.sourceId
-            );
-          }
-          if (matchedIndex < 0) {
+          // 🔥 12/1 修复：完成态必须按「文本指纹」匹配，绝不能按位置型 sourceId。
+          // sourceId 形如 feishu:日期:序号:子序号，飞书里任务增删/调序/「→明天」移走后，
+          // 同一个序号就指向另一条任务，done 会串位（划掉的复活、没划的被划掉）。
+          // 云端真实数据已错位：feishu:2026-11-30:0:0 实际指向的是 12/1 的任务。
+          if (task.text) {
             matchedIndex = savedNormalized.findIndex((savedTask, index) =>
               !usedSavedIndexes.has(index) && taskTextKey(savedTask) === taskTextKey(task)
+            );
+          }
+          if (matchedIndex < 0 && task.sourceId) {
+            // 兜底：sourceId 匹配时文本也必须一致，否则宁可不匹配，防止位置串位
+            matchedIndex = savedNormalized.findIndex((savedTask, index) =>
+              !usedSavedIndexes.has(index) && savedTask.sourceId === task.sourceId
+              && taskTextKey(savedTask) === taskTextKey(task)
             );
           }
           if (matchedIndex >= 0) {
