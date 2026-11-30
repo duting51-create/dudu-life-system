@@ -23,8 +23,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://dudu-life-sync.duting51.workers.dev">
   <link rel="dns-prefetch" href="https://dudu-life-sync.duting51.workers.dev">
-  <link rel="preload" href="../feishu_data/dashboard_data.js?v=data-20261130-1614" as="script">
-  <link rel="preload" href="../feishu_data/extra_data.js?v=extra-20261130-1614" as="script">
+  <link rel="preload" href="../feishu_data/dashboard_data.js?v=data-20261130-1637" as="script">
+  <link rel="preload" href="../feishu_data/extra_data.js?v=extra-20261130-1637" as="script">
   <link rel="preload" href="../feishu_data/douban_data.js?v=douban-48faeaf-2" as="script">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet"></noscript>
@@ -2102,10 +2102,7 @@
       <!-- 左右双栏：临时任务 / 换个脑子 -->
       <div class="inspire-dual-board">
         <div class="inspire-board">
-          <div class="inspire-board-head"><span>📋 临时任务</span><span class="inspire-board-count" id="taskBoardCount">0 件</span></div>
-          <button class="inspire-refresh-btn" id="inspireRefreshBtn" onclick="refreshInspiration()" style="align-self:flex-start;">
-            <span id="inspireRefreshIcon">✦</span> 刷新飞书
-          </button>
+          <div class="inspire-board-head"><span>📋 临时任务</span><span style="display:inline-flex;align-items:center;gap:6px;"><button class="inspire-refresh-btn" id="inspireRefreshBtn" onclick="refreshInspiration()" style="margin-left:0;padding:3px 10px;font-size:0.68rem;"><span id="inspireRefreshIcon">✦</span> 刷新飞书</button><span class="inspire-board-count" id="taskBoardCount">0 件</span></span></div>
           <div class="inspire-board-list" id="taskContainer"><!-- 动态填充 --></div>
         </div>
         <div class="inspire-board">
@@ -2568,10 +2565,10 @@
     </div>
   </section>
 
-  <script src="../cloud-sync.js?v=sync-20261130-1614" defer></script>
-  <script src="../feishu_data/dashboard_data.js?v=data-20261130-1614" defer></script>
-  <script src="../feishu_data/extra_data.js?v=extra-20261130-1614" defer></script>
-  <script src="../reminder.js?v=remind-20261130-1614" defer></script>
+  <script src="../cloud-sync.js?v=sync-20261130-1637" defer></script>
+  <script src="../feishu_data/dashboard_data.js?v=data-20261130-1637" defer></script>
+  <script src="../feishu_data/extra_data.js?v=extra-20261130-1637" defer></script>
+  <script src="../reminder.js?v=remind-20261130-1637" defer></script>
   <script src="../feishu_data/douban_data.js?v=douban-48faeaf-2" defer></script>
   <script>
     // 全局错误兜底：任何脚本运行时错误都显示可见错误条，并强制显示所有内容，避免移动端白屏「打不开」
