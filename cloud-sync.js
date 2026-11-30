@@ -118,7 +118,7 @@
   // CORS 预检，中国大陆/手机/VPN 网络下成功率远高于带鉴权的 API）。带 ts 缓存戳绕过 CDN 缓存。
   function _githubReadStateRaw() {
     var rawUrl = GITHUB_RAW + '?ts=' + Date.now();
-    return _fetchWithTimeout(rawUrl, { method: 'GET', cache: 'no-store' }, 8000).then(function (r) {
+    return _fetchWithTimeout(rawUrl, { method: 'GET', cache: 'no-store' }, 20000).then(function (r) {
       if (!r.ok) throw new Error('raw ' + r.status);
       return r.text();
     }).then(function (text) {
@@ -133,14 +133,20 @@
       headers: { 'Authorization': 'Bearer ' + GITHUB_TOKEN, 'Accept': 'application/vnd.github+json' }
     }, 8000).then(function (r) {
       if (r.status === 404) return {};
-      if (!r.ok) return {};
+      if (!r.ok) throw new Error('github api ' + r.status);
       return r.json().then(function (d) {
         var c = d && d.content;
-        if (!c) return {};
+        if (!c) {
+          // 🔥 sync_state.json 已超 1MB，Contents API 返回 encoding:none + content:""。
+          // 旧代码把它当成「云端为空」→ _merge 只用本地旧数据 → PUT 覆盖云端，
+          // 手机刚写的条目被电脑旧快照冲掉（11/30 凌晨 3 条就是这样丢的）。
+          if (d && d.size > 0) throw new Error('state file too large for Contents API');
+          return {};
+        }
         try { return JSON.parse(atob(c.replace(/\s/g, ''))); }
-        catch (e) { return {}; }
+        catch (e) { throw new Error('state decode failed'); }
       });
-    }).catch(function () { return {}; });
+    });
   }
 
   // 读取：raw 优先（手机/VPN 友好），失败再回落到鉴权 API
@@ -148,7 +154,9 @@
     return _githubReadStateRaw().then(function (state) {
       if (state && typeof state === 'object') return state;
       return _githubReadStateApi();
-    }).catch(function () { return _githubReadStateApi(); });
+    });
+    // 🔥 不再 catch 成空对象：读取失败时上层必须放弃 PUT，
+    // 否则本地旧快照会把云端新数据整份覆盖掉。
   }
 
   // 写入同步状态到 GitHub（需内嵌 Token）。
