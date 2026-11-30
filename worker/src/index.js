@@ -178,19 +178,25 @@ async function updateCell(env, token, column, rowNumber, value) {
 }
 
 // 以富文本（带样式）方式写入单元格，用于保留 / 设置删除线（划线）等样式。
+// 🔥 11/30：sheets/v2/values 只接受普通值，写裸段数组会丢样式、写 rich_text 对象报
+// "invalid cell type"。支持逐段删除线的是 sheet_ai 的 set_cell_range 工具接口
+// （lark-cli +cells-set 内部就走这里），input 是 JSON 字符串。
 async function updateCellRich(env, token, column, rowNumber, segments) {
-  const range = `${env.SHEET_ID}!${column}${rowNumber}:${column}${rowNumber}`;
+  const input = JSON.stringify({
+    cells: [[{ rich_text: segments }]],
+    excel_id: env.SPREADSHEET_TOKEN,
+    range: `${column}${rowNumber}:${column}${rowNumber}`,
+    sheet_id: env.SHEET_ID,
+  });
   const response = await fetch(
-    `${FEISHU_API}/sheets/v2/spreadsheets/${env.SPREADSHEET_TOKEN}/values`,
+    `${FEISHU_API}/sheet_ai/v2/spreadsheets/${env.SPREADSHEET_TOKEN}/tools/invoke_write`,
     {
-      method: "PUT",
+      method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json; charset=utf-8",
       },
-      body: JSON.stringify({
-        valueRange: { range, values: [[segments]] },
-      }),
+      body: JSON.stringify({ input, tool_name: "set_cell_range" }),
     },
   );
   const data = await response.json();
@@ -206,10 +212,10 @@ async function writeLinesRich(env, token, column, rowNumber, lines) {
     segments.push({
       type: "text",
       text: `${idx + 1}.${lineObj.text}`,
-      segmentStyle: { strikeThrough: lineObj.struck === true },
+      style: lineObj.struck === true ? { font_line: "line-through" } : {},
     });
     if (idx < lines.length - 1) {
-      segments.push({ type: "text", text: "\n", segmentStyle: {} });
+      segments.push({ type: "text", text: "\n", style: {} });
     }
   });
   await updateCellRich(env, token, column, rowNumber, segments);
@@ -235,7 +241,11 @@ function cellText(value) {
   if (typeof value === "string") return value;
   if (Array.isArray(value)) {
     return value
-      .map((segment) => (typeof segment === "object" ? segment.text || "" : segment))
+      .map((segment) => {
+        if (typeof segment !== "object" || segment == null) return segment;
+        if (Array.isArray(segment.rich_text)) return cellText(segment.rich_text);
+        return segment.text || "";
+      })
       .join("");
   }
   return String(value);
@@ -348,19 +358,29 @@ function stripLeadingNumber(raw) {
     .trim();
 }
 
-// 将单元格原始值（可能是纯字符串，也可能是富文本段数组）归一化为 {text, strike} 段列表。
-// Feishu 的删除线(划线)以富文本段 segmentStyle.strikeThrough 形式存在，需从段样式中读取。
-// ⚠️ 字段名是 segmentStyle（不是 style），写错飞书会静默忽略，导致划线永远落不下去。
+// 将单元格原始值归一化为 {text, strike} 段列表。
+// 🔥 11/30：飞书富文本段的删除线字段是 style.font_line='line-through'；
+// 旧代码只读 segmentStyle.strikeThrough，导致写入后自己读不回划线状态。
+// 同时兼容 v2 老格式与客户段数组，避免历史数据读不出来。
 function normalizeSegments(value) {
   if (value == null) return [];
   if (typeof value === "string") return [{ text: value, strike: false }];
   if (Array.isArray(value)) {
     return value.map((seg) => {
       if (typeof seg === "string") return { text: seg, strike: false };
+      const rich = (seg && seg.rich_text) ? seg.rich_text : null;
+      if (Array.isArray(rich)) {
+        return rich.map((r) => ({
+          text: (r && typeof r.text === "string") ? r.text : "",
+          strike: Boolean(r && r.style && r.style.font_line === "line-through"),
+        }));
+      }
       const segmentStyle = (seg && seg.segmentStyle) ? seg.segmentStyle : {};
-      const strike = Boolean(segmentStyle.strikeThrough) || Boolean(segmentStyle.strike);
+      const style = (seg && seg.style) ? seg.style : {};
+      const strike = Boolean(segmentStyle.strikeThrough) || Boolean(segmentStyle.strike)
+        || style.font_line === "line-through";
       return { text: seg && typeof seg.text === "string" ? seg.text : "", strike };
-    });
+    }).flat();
   }
   return [{ text: String(value), strike: false }];
 }
