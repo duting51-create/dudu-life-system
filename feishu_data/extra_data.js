@@ -4,7 +4,7 @@ window.PODCASTS_DATA = {
   "list": [
     {
       "name": "嗨咻",
-      "latest": "最新单集加载中…"
+      "latest": "116. 和张家诚聊天 ｜ 别把我想得太窄，我不觉得“俗”丢人"
     },
     {
       "name": "头回当妈",
@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "贾维斯，在我们学会走之前，要先学会跑！",
-  "source": "钢铁侠"
+  "content": "色彩和形式的和谐，从严格意义上说必须以触及人类灵魂的原则作为唯一基础。",
+  "source": "论艺术的精神"
 };
 window.updated = {
   "name": "嗨咻",
