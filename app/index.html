@@ -23,8 +23,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://dudu-life-sync.duting51.workers.dev">
   <link rel="dns-prefetch" href="https://dudu-life-sync.duting51.workers.dev">
-  <link rel="preload" href="../feishu_data/dashboard_data.js?v=data-20261201-1646" as="script">
-  <link rel="preload" href="../feishu_data/extra_data.js?v=extra-20261201-1646" as="script">
+  <link rel="preload" href="../feishu_data/dashboard_data.js?v=data-20261201-1655" as="script">
+  <link rel="preload" href="../feishu_data/extra_data.js?v=extra-20261201-1655" as="script">
   <link rel="preload" href="../feishu_data/douban_data.js?v=douban-48faeaf-2" as="script">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet"></noscript>
@@ -1826,14 +1826,14 @@
       <button class="side-nav-item" data-tab="s2" title="灵感宝箱">
         <span class="dot"></span><span class="stale-badge" id="navStaleBadge" style="display:none"></span><span class="nav-icon">💡</span><span class="nav-label">灵感宝箱</span>
     </button>
+    <button class="side-nav-item" data-tab="s5" title="成长中心">
+      <span class="dot"></span><span class="nav-icon">📚</span><span class="nav-label">成长中心</span>
+    </button>
     <button class="side-nav-item" data-tab="s3" title="信息雷达">
       <span class="dot"></span><span class="nav-icon">🔥</span><span class="nav-label">信息雷达</span>
     </button>
     <button class="side-nav-item" data-tab="s4" title="健康管理">
       <span class="dot"></span><span class="nav-icon">🏃</span><span class="nav-label">健康管理</span>
-    </button>
-    <button class="side-nav-item" data-tab="s5" title="成长中心">
-      <span class="dot"></span><span class="nav-icon">📚</span><span class="nav-label">成长中心</span>
     </button>
     <button class="side-nav-item" data-tab="s6" title="一人公司">
       <span class="dot"></span><span class="nav-icon">👩‍💼</span><span class="nav-label">一人公司</span>
@@ -2124,11 +2124,82 @@
     </div>
   </section>
 
+  <!-- ====== S5: 成长中心（阅读） ====== -->
+  <section class="full-section section-purple" id="s5" data-section="s5">
+    <div class="section-inner">
+      <div class="section-header reveal">
+        <span class="section-number">📚 04</span>
+        <h2 class="section-title">成长中心</h2>
+        <p class="section-sub">阅读（微信读书同步）+ 英语学习打卡 · 记录长期成长轨迹</p>
+      </div>
+      <div class="reading-row reveal">
+        <div class="reading-ring-wrap">
+          <div class="reading-ring">
+            <svg viewBox="0 0 120 120">
+              <circle class="ring-bg" cx="60" cy="60" r="54"/>
+              <circle class="ring-fg" id="readingArc" cx="60" cy="60" r="54" stroke-dashoffset="339.292"/>
+            </svg>
+            <div class="reading-ring-center">
+              <span class="num" id="readingDays">142</span>
+              <span class="label">/ <span id="readingTarget">365</span>天</span>
+            </div>
+          </div>
+          <div class="reading-stat-label" id="reading-stat-label">微信读书 · 持续阅读中</div>
+          <!-- 阅读时长统计 -->
+          <div class="reading-time-stats">
+            <div class="reading-time-item">
+              <span class="reading-time-num" id="reading-week-time">--</span>
+              <span class="reading-time-unit">分钟</span>
+              <span class="reading-time-label">本周阅读</span>
+            </div>
+            <div class="reading-time-divider"></div>
+            <div class="reading-time-item">
+              <span class="reading-time-num" id="reading-day-time">--</span>
+              <span class="reading-time-unit">分钟</span>
+              <span class="reading-time-label">昨日阅读</span>
+            </div>
+            <div class="reading-time-divider"></div>
+            <div class="reading-time-item">
+              <span class="reading-time-num" id="reading-total-hours">--</span>
+              <span class="reading-time-unit">小时</span>
+              <span class="reading-time-label">总阅读时长</span>
+            </div>
+            <div class="reading-time-divider"></div>
+            <div class="reading-time-item">
+              <span class="reading-time-num" id="reading-total-books">--</span>
+              <span class="reading-time-unit">本</span>
+              <span class="reading-time-label">读完书籍</span>
+            </div>
+          </div>
+          <!-- 勋章区域 -->
+          <div class="reading-medals" id="reading-medals"></div>
+        </div>
+        <div class="reading-books-list" id="reading-books-list">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+      <!-- 英语学习打卡 -->
+      <div class="english-card reveal">
+        <div class="english-head">
+          <span class="english-title">🔤 英语学习打卡</span>
+          <button class="english-check-btn" id="englishCheckBtn" onclick="toggleEnglishToday()">✅ 今日打卡</button>
+        </div>
+        <div class="english-stats">
+          <div class="english-stat"><span id="englishStreak">0</span><label>连续天数</label></div>
+          <div class="english-stat"><span id="englishMonth">0</span><label>本月打卡</label></div>
+          <div class="english-stat"><span id="englishTotal">0</span><label>累计打卡</label></div>
+        </div>
+        <div class="english-bar"><div class="english-bar-fill" id="englishBarFill" style="width:0%"></div></div>
+        <div class="english-hint" id="englishHint">点击右上角记录今天学过英语 🗣</div>
+      </div>
+    </div>
+  </section>
+
   <!-- ====== S3: 信息雷达（热点资讯） ====== -->
   <section class="full-section section-yellow" id="s3" data-section="s3">
     <div class="section-inner">
       <div class="section-header reveal">
-        <span class="section-number">🔥 04</span>
+        <span class="section-number">🔥 05</span>
         <h2 class="section-title">信息雷达</h2>
         <p class="section-sub">先看摘要，再决定是否深入 · AI 摘要将于 v2 接入</p>
       </div>
@@ -2173,7 +2244,7 @@
   <section class="full-section section-green" id="s4" data-section="s4">
     <div class="section-inner">
       <div class="section-header reveal">
-        <span class="section-number">🏃 05</span>
+        <span class="section-number">🏃 06</span>
         <h2 class="section-title">健康管理</h2>
         <p class="section-sub">训练计划（飞书）+ 睡眠记录（手动录入）· 长期观察身体状态</p>
       </div>
@@ -2266,77 +2337,6 @@
         </div>
         <div class="sleep-list" id="sleepList"><!-- renderSleep --></div>
         <div class="sleep-list-scroll-hint" id="sleepScrollHint">↓ 下滑查看更多</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ====== S5: 成长中心（阅读） ====== -->
-  <section class="full-section section-purple" id="s5" data-section="s5">
-    <div class="section-inner">
-      <div class="section-header reveal">
-        <span class="section-number">📚 06</span>
-        <h2 class="section-title">成长中心</h2>
-        <p class="section-sub">阅读（微信读书同步）+ 英语学习打卡 · 记录长期成长轨迹</p>
-      </div>
-      <div class="reading-row reveal">
-        <div class="reading-ring-wrap">
-          <div class="reading-ring">
-            <svg viewBox="0 0 120 120">
-              <circle class="ring-bg" cx="60" cy="60" r="54"/>
-              <circle class="ring-fg" id="readingArc" cx="60" cy="60" r="54" stroke-dashoffset="339.292"/>
-            </svg>
-            <div class="reading-ring-center">
-              <span class="num" id="readingDays">142</span>
-              <span class="label">/ <span id="readingTarget">365</span>天</span>
-            </div>
-          </div>
-          <div class="reading-stat-label" id="reading-stat-label">微信读书 · 持续阅读中</div>
-          <!-- 阅读时长统计 -->
-          <div class="reading-time-stats">
-            <div class="reading-time-item">
-              <span class="reading-time-num" id="reading-week-time">--</span>
-              <span class="reading-time-unit">分钟</span>
-              <span class="reading-time-label">本周阅读</span>
-            </div>
-            <div class="reading-time-divider"></div>
-            <div class="reading-time-item">
-              <span class="reading-time-num" id="reading-day-time">--</span>
-              <span class="reading-time-unit">分钟</span>
-              <span class="reading-time-label">昨日阅读</span>
-            </div>
-            <div class="reading-time-divider"></div>
-            <div class="reading-time-item">
-              <span class="reading-time-num" id="reading-total-hours">--</span>
-              <span class="reading-time-unit">小时</span>
-              <span class="reading-time-label">总阅读时长</span>
-            </div>
-            <div class="reading-time-divider"></div>
-            <div class="reading-time-item">
-              <span class="reading-time-num" id="reading-total-books">--</span>
-              <span class="reading-time-unit">本</span>
-              <span class="reading-time-label">读完书籍</span>
-            </div>
-          </div>
-          <!-- 勋章区域 -->
-          <div class="reading-medals" id="reading-medals"></div>
-        </div>
-        <div class="reading-books-list" id="reading-books-list">
-          <!-- Dynamically populated -->
-        </div>
-      </div>
-      <!-- 英语学习打卡 -->
-      <div class="english-card reveal">
-        <div class="english-head">
-          <span class="english-title">🔤 英语学习打卡</span>
-          <button class="english-check-btn" id="englishCheckBtn" onclick="toggleEnglishToday()">✅ 今日打卡</button>
-        </div>
-        <div class="english-stats">
-          <div class="english-stat"><span id="englishStreak">0</span><label>连续天数</label></div>
-          <div class="english-stat"><span id="englishMonth">0</span><label>本月打卡</label></div>
-          <div class="english-stat"><span id="englishTotal">0</span><label>累计打卡</label></div>
-        </div>
-        <div class="english-bar"><div class="english-bar-fill" id="englishBarFill" style="width:0%"></div></div>
-        <div class="english-hint" id="englishHint">点击右上角记录今天学过英语 🗣</div>
       </div>
     </div>
   </section>
@@ -2565,10 +2565,10 @@
     </div>
   </section>
 
-  <script src="../cloud-sync.js?v=sync-20261201-1646" defer></script>
-  <script src="../feishu_data/dashboard_data.js?v=data-20261201-1646" defer></script>
-  <script src="../feishu_data/extra_data.js?v=extra-20261201-1646" defer></script>
-  <script src="../reminder.js?v=remind-20261201-1646" defer></script>
+  <script src="../cloud-sync.js?v=sync-20261201-1655" defer></script>
+  <script src="../feishu_data/dashboard_data.js?v=data-20261201-1655" defer></script>
+  <script src="../feishu_data/extra_data.js?v=extra-20261201-1655" defer></script>
+  <script src="../reminder.js?v=remind-20261201-1655" defer></script>
   <script src="../feishu_data/douban_data.js?v=douban-48faeaf-2" defer></script>
   <script>
     // 全局错误兜底：任何脚本运行时错误都显示可见错误条，并强制显示所有内容，避免移动端白屏「打不开」
