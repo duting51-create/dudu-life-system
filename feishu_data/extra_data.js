@@ -4,7 +4,7 @@ window.PODCASTS_DATA = {
   "list": [
     {
       "name": "嗨咻",
-      "latest": "最新单集加载中…"
+      "latest": "117. 爱你这么久，还想对你有欲望"
     },
     {
       "name": "头回当妈",
@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "怕相思，已相思，轮到相思没处辞，眉间露一丝。",
-  "source": "长相思·折花枝"
+  "content": "松树千年终是朽，槿花一日自为荣。",
+  "source": "放言五首·其五"
 };
 window.updated = {
   "name": "嗨咻",
