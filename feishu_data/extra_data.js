@@ -4,7 +4,7 @@ window.PODCASTS_DATA = {
   "list": [
     {
       "name": "嗨咻",
-      "latest": "117. 爱你这么久，还想对你有欲望"
+      "latest": "最新单集加载中…"
     },
     {
       "name": "头回当妈",
@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "午夜花寒风作伴。参宿扬帆，翼轸分明灿。",
-  "source": "蝶恋花·星月暖"
+  "content": "无聊的并不是时间，而是平庸无奇的我。",
+  "source": "樱花庄的宠物女孩"
 };
 window.updated = {
   "name": "嗨咻",
