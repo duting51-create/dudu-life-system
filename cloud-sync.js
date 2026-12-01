@@ -1286,12 +1286,13 @@
   (function () {
     try {
       if (localStorage.getItem('dudu_strike_fix_20261130b')) return;
+      // ⚠️ 12/1 校正：原列表含「电商号的笔记」「把新做的IP 号选题」两条 —— 它们并非
+      // 「新增即划线」污染，而是 11/30 真实已完成项，被这里误清成 false 才导致隔天复活。
+      // 已从 bad 列表移除；下方 12/1 迁移会显式写回 true。
       var bad = [
-        '电商号的笔记，在写作台按照产品归类，不然标题太长根本看不到是什么东西，这个产品归类文件名后续也可以改或者删',
         '寻找跨设备（Mac 和华为手机）同步图片文案的方法——找到了，微信输入法的跨设备',
         '整理写好的 IP 号图片和文案，编辑保存到草稿箱，同时更新排期表',
-        '把网友分享的屏蔽词整理到文档也投喂给 AI，消化一下，可以用来起标题',
-        '把新做的IP 号选题，图片下载，排期整理编辑好'
+        '把网友分享的屏蔽词整理到文档也投喂给 AI，消化一下，可以用来起标题'
       ];
       function normText(t) {
         return String(t == null ? '' : t)
@@ -1324,6 +1325,32 @@
       });
       localStorage.setItem('dudu_strike_fix_20261130b', '1');
       if (changed && typeof CloudSync.saveNow === 'function') CloudSync.saveNow();
+    } catch (e) {}
+  })();
+
+  // 🔥 12/1 修复：上面 11/30b 迁移把「电商号 / 新做IP / 问AI」三条连同真实划掉态
+  // 一起清成了 false —— 这几条其实是 11/30 已完成的任务，隔天被误判复活。
+  // 这里在旧迁移之后显式写回 true + 新戳，确保任何设备（含清缓存/新设备重跑旧迁移）
+  // 最终都以「已完成」收敛。写墓碑值而非 delete，避免 _merge 被云端旧 true 顶回。
+  (function () {
+    try {
+      if (localStorage.getItem('dudu_done_restore_20261201')) return;
+      var keys = [
+        'task:问 AI，乌冬的海象日记是什么写作风格，我又是什么写作风格',
+        'task:电商号的笔记，在写作台按照产品归类，不然标题太长根本看不到是什么东西，这个产品归类文件名后续也可以改或者删',
+        'task:把新做的IP 号选题，图片下载，排期整理编辑好'
+      ];
+      var now = Math.max(Date.now(), 1796094651516);
+      var doneMap, metaMap;
+      try { doneMap = JSON.parse(localStorage.getItem('dudu_inspire_done') || '{}'); } catch (e) { doneMap = {}; }
+      try { metaMap = JSON.parse(localStorage.getItem('dudu_inspire_done_meta') || '{}'); } catch (e) { metaMap = {}; }
+      if (!doneMap || typeof doneMap !== 'object') doneMap = {};
+      if (!metaMap || typeof metaMap !== 'object') metaMap = {};
+      keys.forEach(function (k) { doneMap[k] = true; metaMap[k] = now; });
+      localStorage.setItem('dudu_inspire_done', JSON.stringify(doneMap));
+      localStorage.setItem('dudu_inspire_done_meta', JSON.stringify(metaMap));
+      localStorage.setItem('dudu_done_restore_20261201', '1');
+      if (typeof CloudSync.saveNow === 'function') CloudSync.saveNow();
     } catch (e) {}
   })();
 })();

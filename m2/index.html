@@ -23,8 +23,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://dudu-life-sync.duting51.workers.dev">
   <link rel="dns-prefetch" href="https://dudu-life-sync.duting51.workers.dev">
-  <link rel="preload" href="../feishu_data/dashboard_data.js?v=data-20261201-1040" as="script">
-  <link rel="preload" href="../feishu_data/extra_data.js?v=extra-20261201-1040" as="script">
+  <link rel="preload" href="../feishu_data/dashboard_data.js?v=data-20261201-1115" as="script">
+  <link rel="preload" href="../feishu_data/extra_data.js?v=extra-20261201-1115" as="script">
   <link rel="preload" href="../feishu_data/douban_data.js?v=douban-48faeaf-2" as="script">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet"></noscript>
@@ -2565,10 +2565,10 @@
     </div>
   </section>
 
-  <script src="../cloud-sync.js?v=sync-20261201-1040" defer></script>
-  <script src="../feishu_data/dashboard_data.js?v=data-20261201-1040" defer></script>
-  <script src="../feishu_data/extra_data.js?v=extra-20261201-1040" defer></script>
-  <script src="../reminder.js?v=remind-20261201-1040" defer></script>
+  <script src="../cloud-sync.js?v=sync-20261201-1115" defer></script>
+  <script src="../feishu_data/dashboard_data.js?v=data-20261201-1115" defer></script>
+  <script src="../feishu_data/extra_data.js?v=extra-20261201-1115" defer></script>
+  <script src="../reminder.js?v=remind-20261201-1115" defer></script>
   <script src="../feishu_data/douban_data.js?v=douban-48faeaf-2" defer></script>
   <script>
     // 全局错误兜底：任何脚本运行时错误都显示可见错误条，并强制显示所有内容，避免移动端白屏「打不开」
@@ -4015,14 +4015,10 @@
         const isStruck = isInspireStruck(item, doneMap);
         if (!isStruck) return true;                       // 没划掉 → 永远展示
         if (isToday || item.syncPending) return true;     // ① 项本身是今天 → 当天展示
-        // ② 项非今天，但「划掉动作发生在今天」→ 当天仍展示（隔天再消失）
-        const metaTs = Math.max.apply(null, inspireDoneKeys(item).map(function (k) { return Number(doneMeta[k]) || 0; }).concat([0]));
-        if (metaTs) {
-          const sd = new Date(metaTs);
-          const struckToday = (sd.getMonth() + 1) + '月' + sd.getDate() + '日' === todayStr;
-          if (struckToday) return true;
-        }
-        return false;                                      // 隔天且非今天划掉 → 消失
+        // 12/1 规则：非今天创建 + 已划掉 → 不再显示（不再看划掉时间）
+        // 过去按 doneMeta 时间戳判断「今天划掉就多展示一天」，但时间戳会被校准/迁移脚本
+        // 刷新成今天，导致昨天完成的任务隔天复活。改为只看条目创建日期。
+        return false;
       });
 
       const typeLabelMap = {
