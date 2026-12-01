@@ -12,7 +12,7 @@ window.PODCASTS_DATA = {
     },
     {
       "name": "畅所育言",
-      "latest": "119 从双十一囤货到人生操作系统：我们买的是产品，还是向往的生活？"
+      "latest": "最新单集加载中…"
     },
     {
       "name": "当个事儿",
@@ -20,7 +20,7 @@ window.PODCASTS_DATA = {
     },
     {
       "name": "Alison Yu心理",
-      "latest": "ep106 | 健康的亲密关系是什么样的？"
+      "latest": "最新单集加载中…"
     }
   ]
 };
@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "少年易老学难成，一寸光阴不可轻。",
-  "source": "劝学诗 / 偶成"
+  "content": "怕相思，已相思，轮到相思没处辞，眉间露一丝。",
+  "source": "长相思·折花枝"
 };
 window.updated = {
   "name": "嗨咻",
