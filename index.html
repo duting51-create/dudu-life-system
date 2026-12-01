@@ -23,8 +23,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://dudu-life-sync.duting51.workers.dev">
   <link rel="dns-prefetch" href="https://dudu-life-sync.duting51.workers.dev">
-  <link rel="preload" href="feishu_data/dashboard_data.js?v=data-20261201-1115" as="script">
-  <link rel="preload" href="feishu_data/extra_data.js?v=extra-20261201-1115" as="script">
+  <link rel="preload" href="feishu_data/dashboard_data.js?v=data-20261201-1135" as="script">
+  <link rel="preload" href="feishu_data/extra_data.js?v=extra-20261201-1135" as="script">
   <link rel="preload" href="feishu_data/douban_data.js?v=douban-48faeaf-2" as="script">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet"></noscript>
@@ -2569,10 +2569,10 @@
     </div>
   </section>
 
-  <script src="cloud-sync.js?v=sync-20261201-1115" defer></script>
-  <script src="feishu_data/dashboard_data.js?v=data-20261201-1115" defer></script>
-  <script src="feishu_data/extra_data.js?v=extra-20261201-1115" defer></script>
-  <script src="reminder.js?v=remind-20261201-1115" defer></script>
+  <script src="cloud-sync.js?v=sync-20261201-1135" defer></script>
+  <script src="feishu_data/dashboard_data.js?v=data-20261201-1135" defer></script>
+  <script src="feishu_data/extra_data.js?v=extra-20261201-1135" defer></script>
+  <script src="reminder.js?v=remind-20261201-1135" defer></script>
   <script src="feishu_data/douban_data.js?v=douban-48faeaf-2" defer></script>
   <script>
     // 全局错误兜底：任何脚本运行时错误都显示可见错误条，并强制显示所有内容，避免移动端白屏「打不开」
@@ -4096,7 +4096,7 @@
           const _ageHtml = (_age !== null && _age >= 1)
             ? `<span class="inspire-age${_age>=30?' hot':(_age>=7?' warm':'')}" title="从第一次写下那天算起">⏳ 已放 ${_age} 天</span>` : '';
           const checkHtml = isToggle
-            ? `<div class="inspire-check ${isStruck ? 'done' : ''}" onclick='toggleInspireCheck(${JSON.stringify(item.id)}, ${JSON.stringify(item.fp)}, ${JSON.stringify(item.type)}, ${JSON.stringify(item.text)}, ${JSON.stringify(item.date)})'></div>`
+            ? `<div class="inspire-check ${isStruck ? 'done' : ''}" onclick='toggleInspireCheck(${JSON.stringify(item.id)}, ${JSON.stringify(item.fp)}, ${JSON.stringify(item.type)}, ${JSON.stringify(item.text)}, ${JSON.stringify(item.date)}, ${isStruck ? 'true' : 'false'})'></div>`
             : `<div class="inspire-check" style="visibility:hidden"></div>`;
           return `<div class="inspire-check-item ${isStruck ? 'struck' : ''}" data-id="${item.id}" data-type="${item.type}">
             ${checkHtml}
@@ -4128,17 +4128,29 @@
       }
     }
 
-    function toggleInspireCheck(id, fpOverride, itemType, itemText, itemDate) {
+    function toggleInspireCheck(id, fpOverride, itemType, itemText, itemDate, wasStruckArg) {
       var feishuItem = findInspireItemById(id);
       // 优先用渲染时的指纹(fp)作为 done 态主键，保证与 renderInspirations 读取的键一致；
       // 否则嵌入式/本地灵感项的合成 id 与指纹不匹配，导致划掉后刷新又出现（经典 bug）。
       var fp = fpOverride || (feishuItem ? inspireFp(feishuItem.type, feishuItem.text) : id);
       const doneMap = JSON.parse(localStorage.getItem('dudu_inspire_done') || '{}');
       const doneMeta = JSON.parse(localStorage.getItem('dudu_inspire_done_meta') || '{}');
-      // 按「同一任务的全部指纹」写完成态：实时(去编号)、静态/本地(带编号)、id 三套写法
-      // 都要落到同一个结论，否则数据源切换后任务会以未完成态重新出现。
-      const allKeys = inspireEquivalentKeys({ id: id, fp: fp, type: itemType, text: itemText }, doneMap);
-      const nowDone = !isInspireStruck({ id: id, fp: fp, type: itemType, text: itemText }, doneMap);
+      // 🔥 12/1 修复：划掉方向由「用户点击时看到的视觉状态」唯一决定，而不是重新算 isInspireStruck。
+      // 过去重算会因某个同义 key 残留 true 误判为「已划掉」，把「划掉」发成「取消划掉」，
+      // 导致飞书没被划掉、第二天又复活。wasStruck 由 renderOne 按当次渲染的 isStruck 传入。
+      const wasStruck = (wasStruckArg === true || wasStruckArg === 'true')
+        ? true
+        : (wasStruckArg === false || wasStruckArg === 'false')
+          ? false
+          : isInspireStruck({ id: id, fp: fp, type: itemType, text: itemText }, doneMap);
+      const nowDone = !wasStruck;
+      // 把「同一任务的全部指纹」统一写成 nowDone：id / fp / 带编号 / 不带编号 / canon，
+      // 并连同 doneMap 里已有的同义 key 一起，确保没有任何残留 key 让状态再次错乱。
+      const virt = { id: id, fp: fp, type: itemType, text: itemText };
+      const allKeys = inspireEquivalentKeys(virt, doneMap);
+      [id, fp, inspireFp(itemType, itemText), inspireCanonFp(itemType, itemText)].forEach(function (k) {
+        if (k && allKeys.indexOf(k) < 0) allKeys.push(k);
+      });
       const strikeTs = Date.now();
       allKeys.forEach(function (k) { doneMap[k] = nowDone; doneMeta[k] = strikeTs; });
       localStorage.setItem('dudu_inspire_done', JSON.stringify(doneMap));
@@ -4149,8 +4161,19 @@
       // 🔥「换个脑子」只存在网站，划线不写飞书；临时任务照旧精准回写删除线。
       const isBreakItem = /^\s*🌱/.test(String(itemText || ''));
       if (window.FeishuSync && itemType && itemText && itemDate && !isBreakItem) {
-        window.FeishuSync.mutate({ action: nowDone ? 'done' : 'undone', type: itemType, text: itemText, date: itemDate })
-          .catch(function (e) { console.warn('划线同步飞书失败（本地已保留）:', e); });
+        const wantAction = nowDone ? 'done' : 'undone';
+        window.FeishuSync.mutate({ action: wantAction, type: itemType, text: itemText, date: itemDate })
+          .then(function (r) {
+            // 写回校验：Worker 返回的 done 若与期望不符，自动重发相反 action 纠正。
+            if (!r || r.deferred) return; // 静默兜底：已入队，等 refresh 补写
+            const got = (r.data && typeof r.data.done === 'boolean') ? r.data.done
+              : (typeof r.done === 'boolean' ? r.done : null);
+            if (got !== null && got !== nowDone) {
+              console.warn('划线方向与期望不符，自动纠正:', wantAction, '->', nowDone);
+              return window.FeishuSync.mutate({ action: nowDone ? 'done' : 'undone', type: itemType, text: itemText, date: itemDate });
+            }
+          })
+          .catch(function (e) { console.warn('划线同步飞书失败（本地已保留，已入队重试）:', e); });
       }
       if (id.startsWith('local_')) {
         const jotData = (JSON.parse(localStorage.getItem('dudu_jots') || '[]')).filter(isValidJotItem);

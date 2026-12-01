@@ -1116,11 +1116,16 @@
       if (window.CloudSync) window.CloudSync.saveNow();
     } catch (e) {}
   }
-  function _dequeueFeishuPending(text) {
+  function _dequeueFeishuPending(text, byId) {
     try {
-      var key = _normalizeJotText(text);
       var arr = JSON.parse(localStorage.getItem('dudu_feishu_pending') || '[]');
-      var next = (Array.isArray(arr) ? arr : []).filter(function (x) { return !x || _normalizeJotText(x.text) !== key; });
+      var next;
+      if (byId) {
+        next = (Array.isArray(arr) ? arr : []).filter(function (x) { return !x || x.id !== text; });
+      } else {
+        var key = _normalizeJotText(text);
+        next = (Array.isArray(arr) ? arr : []).filter(function (x) { return !x || _normalizeJotText(x.text) !== key; });
+      }
       localStorage.setItem('dudu_feishu_pending', JSON.stringify(next));
       if (window.CloudSync) window.CloudSync.saveNow();
     } catch (e) {}
@@ -1154,6 +1159,23 @@
     (liveItems || []).forEach(function (it) { if (it && it.text) liveTexts[_normalizeJotText(it.text)] = true; });
     arr.forEach(function (it) {
       if (!it || !it.text) return;
+      // 12/1：划掉/取消划掉的补写项（带 action），按 id 出队，不能按文本（会和 create 项混淆）
+      if (it.action === 'done' || it.action === 'undone') {
+        var liveHit = (liveItems || []).find(function (x) { return x && _normalizeJotText(x.text) === _normalizeJotText(it.text); });
+        // 仅当飞书状态已经等于目标时才出队；否则补写
+        if (liveHit && ((it.action === 'done' && liveHit.done === true) || (it.action === 'undone' && liveHit.done !== true))) {
+          _dequeueFeishuPending(it.id, true);
+          return;
+        }
+        var sBody = liveHit && liveHit.id
+          ? { action: it.action, id: liveHit.id }
+          : { action: it.action, type: it.type || 'task', text: it.text };
+        _workerFeishu('POST', sBody)
+          .then(function (wres) { if (wres.ok) _dequeueFeishuPending(it.id, true); })
+          .catch(function () {});
+        return;
+      }
+      // create 补写项
       if (liveTexts[_normalizeJotText(it.text)]) { _dequeueFeishuPending(it.text); return; }
       _workerFeishu('POST', { action: 'create', type: it.type || 'task', text: it.text })
         .then(function (wres) { if (wres.ok) _dequeueFeishuPending(it.text); })
@@ -1166,8 +1188,9 @@
   // 里的旧 true 一直留着 → 飞书明明没划线，网站却显示已完成，越刷新越错。
   // ⚠️ 只写 false/true 并盖新时间戳，不能 delete key：云端合并在 cloudTime 更新时
   //    会用云端的 true 顶回来（删除墓碑必须显式写值）。
-  function _reconcileDoneWithFeishu(items) {
+  function _reconcileDoneWithFeishu(items, opts) {
     if (!Array.isArray(items) || !items.length) return false;
+    opts = opts || {};
     var doneKey = 'dudu_inspire_done';
     var metaKey = 'dudu_inspire_done_meta';
     var doneMap, metaMap;
@@ -1175,24 +1198,38 @@
     try { metaMap = JSON.parse(localStorage.getItem(metaKey) || '{}'); } catch (e) { metaMap = {}; }
     if (!doneMap || typeof doneMap !== 'object') doneMap = {};
     if (!metaMap || typeof metaMap !== 'object') metaMap = {};
-    var live = {};
+    // 飞书 item.id -> {done} 与 文本 -> done 两张表：
+    // ① 只有 LIVE 里「明确返回且 done=false」的条目，才能把本地 true 纠正为 false；
+    //    已划掉的条目飞书不再返回，绝不能凭「不在 LIVE」就推断完成/未完成。
+    var liveByText = {};
+    var liveById = {};
     items.forEach(function (it) {
       if (!it || !it.text) return;
-      live[_normalizeJotText(it.text)] = it.done === true;
+      liveByText[_normalizeJotText(it.text)] = it.done === true;
+      if (it.id) liveById[it.id] = it.done === true;
     });
     var changed = false;
     var now = Date.now();
+    // 时间戳保护：刚划掉/刚取消（meta 时间戳晚于本次 GET 起点减去缓冲）的项跳过校准，
+    // 避免 Worker 还没写完时的旧快照把用户刚点的状态复活。主动刷新(force)时放宽。
+    var guard = now - 8000;
     Object.keys(doneMap).forEach(function (k) {
-      var colon = k.indexOf(':');
-      if (colon < 0) return;
-      var n = _normalizeJotText(k.slice(colon + 1));
-      if (!n || !(n in live)) return;
-      var want = live[n];
-      if (doneMap[k] !== want) {
-        doneMap[k] = want;
-        metaMap[k] = now;
-        changed = true;
+      var localVal = doneMap[k] === true;
+      var want;
+      if (k in liveById) want = liveById[k];
+      else {
+        var colon = k.indexOf(':');
+        var n = colon >= 0 ? _normalizeJotText(k.slice(colon + 1)) : _normalizeJotText(k);
+        if (!n || !(n in liveByText)) return;
+        want = liveByText[n];
       }
+      if (want !== false) return; // 只纠正飞书明确返回的「未划掉」
+      if (!localVal) return;       // 本地本来就未划掉，无需改
+      var mts = Number(metaMap[k]) || 0;
+      if (!opts.force && mts > guard) return; // 刚操作过，跳过
+      doneMap[k] = false;
+      metaMap[k] = now;
+      changed = true;
     });
     if (changed) {
       try {
@@ -1218,9 +1255,10 @@
         // 网络/解析失败走 catch，保留已有数据不被冲掉。
         window.LIVE_INSPIRATIONS_DATA = { items: items };
         try { _flushFeishuPending(items); } catch (e) {}  // 🔥 自动补写之前失败的飞书写入
-        // 🔥 11/30：仅「主动刷新」时以飞书划线为准校准本地完成态；
-        // 自动轮询不校准，避免刚划掉、Worker 还没写完时被旧快照复活。
-        try { if (notify === true) _reconcileDoneWithFeishu(items); } catch (e) {}
+        // 🔥 12/1：每次刷新都以飞书划线为准校准本地完成态（防残留 true 把未完成任务显示成已完成）。
+        // 自动轮询用时间戳保护跳过「刚操作过」的项，避免 Worker 还没写完时被旧快照复活；
+        // 主动点刷新(notify)用 force 放宽（用户明确要求以飞书为准）。
+        try { _reconcileDoneWithFeishu(items, { force: notify === true }); } catch (e) {}
         try { if (typeof window.renderInspirations === 'function') window.renderInspirations(); } catch (e) {}
         try { if (window.DuduReminder && typeof window.DuduReminder.refresh === 'function') window.DuduReminder.refresh(); } catch (e) {}
         return { status: 'ok', items: items, via: 'worker' };
@@ -1249,15 +1287,44 @@
       if (action === 'done' || action === 'undone') {
         var strikeType = payload.type;
         var strikeText = payload.text;
+        // 🔥 12/1：划掉写飞书失败必须入队重试，且返回 data 供前端做方向校验。
+        // 过去匹配不到 id 就走 _localStrikeFallback —— 线上它是静默 deferred:true，
+        // 飞书永远没被划掉且无人重试，第二天又被当成未完成复活。
+        function enqueueStrike() {
+          try {
+            var arr = JSON.parse(localStorage.getItem('dudu_feishu_pending') || '[]');
+            if (!Array.isArray(arr)) arr = [];
+            var key = (action === 'done' ? 'done:' : 'undone:') + _normalizeJotText(strikeText);
+            if (!arr.some(function (x) { return x && x.id === key; })) {
+              arr.push({ id: key, action: action, type: strikeType || 'task', text: strikeText, date: payload.date, ts: Date.now() });
+              localStorage.setItem('dudu_feishu_pending', JSON.stringify(arr));
+              if (window.CloudSync) window.CloudSync.saveNow();
+            }
+          } catch (e) {}
+        }
         return _workerResolveItemId(strikeType, strikeText).then(function (id) {
-          if (id) {
-            return _workerFeishu('POST', { action: action, id: id }).then(function (wres) {
-              if (wres.ok) return { status: 'ok', via: 'worker' };
-              return _localStrikeFallback(action, strikeType, strikeText, payload.date);
-            });
-          }
-          // 匹配不到（例如条目不是今天的）用本地按日期+文本兜底，仍不阻塞划掉交互
-          return _localStrikeFallback(action, strikeType, strikeText, payload.date);
+          var body = id
+            ? { action: action, id: id }
+            : { action: action, type: strikeType, text: strikeText }; // Worker 支持按 text 兜底定位行
+          return _workerFeishu('POST', body).then(function (wres) {
+            if (wres.ok) return { status: 'ok', via: 'worker', data: wres.data };
+            // Worker 不可用：本地服务兜底；线上则入队等下次 refresh 补写
+            var localRes = _localStrikeFallback(action, strikeType, strikeText, payload.date);
+            if (localRes && localRes.then) {
+              return localRes.then(function (lr) {
+                if (!lr || lr.via !== 'local') enqueueStrike();
+                return lr || { status: 'ok', deferred: true };
+              });
+            }
+            enqueueStrike();
+            return localRes || { status: 'ok', deferred: true };
+          }).catch(function () {
+            enqueueStrike();
+            return { status: 'ok', deferred: true };
+          });
+        }).catch(function () {
+          enqueueStrike();
+          return { status: 'ok', deferred: true };
         });
       }
 
