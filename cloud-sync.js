@@ -933,6 +933,16 @@
         var saved = [];
         try { saved = JSON.parse(localStorage.getItem('dudu_tasks') || '[]'); } catch (e) {}
         if (!Array.isArray(saved) || !saved.length) return;
+        // 🔥 12/1 修复：dudu_tasks 跨天残留（昨天任务不会被清掉）。
+        // 云端合并后的 done 校准同样只认「今天」的任务，否则昨天划掉的同名任务
+        // 会按文本把旧完成态贴到今天任务上。
+        var todayKey = localDateKey();
+        saved = saved.filter(function (t) {
+          var sid = t && t.sourceId ? String(t.sourceId) : '';
+          var m = sid.match(/^(?:feishu|local):(\d{4}-\d{2}-\d{2}):/);
+          return m && m[1] === todayKey;
+        });
+        if (!saved.length) return;
         function keysOf(t) {
           var keys = {};
           if (!t) return keys;

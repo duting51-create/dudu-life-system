@@ -2569,7 +2569,7 @@
     </div>
   </section>
 
-  <script src="cloud-sync.js?v=sync-20261201-0944" defer></script>
+  <script src="cloud-sync.js?v=sync-20261201-1015" defer></script>
   <script src="feishu_data/dashboard_data.js?v=data-20261201-0944" defer></script>
   <script src="feishu_data/extra_data.js?v=extra-20261201-0944" defer></script>
   <script src="reminder.js?v=remind-20261201-0944" defer></script>
@@ -5383,11 +5383,21 @@
       let nextTasks = [];
 
       if (lastDate === today && savedTasks.length) {
-        const savedNormalized = savedTasks.map(task => ({
-          ...task,
-          text: cleanTaskText(task.text),
-          done: Boolean(task.done)
-        }));
+        // 🔥 12/1 修复：dudu_tasks 会跨天残留，恢复 done 态时只认「今天」的任务。
+        // 否则昨天划掉的同名任务会按文本贴到今天的任务上（今天什么都没做却显示已完成）。
+        // sourceId 形如 feishu:YYYY-MM-DD:n:m / local:YYYY-MM-DD:ts:，日期是稳定前缀。
+        function taskDateKeyOf(t) {
+          var sid = t && t.sourceId ? String(t.sourceId) : '';
+          var m = sid.match(/^(?:feishu|local):(\d{4}-\d{2}-\d{2}):/);
+          return m ? m[1] : null;
+        }
+        const savedNormalized = savedTasks
+          .filter(task => taskDateKeyOf(task) === today)
+          .map(task => ({
+            ...task,
+            text: cleanTaskText(task.text),
+            done: Boolean(task.done)
+          }));
         const usedSavedIndexes = new Set();
         nextTasks = preparedFeed.map((task) => {
           let matchedIndex = -1;
