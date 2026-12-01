@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "试玉要烧三日满，辨材须待七年期。",
-  "source": "放言五首·其三"
+  "content": "午夜花寒风作伴。参宿扬帆，翼轸分明灿。",
+  "source": "蝶恋花·星月暖"
 };
 window.updated = {
   "name": "嗨咻",
