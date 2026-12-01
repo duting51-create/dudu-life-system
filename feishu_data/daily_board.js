@@ -1,18 +1,12 @@
 window.DAILY_BOARD = {
-  "updated_at": "2026-11-30T01:00:43.142Z",
-  "date": "2026-11-30",
+  "updated_at": "2026-12-01T01:00:43.705Z",
+  "date": "2026-12-01",
   "source": "cloudflare-worker",
   "tasks": {
-    "date": "11月30日",
+    "date": "12月1日",
     "items": [
       {
-        "text": "在自媒体工作台，安排 AI员工去写写3条口播脚本，去Obsidian编辑润色好",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "text": "尽量在自媒体工作台操作整个流程，让它变得好用",
+        "text": "闲鱼买个灰豚几天会员，调研一下博主商单收入情况",
         "done": false,
         "cancelled": false,
         "priority": "low"
@@ -24,28 +18,34 @@ window.DAILY_BOARD = {
         "priority": "low"
       },
       {
-        "text": "回看提示词和做出来的图片，看看哪些描述做出来的效果好，可以让 AI 帮我总结",
+        "text": "看自媒体工作台的数据分析",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
-        "text": "电商号发布9篇笔记（做好定时发布）",
+        "text": "看已发布的商品笔记数据情况",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "text": "同步用TRAE工作，看看这个工具效果如何",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "text": "在自媒体工作台，安排 AI员工去写写3条口播脚本，去Obsidian编辑润色好",
         "done": false,
         "cancelled": false,
         "priority": "low"
       }
     ],
-    "raw_text": "1.在自媒体工作台，安排 AI员工去写写3条口播脚本，去Obsidian编辑润色好\n2.尽量在自媒体工作台操作整个流程，让它变得好用\n3.化淡妆录一条口播，看看会遇到哪些问题\n4.回看提示词和做出来的图片，看看哪些描述做出来的效果好，可以让 AI 帮我总结\n5.电商号发布9篇笔记（做好定时发布）",
+    "raw_text": "1.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n2.化淡妆录一条口播，看看会遇到哪些问题\n3.看自媒体工作台的数据分析\n4.看已发布的商品笔记数据情况\n5.同步用TRAE工作，看看这个工具效果如何\n6.在自媒体工作台，安排 AI员工去写写3条口播脚本，去Obsidian编辑润色好",
     "tasks": [
       {
-        "text": "在自媒体工作台，安排 AI员工去写写3条口播脚本，去Obsidian编辑润色好",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "text": "尽量在自媒体工作台操作整个流程，让它变得好用",
+        "text": "闲鱼买个灰豚几天会员，调研一下博主商单收入情况",
         "done": false,
         "cancelled": false,
         "priority": "low"
@@ -57,19 +57,31 @@ window.DAILY_BOARD = {
         "priority": "low"
       },
       {
-        "text": "回看提示词和做出来的图片，看看哪些描述做出来的效果好，可以让 AI 帮我总结",
+        "text": "看自媒体工作台的数据分析",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
-        "text": "电商号发布9篇笔记（做好定时发布）",
+        "text": "看已发布的商品笔记数据情况",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "text": "同步用TRAE工作，看看这个工具效果如何",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "text": "在自媒体工作台，安排 AI员工去写写3条口播脚本，去Obsidian编辑润色好",
         "done": false,
         "cancelled": false,
         "priority": "low"
       }
     ],
-    "raw_tasks_text": "1.在自媒体工作台，安排 AI员工去写写3条口播脚本，去Obsidian编辑润色好\n2.尽量在自媒体工作台操作整个流程，让它变得好用\n3.化淡妆录一条口播，看看会遇到哪些问题\n4.回看提示词和做出来的图片，看看哪些描述做出来的效果好，可以让 AI 帮我总结\n5.电商号发布9篇笔记（做好定时发布）"
+    "raw_tasks_text": "1.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n2.化淡妆录一条口播，看看会遇到哪些问题\n3.看自媒体工作台的数据分析\n4.看已发布的商品笔记数据情况\n5.同步用TRAE工作，看看这个工具效果如何\n6.在自媒体工作台，安排 AI员工去写写3条口播脚本，去Obsidian编辑润色好"
   },
   "inspirations": {
     "items": [
@@ -489,13 +501,13 @@ window.DAILY_BOARD = {
       {
         "date": "11月30日",
         "inspiration": "",
-        "harvest": "",
-        "task": "1.电商号的笔记，在写作台按照产品归类，不然标题太长根本看不到是什么东西，这个产品归类文件名后续也可以改或者删",
+        "harvest": "今天用了TRAE 桌面端，让它和workbuddy完成同样的任务，它对于信息分析比较客观中肯，用词也很精准，整体来说还是不错，但是最后写出来的文案还是workbuddy更好，这一点还需要继续完善。",
+        "task": "1.电商号的笔记，在写作台按照产品归类，不然标题太长根本看不到是什么东西，这个产品归类文件名后续也可以改或者删\n2.寻找跨设备（Mac 和华为手机）同步图片文案的方法——找到了，微信输入法的跨设备\n3.把新做的IP 号选题，图片下载，排期整理编辑好\n4.把网友分享的屏蔽词整理到文档也投喂给 AI，消化一下，可以用来起标题",
         "mood": ""
       }
     ],
     "last_updated": "11月30日",
-    "today_updated": true,
+    "today_updated": false,
     "done_map": {
       "inspiration:ima 知识库，一个共享知识库里的内容，是否可以部分开放？比如有人买读书笔记，我就只开放这几个文件夹📂，有人买产后恢复运动，我就开放相应的文件——不能隐藏文件夹，只能隐藏单个文件": true,
       "inspiration:3️⃣自己制作一套提示词/skills，这个要实操一下": true,
@@ -524,9 +536,16 @@ window.DAILY_BOARD = {
       "task:把账号信息和数据整理到表格，每周进行数据分析，当成工作来做": true,
       "task:备忘录的灵感，分类做一下整理": true,
       "task:做一个教程HTML，用于后面 AI 账号做内容讲解时的展示": true,
+      "task:整理一下各个微信群的信息": true,
+      "task:买一 次 性 手 套 和 烧 烤 空 气 炸 锅 烧 纸": true,
+      "task:明 天 洗 一 下 空 气 炸 锅": true,
+      "task:看一下备孕相关的关键词，找一找爆款选题，得出爆款涨粉呀！": true,
       "task:完善我的自媒体工作台，学习那两个 AI 博主的分享，做一下选题库、封面制作专家，尤其选题库": true,
       "task:完善一下人生系统skill的使用规则，和日常对话进行联动和分析": true,
-      "task:电商产品图做一批，每个产品做至少15张图，下周可以直接发笔记": true
+      "task:电商产品图做一批，每个产品做至少15张图，下周可以直接发笔记": true,
+      "task:电商号的笔记，在写作台按照产品归类，不然标题太长根本看不到是什么东西，这个产品归类文件名后续也可以改或者删": true,
+      "task:寻找跨设备（Mac 和华为手机）同步图片文案的方法——找到了，微信输入法的跨设备": true,
+      "task:把新做的IP 号选题，图片下载，排期整理编辑好": true
     }
   },
   "memos": {
