@@ -4,7 +4,7 @@ window.PODCASTS_DATA = {
   "list": [
     {
       "name": "嗨咻",
-      "latest": "最新单集加载中…"
+      "latest": "117. 爱你这么久，还想对你有欲望"
     },
     {
       "name": "头回当妈",
@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "无聊的并不是时间，而是平庸无奇的我。",
-  "source": "樱花庄的宠物女孩"
+  "content": "秋阴不散霜飞晚，留得枯荷听雨声。",
+  "source": "宿骆氏亭寄怀崔雍崔衮"
 };
 window.updated = {
   "name": "嗨咻",
