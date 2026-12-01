@@ -4,7 +4,7 @@ window.PODCASTS_DATA = {
   "list": [
     {
       "name": "嗨咻",
-      "latest": "117. 爱你这么久，还想对你有欲望"
+      "latest": "最新单集加载中…"
     },
     {
       "name": "头回当妈",
@@ -20,7 +20,7 @@ window.PODCASTS_DATA = {
     },
     {
       "name": "Alison Yu心理",
-      "latest": "最新单集加载中…"
+      "latest": "ep106 | 健康的亲密关系是什么样的？"
     }
   ]
 };
@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "松树千年终是朽，槿花一日自为荣。",
-  "source": "放言五首·其五"
+  "content": "昨夜小寐，忽疑君到，却是琉璃火，未央天。",
+  "source": "谢长留"
 };
 window.updated = {
   "name": "嗨咻",
