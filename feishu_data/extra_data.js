@@ -20,7 +20,7 @@ window.PODCASTS_DATA = {
     },
     {
       "name": "Alison Yu心理",
-      "latest": "ep106 | 健康的亲密关系是什么样的？"
+      "latest": "最新单集加载中…"
     }
   ]
 };
@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "昨夜小寐，忽疑君到，却是琉璃火，未央天。",
-  "source": "谢长留"
+  "content": "出入相友，守望相助。",
+  "source": "每日一习话"
 };
 window.updated = {
   "name": "嗨咻",
