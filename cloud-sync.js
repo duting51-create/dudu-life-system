@@ -1013,6 +1013,8 @@
       try { if (typeof renderInvest === 'function') renderInvest(); } catch (error) {}
       try { if (typeof renderLatestMemos === 'function') renderLatestMemos(); } catch (error) {}
       try { if (typeof renderSleep === 'function') renderSleep(); } catch (error) {}
+      // 周复盘：云端合并后重算本周数据（灵感/完成态来自本地+云端）
+      try { if (window.DuduWeeklyReview && typeof window.DuduWeeklyReview.refresh === 'function') window.DuduWeeklyReview.refresh(); } catch (error) {}
       try { if (typeof window.renderMonthlyGoals === 'function') window.renderMonthlyGoals(); } catch (error) {}
       try { if (typeof window.renderDashboard === 'function') window.renderDashboard(); } catch (error) {}
       // 云端合并后提醒角标要跟着变（另一次跨设备点的「永久放弃」此刻才落到本地）
