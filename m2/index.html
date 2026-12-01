@@ -1608,11 +1608,14 @@
     .rv-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: .82rem; }
     .rv-line:last-child { border-bottom: none; }
     .rv-line .rv-v { font-weight: 700; color: var(--purple); }
-    .rv-emo-row { display: flex; align-items: center; gap: 8px; margin: 7px 0; font-size: .78rem; }
-    .rv-emo-name { width: 34px; flex: none; color: var(--ink-light); }
-    .rv-emo-bar { flex: 1; height: 9px; background: rgba(0,0,0,.06); border-radius: 6px; overflow: hidden; }
+    .rv-emo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 16px; }
+    .rv-emo-row { display: flex; align-items: center; gap: 7px; margin: 3px 0; font-size: .76rem; min-width: 0; }
+    .rv-emo-name { width: 32px; flex: none; color: var(--ink-light); }
+    .rv-emo-bar { flex: 1; min-width: 28px; height: 8px; background: rgba(0,0,0,.06); border-radius: 6px; overflow: hidden; }
     .rv-emo-fill { height: 100%; border-radius: 6px; transition: width .5s ease; }
-    .rv-emo-cnt { width: 26px; text-align: right; color: var(--ink-faint); font-size: .72rem; }
+    .rv-emo-cnt { width: 24px; text-align: right; color: var(--ink-faint); font-size: .72rem; }
+    .rv-observation { margin-top: 10px; padding: 10px 12px; background: #fff; border: 1px solid var(--border); border-radius: 10px; font-size: .8rem; line-height: 1.7; color: var(--ink); }
+    .rv-observation b { color: var(--purple); }
     .rv-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .rv-tag { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 3px 10px; font-size: .72rem; color: var(--ink-light); }
     .rv-insight { font-size: .85rem; line-height: 1.7; color: var(--ink); }
@@ -6773,7 +6776,7 @@
     })();
   </script>
   <!-- ====== 每周复盘渲染（独立脚本，不依赖其它模块） ====== -->
-  <script src="feishu_data/weekly_review_data.js?v=weekly-20261201-1715"></script>
+  <script src="feishu_data/weekly_review_data.js?v=weekly-20261201-1745"></script>
   <script>
   (function () {
     function el(id) { return document.getElementById(id); }
@@ -6867,12 +6870,14 @@
         '<div class="rv-line"><span>阅读挑战</span><span class="rv-v">' + totalDays + ' / ' + (Number(rd.target_days)||365) + ' 天</span></div>' +
         '<div class="rv-line"><span>连续阅读</span><span class="rv-v">' + streak + ' 天</span></div>';
 
-      // 情绪温度（来自 Obsidian）
+      // 情绪温度（来自 Obsidian）：两列条形 + 一段本周观察
       var ob = window.WEEKLY_OBSIDIAN_DATA || {};
       var emo = ob.emotion || {};
       var emoKeys = Object.keys(emo);
       var maxCnt = Math.max.apply(null, emoKeys.map(function (k) { return Number(emo[k]) || 0; }).concat([1]));
       var colors = { '期待':'#e8a0b4', '焦虑':'#c99bb0', '松弛':'#8fc7a6', '笃定':'#b39ddb', '温暖':'#e8b87a', '疲惫':'#b8a9a0', '行动':'#9ab8d8' };
+      var scopeLabel = (ob.scope && ob.scope.label) || '近14天';
+      var observation = ob.observation || '';
       if (emoKeys.length) {
         var bars = emoKeys.map(function (k) {
           var c = Number(emo[k]) || 0;
@@ -6880,14 +6885,19 @@
                  '<span class="rv-emo-bar"><span class="rv-emo-fill" style="width:' + Math.round(c/maxCnt*100) + '%;background:' + (colors[k]||'#ccc') + '"></span></span>' +
                  '<span class="rv-emo-cnt">' + c + '</span></div>';
         }).join('');
-        var tags = (ob.top_words || []).slice(0,8).map(function (p) {
+        var tags = (ob.top_words || []).slice(0,6).map(function (p) {
           return '<span class="rv-tag">' + esc(p[0]) + ' · ' + p[1] + '</span>';
         }).join('');
-        el('rvEmotion').innerHTML = bars +
+        var obsLabel = scopeLabel.indexOf('本周') === 0 ? '本周观察' : '近期观察';
+        var obsHtml = observation ? '<div class="rv-observation"><b>' + obsLabel + ' · </b>' + esc(observation) + '</div>' : '';
+        el('rvEmotion').innerHTML =
+          '<div class="rv-emo-grid">' + bars + '</div>' + obsHtml +
           (tags ? '<div style="font-size:.75rem;color:var(--ink-faint);margin-top:10px">近期高频词</div><div class="rv-tags">' + tags + '</div>' : '') +
-          '<div style="font-size:.72rem;color:var(--ink-faint);margin-top:8px">扫描 ' + (ob.entries||0) + ' 条零碎灵感 · ' + (ob.files||0) + ' 份素材</div>';
+          '<div style="font-size:.72rem;color:var(--ink-faint);margin-top:8px">扫描 ' + (ob.entries||0) + ' 条零碎灵感 · ' + (ob.files||0) + ' 份素材 · ' + esc(scopeLabel) + '</div>';
       } else {
-        el('rvEmotion').innerHTML = '<div style="font-size:.82rem;color:var(--ink-faint)">暂无情绪数据（自动同步后会出现）</div>';
+        el('rvEmotion').innerHTML = observation
+          ? '<div class="rv-observation">' + esc(observation) + '</div>'
+          : '<div style="font-size:.82rem;color:var(--ink-faint)">暂无情绪数据（自动同步后会出现）</div>';
       }
 
       // 小巴洞察（纯规则生成）
@@ -6910,7 +6920,7 @@
       el('rvInsight').innerHTML = parts.length ? parts.join('。<br>') + '。' : '这周的数据还在积累中，下周会更清晰～';
 
       el('rvSummary').textContent = '这一周：' + curJots.length + ' 条灵感 · 划掉 ' + curDone + ' 件事 · 阅读 ' + weekMin + ' 分钟';
-      el('rvFoot').textContent = '数据来源：灵感宝箱（本地+飞书）、微信读书、零碎灵感素材库 · 每周自动汇总，无需手动操作。情绪分析为关键词统计，仅供觉察参考。';
+      el('rvFoot').textContent = '数据来源：灵感宝箱（本地+飞书）、微信读书、零碎灵感素材库 · 每周自动汇总，无需手动操作。情绪分析为关键词统计，「本周观察」由零碎灵感自动归纳，仅供觉察参考。';
       el('rvUpdated').textContent = '更新于 ' + (ob.updated || fmt(new Date()));
     }
 
