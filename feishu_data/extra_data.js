@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "繁星纵变，智慧永恒。",
-  "source": "悉尼大学"
+  "content": "轻轻的我走了，正如我轻轻的来。",
+  "source": "再别康桥"
 };
 window.updated = {
   "name": "嗨咻",
