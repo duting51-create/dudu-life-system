@@ -4,7 +4,7 @@ window.PODCASTS_DATA = {
   "list": [
     {
       "name": "嗨咻",
-      "latest": "117. 爱你这么久，还想对你有欲望"
+      "latest": "最新单集加载中…"
     },
     {
       "name": "头回当妈",
@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "清明时节雨纷纷，路上行人欲断魂。",
-  "source": "清明"
+  "content": "如果温柔是罪，那就只能用拳头来洗清我们犯下的罪孽。",
+  "source": "镇魂街"
 };
 window.updated = {
   "name": "嗨咻",
