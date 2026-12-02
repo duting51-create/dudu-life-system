@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "与人和者，谓之人乐；与天和者，谓之天乐。",
-  "source": "庄子·天道"
+  "content": "叶底藏花一度，梦里踏雪几回。",
+  "source": "一代宗师"
 };
 window.updated = {
   "name": "嗨咻",
