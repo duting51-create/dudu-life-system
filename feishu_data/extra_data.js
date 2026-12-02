@@ -4,7 +4,7 @@ window.PODCASTS_DATA = {
   "list": [
     {
       "name": "嗨咻",
-      "latest": "最新单集加载中…"
+      "latest": "117. 爱你这么久，还想对你有欲望"
     },
     {
       "name": "头回当妈",
@@ -12,7 +12,7 @@ window.PODCASTS_DATA = {
     },
     {
       "name": "畅所育言",
-      "latest": "119 从双十一囤货到人生操作系统：我们买的是产品，还是向往的生活？"
+      "latest": "最新单集加载中…"
     },
     {
       "name": "当个事儿",
@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "机会的大门没有把手，自己无法打开，当有人替你打开大门时，你能否毫不犹豫地走进去。",
-  "source": "花牌情缘：结"
+  "content": "人的一切痛苦，本质上都是对自己无能的愤怒。",
+  "source": "意林"
 };
 window.updated = {
   "name": "嗨咻",
