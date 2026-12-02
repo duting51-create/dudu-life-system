@@ -1216,6 +1216,10 @@
     // 避免 Worker 还没写完时的旧快照把用户刚点的状态复活。主动刷新(force)时放宽。
     var guard = now - 8000;
     Object.keys(doneMap).forEach(function (k) {
+      // 🌱 换个脑子只存网站/云端，不在飞书里；飞书校准绝不能碰它的完成态，
+      // 否则飞书里同名的普通任务会把刚划掉的换脑子项重新点亮。
+      var keyText = k.slice(k.indexOf(':') + 1).trim();
+      if (k.indexOf('break:') === 0 || /^🌱/.test(keyText)) return;
       var localVal = doneMap[k] === true;
       var want;
       if (k in liveById) want = liveById[k];

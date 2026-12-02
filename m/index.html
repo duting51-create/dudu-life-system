@@ -2654,7 +2654,7 @@
     </div>
   </section>
 
-  <script src="../cloud-sync.js?v=sync-20261202-0958" defer></script>
+  <script src="../cloud-sync.js?v=sync-20261202-1015" defer></script>
   <script src="../feishu_data/dashboard_data.js?v=data-20261202-0958" defer></script>
   <script src="../feishu_data/extra_data.js?v=extra-20261202-0958" defer></script>
   <script src="../reminder.js?v=remind-20261202-0958" defer></script>
@@ -2943,7 +2943,7 @@
       }
     }
 
-    async function applyDailyBoardOverlay() {
+    async function applyDailyBoardOverlay(force) {
       try {
         const base = (typeof DASHBOARD_SCRIPT_URL !== "undefined" && DASHBOARD_SCRIPT_URL)
           ? DASHBOARD_SCRIPT_URL
@@ -2958,7 +2958,7 @@
         // 2026-09-10 FIX: 云端看板只做兜底，不抢占本地（本地每小时同步，比云端每日一次更实时）
         const localTaskDate = window.DASHBOARD_DATA && window.DASHBOARD_DATA.tasks
           ? window.DASHBOARD_DATA.tasks.date : null;
-        if (localTaskDate && localTaskDate === board.tasks.date) return;
+        if (!force && localTaskDate && localTaskDate === board.tasks.date) return;
         window.DASHBOARD_DATA = window.DASHBOARD_DATA || {};
         // FAIL-SAFE(2026-09-02): items 必须是数组才覆盖。空对象 {} 在 JS 是 truthy，
         // 若 daily_board 结构异常会被误当真数据覆盖正常看板（9/2 空覆盖事故同款风险）。
@@ -2973,6 +2973,18 @@
       } catch (e) {
         console.warn("[daily_board] 覆盖跳过:", e);
       }
+    }
+
+    // 读取 daily_board.js 的解析结果，供手动刷新判断云端是否已发布新快照
+    async function fetchDailyBoardSnapshot() {
+      try {
+        const base = (typeof DASHBOARD_SCRIPT_URL !== "undefined" && DASHBOARD_SCRIPT_URL)
+          ? DASHBOARD_SCRIPT_URL
+          : "feishu_data/data_latest.js";
+        const res = await fetch(base.replace("data_latest.js", "daily_board.js") + `?ts=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return null;
+        return extractDashboardObjectFromScript(await res.text());
+      } catch (e) { return null; }
     }
 
     async function loadData() {
@@ -3091,44 +3103,61 @@
       const isLocal = window.location.hostname === 'localhost' ||
                       window.location.hostname === '127.0.0.1' ||
                       window.location.protocol === 'file:';
-      if (!isLocal) {
-        icon.textContent = '💡';
-        btn.classList.remove('loading');
-        showToast('💡 数据刷新需在本机操作，云端数据将在下次同步时自动更新');
-        setTimeout(() => { icon.textContent = '🔄'; }, 2000);
-        return;
-      }
       btn.classList.add('loading');
       icon.textContent = '⏳';
-
       try {
-        // 从本地服务获取最新数据（服务会先运行飞书同步脚本）
-        const res = await fetch('http://localhost:3847/api/refresh');
-        if (!res.ok) throw new Error('Network response was not ok');
-        const resp = await res.json();
-
-        if (resp.status === 'ok') {
-          // 合并最新数据
-          Object.assign(DASHBOARD_DATA, resp.data);
-          assignData();
-          renderAll();
-          initializeTasksForToday(getTodayFeedTasks());
-          icon.textContent = '✅';
-          showToast('✅ 飞书数据已同步最新内容！');
-          setTimeout(() => { icon.textContent = '🔄'; btn.classList.remove('loading'); }, 2000);
-        } else if (resp.status === 'busy') {
-          icon.textContent = '⏳';
-          btn.classList.remove('loading');
-          showToast('⏳ 同步进行中，请稍候…');
-        } else {
-          throw new Error(resp.message || '刷新失败');
+        if (isLocal) {
+          // 本地：server.py 会先跑飞书同步脚本
+          const res = await fetch('http://localhost:3847/api/refresh');
+          if (!res.ok) throw new Error('Network response was not ok');
+          const resp = await res.json();
+          if (resp.status === 'ok') {
+            Object.assign(DASHBOARD_DATA, resp.data);
+            assignData();
+            renderAll();
+            initializeTasksForToday(getTodayFeedTasks());
+            icon.textContent = '✅';
+            showToast('✅ 飞书数据已同步最新内容！');
+          } else if (resp.status === 'busy') {
+            icon.textContent = '⏳';
+            showToast('⏳ 同步进行中，请稍候…');
+          } else {
+            throw new Error(resp.message || '刷新失败');
+          }
+          return;
         }
+
+        // 线上：过去这里直接 return，只弹一句「需在本机操作」——等于按钮没用。
+        // 现在让 Worker 立刻重新读飞书 C 列并写回 daily_board.js，再强制覆盖页面里
+        // 早上先同步、后写计划导致的旧快照。本地勾选态由 initializeTasksForToday 恢复。
+        const triggeredAt = Date.now();
+        const tr = await fetch('https://dudu-life-sync.duting51.workers.dev/api/trigger-daily', {
+          method: 'POST',
+          headers: { 'X-Dudu-Sync-Key': 'dudu-life-sync-key-2026-stable' }
+        });
+        if (!tr.ok) throw new Error('云端触发失败 ' + tr.status);
+        await fetchPublishedDashboardData({ force: true, silent: true });
+
+        let fresh = false;
+        for (let i = 0; i < 9; i++) {
+          await applyDailyBoardOverlay(true);
+          const b = await fetchDailyBoardSnapshot();
+          const ts = b && Date.parse(b.updated_at);
+          if (ts && ts >= triggeredAt - 5000) { fresh = true; break; }
+          await new Promise(r => setTimeout(r, 2000));
+        }
+        assignData();
+        renderAll();
+        initializeTasksForToday(getTodayFeedTasks());
+        writeRefreshState({ lastRefreshAt: Date.now(), lastReason: 'manual-feishu' });
+        icon.textContent = '✅';
+        showToast(fresh ? '✅ 已从飞书重新同步今日计划' : '⚠️ 已刷新，云端看板稍后生效，可再点一次');
       } catch(e) {
         console.error('刷新飞书数据失败:', e);
         icon.textContent = '❌';
-        btn.classList.remove('loading');
-        showToast('❌ 刷新失败，请确保本地服务已启动（python3 server.py）');
-        setTimeout(() => { icon.textContent = '🔄'; }, 2000);
+        showToast('❌ 刷新失败：' + (e && e.message ? e.message : e));
+      } finally {
+        setTimeout(() => { icon.textContent = '🔄'; btn.classList.remove('loading'); }, 2000);
       }
     }
 
@@ -3850,6 +3879,17 @@
         .replace(/^\s*\d+[.、：:）)\-]\s*/, '')
         .replace(/\s+/g, ' ').replace(/[~✅]/g, '');
     }
+    // 🌱「换个脑子」是每天可能重复的琐事，完成态必须按「这一次创建」算，
+    // 不能按文本指纹跨天继承（否则昨天划掉的「下楼扔垃圾」会让今天新写的同名项一出现就被划掉）。
+    function isBreakText(text) { return /^\s*🌱/.test(String(text || '')); }
+    function breakDoneKey(item) { return item && item.id ? 'break:' + item.id : null; }
+    function isTodayTs(ts) {
+      if (!ts) return false;
+      var d = new Date(Number(ts));
+      if (isNaN(d.getTime())) return false;
+      var n = new Date();
+      return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+    }
     function inspireDoneKeys(item) {
       if (!item) return [];
       var keys = [];
@@ -3882,6 +3922,11 @@
     }
     function isInspireStruck(item, doneMap) {
       if (!item) return false;
+      // 换个脑子：只认本次条目的独立 key，绝不复用历史文本指纹
+      if (isBreakText(item.text) || item.type === 'break') {
+        var bk = breakDoneKey(item);
+        return !!(bk && doneMap[bk] === true);
+      }
       if (item.done === true) return true;
       if (item.text && (item.text.includes('✅') || item.text.includes('~~'))) return true;
       return inspireEquivalentKeys(item, doneMap).some(function (k) { return doneMap[k] === true; });
@@ -4051,6 +4096,11 @@
       // 不去编号前缀 → 同一条内容 fp 不同 → 列表里被同时显示两次。item.fp 仍为 inspireFp 不变
       // （保留 doneMap 划线状态的 key 兼容），仅 dedup 这一层加一道去前缀归一。
       function _dedupeKey(it) {
+        // 🌱 换个脑子每天可能重复同一件事（下楼扔垃圾/买洗面奶），
+        // 按文本去重会把今天新写的那条当成昨天的旧项丢掉，必须按本次条目区分。
+        if (isBreakText(it.text) || it.type === 'break') {
+          return 'break:' + (it.id || '') + ':' + (it.date || '');
+        }
         var t = String(it.text || '').trim().replace(/\s+/g, ' ').replace(/[~✅]/g, '').replace(/^\d+[.、：:）)\-]\s*/, '');
         return (it.type || '') + ':' + t;
       }
@@ -4072,6 +4122,31 @@
       // Load done state
       const doneMap = JSON.parse(localStorage.getItem('dudu_inspire_done') || '{}');
       const doneMeta = JSON.parse(localStorage.getItem('dudu_inspire_done_meta') || '{}');
+
+      // 一次性把历史 🌱 条目的文本型完成态迁到「本次条目」key：
+      // 非今天创建的条目才迁移（保留原完成时间戳），今天新写的同名条目绝不继承历史完成态。
+      (function migrateBreakDoneKeys() {
+        var changed = false;
+        items.forEach(function (item) {
+          if (!isBreakText(item.text) || !item.id) return;
+          var bk = breakDoneKey(item);
+          if (doneMap[bk] !== undefined) return;
+          if (item.date && item.date.indexOf(todayStr) !== -1) return; // 今天新建：不继承历史
+          var oldKeys = [item.id, item.fp, inspireFp('task', item.text), inspireCanonFp('task', item.text)];
+          var trueKey = null;
+          oldKeys.forEach(function (k) { if (k && doneMap[k] === true && !trueKey) trueKey = k; });
+          if (!trueKey && item.done === true) trueKey = item.id || '';
+          if (!trueKey) return;
+          doneMap[bk] = true;
+          doneMeta[bk] = Number(doneMeta[trueKey] || doneMeta[item.id] || 0) || Date.now();
+          changed = true;
+        });
+        if (changed) {
+          localStorage.setItem('dudu_inspire_done', JSON.stringify(doneMap));
+          localStorage.setItem('dudu_inspire_done_meta', JSON.stringify(doneMeta));
+          if (window.CloudSync) window.CloudSync.saveNow();
+        }
+      })();
 
       // 飞书删除线 = 已完成真相源：把后台同步下来的 done_map 合并进本地（不覆盖用户当天显式操作）
       const feishuDone = (window.DASHBOARD_DATA && window.DASHBOARD_DATA.inspirations_done) || {};
@@ -4102,11 +4177,15 @@
         if (item.type !== 'task') return false;
         const isToday = item.date && item.date.indexOf(todayStr) !== -1;
         const isStruck = isInspireStruck(item, doneMap);
-        if (!isStruck) return true;                       // 没划掉 → 永远展示
-        if (isToday || item.syncPending) return true;     // ① 项本身是今天 → 当天展示
+        if (!isStruck) return true;                       // 没划掉 → 继续展示
+        // 🌱 换个脑子：划掉后当天留着（带删除线），第二天消失。
+        // 用「本次完成时间戳」判断，而不是条目创建日期；这样昨天写的任务今天划掉也不会立刻消失。
+        if (isBreakText(item.text) || item.type === 'break') {
+          var bk = breakDoneKey(item);
+          return isToday || isTodayTs(doneMeta[bk]);
+        }
+        if (isToday || item.syncPending) return true;     // 普通临时任务：项本身是今天 → 当天展示
         // 12/1 规则：非今天创建 + 已划掉 → 不再显示（不再看划掉时间）
-        // 过去按 doneMeta 时间戳判断「今天划掉就多展示一天」，但时间戳会被校准/迁移脚本
-        // 刷新成今天，导致昨天完成的任务隔天复活。改为只看条目创建日期。
         return false;
       });
 
@@ -4182,20 +4261,26 @@
       const nowDone = !wasStruck;
       // 把「同一任务的全部指纹」统一写成 nowDone：id / fp / 带编号 / 不带编号 / canon，
       // 并连同 doneMap 里已有的同义 key 一起，确保没有任何残留 key 让状态再次错乱。
-      const virt = { id: id, fp: fp, type: itemType, text: itemText };
-      const allKeys = inspireEquivalentKeys(virt, doneMap);
-      [id, fp, inspireFp(itemType, itemText), inspireCanonFp(itemType, itemText)].forEach(function (k) {
-        if (k && allKeys.indexOf(k) < 0) allKeys.push(k);
-      });
       const strikeTs = Date.now();
-      allKeys.forEach(function (k) { doneMap[k] = nowDone; doneMeta[k] = strikeTs; });
+      const isBreakItem = isBreakText(itemText) || itemType === 'break';
+      if (isBreakItem) {
+        // 换个脑子：只写本次条目的独立 key，避免同名琐事跨天继承完成态
+        const bk = breakDoneKey({ id: id });
+        if (bk) { doneMap[bk] = nowDone; doneMeta[bk] = strikeTs; }
+      } else {
+        const virt = { id: id, fp: fp, type: itemType, text: itemText };
+        const allKeys = inspireEquivalentKeys(virt, doneMap);
+        [id, fp, inspireFp(itemType, itemText), inspireCanonFp(itemType, itemText)].forEach(function (k) {
+          if (k && allKeys.indexOf(k) < 0) allKeys.push(k);
+        });
+        allKeys.forEach(function (k) { doneMap[k] = nowDone; doneMeta[k] = strikeTs; });
+      }
       localStorage.setItem('dudu_inspire_done', JSON.stringify(doneMap));
       localStorage.setItem('dudu_inspire_done_meta', JSON.stringify(doneMeta));
       if (window.CloudSync) window.CloudSync.saveNow();
       // 划掉 → 在飞书对应列「该条内容」上写删除线（精准到行）；飞书划线即跨设备一致的「已完成」真相源。
       // 仅用户显式划掉时才写飞书，渲染/展示绝不触发写飞书（避免重复写）。
       // 🔥「换个脑子」只存在网站，划线不写飞书；临时任务照旧精准回写删除线。
-      const isBreakItem = /^\s*🌱/.test(String(itemText || ''));
       if (window.FeishuSync && itemType && itemText && itemDate && !isBreakItem) {
         const wantAction = nowDone ? 'done' : 'undone';
         window.FeishuSync.mutate({ action: wantAction, type: itemType, text: itemText, date: itemDate })
