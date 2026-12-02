@@ -677,18 +677,22 @@ async function mutateInspiration(env, body) {
 
   // 🔥 12/2 根治：按稳定 ID 删除今日安排，同时删 C 行和 H 行。
   if (action === "plan-delete") {
+    // target='tomorrow' 供回归测试/误移撤回使用；默认是今天。
+    const next = shanghaiNextDay(today);
+    const nextRow = findRowByDate(rows, next);
+    const targetRowNumber = (body.target === "tomorrow" && nextRow) ? nextRow.rowNumber : rowNumber;
     let deleted = null;
     let lastErr = null;
     for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
-        const lines = await readPlanCell(env, token, rowNumber);
+        const lines = await readPlanCell(env, token, targetRowNumber);
         const idx = findPlanIndex(lines, body.id, body.text);
-        if (idx < 0) throw new Error("今天的任务里没有找到这条，请刷新后重试");
+        if (idx < 0) throw new Error("任务里没有找到这条，请刷新后重试");
         const removed = lines[idx];
         lines.splice(idx, 1);
-        await updateCell(env, token, "H", rowNumber, planCellIds(lines));
-        await updateCell(env, token, "C", rowNumber, reindexPlanLines(lines));
-        const verify = await readPlanCell(env, token, rowNumber);
+        await updateCell(env, token, "H", targetRowNumber, planCellIds(lines));
+        await updateCell(env, token, "C", targetRowNumber, reindexPlanLines(lines));
+        const verify = await readPlanCell(env, token, targetRowNumber);
         const stillThere = verify.some((l) => (
           isValidPlanId(removed.id) ? l.id === removed.id : l.text === removed.text
         ));
@@ -697,8 +701,12 @@ async function mutateInspiration(env, body) {
         lastErr = e;
       }
     }
-    if (!deleted) throw lastErr || new Error("删除今日安排失败，请稍后重试");
-    return { deleted: isValidPlanId(deleted.id) ? deleted.id : body.id, text: deleted.text };
+    if (!deleted) throw lastErr || new Error("删除任务失败，请稍后重试");
+    return {
+      deleted: isValidPlanId(deleted.id) ? deleted.id : body.id,
+      text: deleted.text,
+      target: targetRowNumber === rowNumber ? "today" : "tomorrow",
+    };
   }
 
   if (action === "create-plan") {

@@ -1402,7 +1402,8 @@
         return _workerFeishu('POST', {
           action: action,
           text: payload.text,
-          id: payload.id
+          id: payload.id,
+          target: payload.target
         }).then(function (wres) {
           if (wres.ok) return { status: 'ok', via: 'worker', data: wres.data };
           throw new Error((wres.data && wres.data.message) || '飞书写入失败');
