@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "人生于我，一场豪赌而已。",
-  "source": "赡养人类"
+  "content": "与人和者，谓之人乐；与天和者，谓之天乐。",
+  "source": "庄子·天道"
 };
 window.updated = {
   "name": "嗨咻",
