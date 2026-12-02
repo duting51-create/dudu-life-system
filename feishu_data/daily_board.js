@@ -1,5 +1,5 @@
 window.DAILY_BOARD = {
-  "updated_at": "2026-12-02T02:39:54.814Z",
+  "updated_at": "2026-12-02T02:40:53.012Z",
   "date": "2026-12-02",
   "source": "cloudflare-worker",
   "tasks": {
@@ -85,13 +85,6 @@ window.DAILY_BOARD = {
   },
   "inspirations": {
     "items": [
-      {
-        "date": "7月2日",
-        "inspiration": "",
-        "harvest": "",
-        "task": "",
-        "mood": ""
-      },
       {
         "date": "7月3日",
         "inspiration": "",
@@ -504,10 +497,17 @@ window.DAILY_BOARD = {
         "harvest": "我让 ChatGPT Workbuddy 的混元 Y3 和 Tree 的 DeepSeek-V4 模型同时写笔记，相比之下还是 ChatGPT 6.1 Soul 写得更好。Tree 的内容相对来说更符合我的原素材，但整体最终反馈下来，我觉得 ChatGPT 是最好的 Workbuddy。ChatGPT 就是比较啰嗦一点，而 Tree 的禁止清单会更多一些，条条框框更多。",
         "task": "1.让 AI 分析小爆的那篇为什么数据好",
         "mood": ""
+      },
+      {
+        "date": "12月2日",
+        "inspiration": "",
+        "harvest": "",
+        "task": "1.研究分析一下物业欠费的事情，看看要不要提前交了",
+        "mood": ""
       }
     ],
-    "last_updated": "12月1日",
-    "today_updated": false,
+    "last_updated": "12月2日",
+    "today_updated": true,
     "done_map": {
       "inspiration:ima 知识库，一个共享知识库里的内容，是否可以部分开放？比如有人买读书笔记，我就只开放这几个文件夹📂，有人买产后恢复运动，我就开放相应的文件——不能隐藏文件夹，只能隐藏单个文件": true,
       "inspiration:3️⃣自己制作一套提示词/skills，这个要实操一下": true,
