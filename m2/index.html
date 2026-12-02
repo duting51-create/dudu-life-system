@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://dudu-life-sync.duting51.workers.dev">
   <link rel="dns-prefetch" href="https://dudu-life-sync.duting51.workers.dev">
-  <link rel="preload" href="../feishu_data/dashboard_data.js?v=data-20261202-2136" as="script">
+  <link rel="preload" href="../feishu_data/dashboard_data.js?v=data-20261202-2142" as="script">
   <link rel="preload" href="../feishu_data/extra_data.js?v=extra-20261202-2136" as="script">
   <link rel="preload" href="../feishu_data/douban_data.js?v=douban-48faeaf-2" as="script">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -2436,7 +2436,7 @@
       <div class="section-header reveal">
         <span class="section-number">👩‍💼 08</span>
         <h2 class="section-title">一人公司 · 经营仪表盘</h2>
-        <p class="section-sub">数据来源：飞书多维表格 · IP 号笔记自 2026/8/6 起统计</p>
+        <p class="section-sub">数据来源：飞书「已发布」视图 · 只记 IP 号（8/4 起）与 AI 号（0 篇）</p>
       </div>
       <div class="stat-cards reveal">
         <div class="stat-card green">
@@ -2449,7 +2449,7 @@
           <div class="stat-card-icon">📒</div>
           <div class="stat-card-num pink" id="biz-ip-notes">50</div>
           <div class="stat-card-label">母婴自媒体笔记</div>
-          <div class="stat-card-sub">IP 号 · 8/6 起</div>
+          <div class="stat-card-sub">IP 号 8/4 起 · AI 号 <span id="biz-ai-notes">0</span> 篇</div>
         </div>
         <div class="stat-card">
           <div class="stat-card-icon">🌱</div>
@@ -2655,7 +2655,7 @@
   </section>
 
   <script src="../cloud-sync.js?v=sync-20261202-2136" defer></script>
-  <script src="../feishu_data/dashboard_data.js?v=data-20261202-2136" defer></script>
+  <script src="../feishu_data/dashboard_data.js?v=data-20261202-2142" defer></script>
   <script src="../feishu_data/extra_data.js?v=extra-20261202-2136" defer></script>
   <script src="../reminder.js?v=remind-20261202-2136" defer></script>
   <script src="../feishu_data/douban_data.js?v=douban-48faeaf-2" defer></script>
@@ -4613,6 +4613,7 @@
       // 4 张卡：虚拟电商营收（已收官）/ IP 号笔记 / 自媒体变现 / 其他尝试
       setText('biz-revenue', data.ecommerce_revenue || data.total_revenue);
       setText('biz-ip-notes', data.ip_notes_total);
+      setText('biz-ai-notes', data.ai_notes_total != null ? data.ai_notes_total : 0);
       setText('biz-self-revenue', data.self_media_revenue);
       // 首页概览继续显示总营收与历史订单
       setText('hero-revenue', data.ecommerce_revenue || data.total_revenue);
