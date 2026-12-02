@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://dudu-life-sync.duting51.workers.dev">
   <link rel="dns-prefetch" href="https://dudu-life-sync.duting51.workers.dev">
-  <link rel="preload" href="../feishu_data/dashboard_data.js?v=data-20261202-2033" as="script">
+  <link rel="preload" href="../feishu_data/dashboard_data.js?v=data-20261202-2140" as="script">
   <link rel="preload" href="../feishu_data/extra_data.js?v=extra-20261202-2033" as="script">
   <link rel="preload" href="../feishu_data/douban_data.js?v=douban-48faeaf-2" as="script">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -2654,8 +2654,8 @@
     </div>
   </section>
 
-  <script src="../cloud-sync.js?v=sync-20261202-2055" defer></script>
-  <script src="../feishu_data/dashboard_data.js?v=data-20261202-2033" defer></script>
+  <script src="../cloud-sync.js?v=sync-20261202-2130" defer></script>
+  <script src="../feishu_data/dashboard_data.js?v=data-20261202-2140" defer></script>
   <script src="../feishu_data/extra_data.js?v=extra-20261202-2033" defer></script>
   <script src="../reminder.js?v=remind-20261202-2033" defer></script>
   <script src="../feishu_data/douban_data.js?v=douban-48faeaf-2" defer></script>
@@ -2958,7 +2958,18 @@
         // 2026-09-10 FIX: 云端看板只做兜底，不抢占本地（本地每小时同步，比云端每日一次更实时）
         const localTaskDate = window.DASHBOARD_DATA && window.DASHBOARD_DATA.tasks
           ? window.DASHBOARD_DATA.tasks.date : null;
-        if (!force && localTaskDate && localTaskDate === board.tasks.date) return board;
+        if (!force && localTaskDate && localTaskDate === board.tasks.date) {
+          // 🔥 12/2：本地静态数据还没有 H 列 ID 时，允许云端 daily_board 覆盖补 ID。
+          var localItems = window.DASHBOARD_DATA && window.DASHBOARD_DATA.tasks && window.DASHBOARD_DATA.tasks.items;
+          var boardItems = board.tasks && board.tasks.items;
+          var localHasId = Array.isArray(localItems) && localItems.length && localItems.some(function (t) {
+            return t && /^p_\d{8}_[0-9a-f]{6}$/.test(String(t.id || ''));
+          });
+          var boardHasId = Array.isArray(boardItems) && boardItems.length && boardItems.every(function (t) {
+            return t && /^p_\d{8}_[0-9a-f]{6}$/.test(String(t.id || ''));
+          });
+          if (localHasId || !boardHasId) return board;
+        }
         window.DASHBOARD_DATA = window.DASHBOARD_DATA || {};
         // FAIL-SAFE(2026-09-02): items 必须是数组才覆盖。空对象 {} 在 JS 是 truthy，
         // 若 daily_board 结构异常会被误当真数据覆盖正常看板（9/2 空覆盖事故同款风险）。
@@ -5659,6 +5670,256 @@
         console.error('初始化异常：', err);
         revealAllSafe();
       }
+    // ====== 🔥 12/2 根治补丁：隐藏 H 列稳定 ID（任务身份不再靠猜） ======
+    // 这段放在主脚本末尾，后面的函数声明会覆盖前面的同名旧实现。
+    // 只改今日安排的身份/完成态链路，不碰灵感宝箱、长期任务、阅读/周复盘等模块。
+    var PLAN_ID_RE = /^p_\d{8}_[0-9a-f]{6}$/;
+    function planIdOf(t) {
+      var id = t && t.id ? String(t.id) : '';
+      return PLAN_ID_RE.test(id) ? id : '';
+    }
+    function makePlanId() {
+      var d = new Date();
+      var date = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+      var rand = Math.random().toString(16).slice(2, 8).padEnd(6, '0');
+      return 'p_' + date + '_' + rand;
+    }
+    function normalizedTextOf(t) {
+      return cleanTaskText(t && t.text).toLocaleLowerCase('zh-CN');
+    }
+
+    // 任务匹配键：稳定 ID 优先，旧 sourceId / 文本仅用于兼容旧数据。
+    function taskMatchKeys(task) {
+      var keys = [];
+      var pid = planIdOf(task);
+      if (pid) keys.push('pid:' + pid);
+      if (task && task.sourceId) keys.push('id:' + task.sourceId);
+      var txt = normalizedTextOf(task);
+      if (txt) keys.push('txt:' + txt);
+      return keys;
+    }
+
+    // feed（飞书 C+H）拆行时，只有第 1 行继承 H 列 ID；拆出来的其余行不共用身份。
+    function prepareFeedTasks(tasks, today) {
+      var prepared = [];
+      (Array.isArray(tasks) ? tasks : []).forEach(function (task, index) {
+        splitTaskTextLines(task && task.text).forEach(function (part, partIndex) {
+          var pid = planIdOf(task);
+          prepared.push({
+            ...task,
+            text: part,
+            id: partIndex === 0 ? pid : '',
+            done: Boolean(task && task.done),
+            sourceId: (task && task.sourceId) || (pid ? 'plan:' + pid : 'feishu:' + today + ':' + index + ':' + partIndex)
+          });
+        });
+      });
+      return prepared;
+    }
+
+    // 只给今天本地新增的任务补稳定 ID；飞书来源的 ID 以 H 列为准，绝不在这里乱造。
+    function persistTaskOperation() {
+      var items = window.TASKS_DATA && Array.isArray(window.TASKS_DATA.items) ? window.TASKS_DATA.items : [];
+      items.forEach(function (t) {
+        if (!t || !t.text) return;
+        if (!planIdOf(t) && String(t.sourceId || '').indexOf('local:' + localDateKey() + ':') === 0) {
+          t.id = makePlanId();
+        }
+        if (!t.sourceId) t.sourceId = 'task:' + normalizedTextOf(t);
+      });
+      try { localStorage.setItem('dudu_tasks', JSON.stringify(items)); } catch (e) {}
+      try { localStorage.setItem('dudu_tasks_updated_at', String(Date.now())); } catch (e) {}
+      if (window.CloudSync) window.CloudSync.saveNow();
+    }
+
+    function findTaskIndexById(items, task) {
+      var pid = planIdOf(task);
+      if (pid) {
+        for (var i = 0; i < items.length; i++) if (planIdOf(items[i]) === pid) return i;
+      }
+      var txt = normalizedTextOf(task);
+      if (txt) {
+        for (var j = 0; j < items.length; j++) if (normalizedTextOf(items[j]) === txt) return j;
+      }
+      return -1;
+    }
+
+    // 今日任务最终合并：稳定 ID 优先；无 ID 的旧数据只认当天日期作用域。
+    function initializeTasksForToday(feedTasks) {
+      if (!window.TASKS_DATA) window.TASKS_DATA = { tasks: [] };
+      var today = localDateKey();
+      var preparedFeed = prepareFeedTasks(feedTasks, today);
+      var saved = [];
+      try { saved = JSON.parse(localStorage.getItem('dudu_tasks') || '[]'); } catch (e) {}
+      if (!Array.isArray(saved)) saved = [];
+      saved = saved.filter(function (t) {
+        if (!t || !isValidTaskText(t)) return false;
+        var sid = String(t.sourceId || '');
+        var m = sid.match(/^(?:feishu|local):(\d{4}-\d{2}-\d{2}):/);
+        return planIdOf(t) ? true : !!(m && m[1] === today);
+      });
+      var localPrefix = 'local:' + today + ':';
+      var localToday = saved.filter(function (t) {
+        return t && String(t.sourceId || '').indexOf(localPrefix) === 0;
+      });
+
+      var next = preparedFeed.map(function (task) {
+        var pid = planIdOf(task);
+        var idx = -1;
+        if (pid) {
+          for (var i = 0; i < saved.length; i++) {
+            if (planIdOf(saved[i]) === pid) { idx = i; break; }
+          }
+        }
+        if (idx < 0) {
+          var txt = normalizedTextOf(task);
+          for (var j = 0; j < saved.length; j++) {
+            if (txt && normalizedTextOf(saved[j]) === txt) { idx = j; break; }
+          }
+        }
+        if (idx >= 0) {
+          var sv = saved[idx];
+          return {
+            ...task,
+            text: task.text,
+            id: pid || planIdOf(sv) || null,
+            done: Boolean(sv.done),
+            updatedAt: Math.max(Number(sv.updatedAt) || 0, Number(task.updatedAt) || 0) || sv.updatedAt || task.updatedAt,
+            sourceId: task.sourceId || sv.sourceId
+          };
+        }
+        return task;
+      });
+      localToday.forEach(function (t) {
+        if (findTaskIndexById(next, t) < 0) next.push({ ...t });
+      });
+
+      window.TASKS_DATA.items = next;
+      window.TASKS_DATA.date = (new Date().getMonth() + 1) + '月' + new Date().getDate() + '日';
+      var nextJson = JSON.stringify(next);
+      var oldJson = '';
+      try { oldJson = localStorage.getItem('dudu_tasks') || ''; } catch (e) {}
+      if (oldJson !== nextJson) {
+        try { localStorage.setItem('dudu_tasks', nextJson); } catch (e) {}
+        try { localStorage.setItem('dudu_last_tasks_date', today); } catch (e) {}
+        if (window.CloudSync) window.CloudSync.saveNow();
+      }
+      renderTasks();
+    }
+
+    window.addPlanTask = function () {
+      var text = (window.prompt('新增一条今日安排（会同步写回飞书 C 列）：') || '').trim();
+      if (!text) return;
+      var items = window.TASKS_DATA && Array.isArray(window.TASKS_DATA.items) ? window.TASKS_DATA.items : [];
+      var wantedKey = normalizedTextOf({ text: text });
+      if (items.some(function (t) { return normalizedTextOf(t) === wantedKey; })) {
+        if (window.showToast) showToast('这条已经在今日安排里了');
+        return;
+      }
+      var pid = makePlanId();
+      var task = { id: pid, text: text, done: false, priority: 'low',
+        sourceId: 'plan:' + pid, updatedAt: Date.now() };
+      items.push(task);
+      window.TASKS_DATA.items = items;
+      persistTaskOperation();
+      renderTasks();
+      if (window.showToast) showToast('已加到今日安排，正在同步飞书…');
+      if (window.FeishuSync && typeof FeishuSync.mutate === 'function') {
+        FeishuSync.mutate({ action: 'create-plan', id: pid, text: text })
+          .then(function (r) {
+            if (!r || r.status !== 'ok') throw new Error((r && r.message) || '飞书写入失败');
+            if (window.showToast) showToast('✅ 已同步到飞书今日安排');
+          })
+          .catch(function (err) {
+            if (window.showToast) showToast('已存本地，飞书同步稍后重试：' + ((err && err.message) || ''));
+          });
+      }
+    };
+
+    window.movePlanToTomorrow = function (index) {
+      if (window._planMoving) {
+        if (window.showToast) showToast('⏳ 上一条还在同步，请稍等一下…');
+        return;
+      }
+      var items = window.TASKS_DATA && Array.isArray(window.TASKS_DATA.items) ? window.TASKS_DATA.items : [];
+      var task = items[index];
+      if (!task) return;
+      var text = cleanTaskText(task.text);
+      if (!text) return;
+      if (!window.confirm('把「' + text + '」移到明天？\n（今天移除，飞书里也会移到明天的计划）')) return;
+      var pid = planIdOf(task);
+      var fp = text.toLocaleLowerCase('zh-CN');
+      window._planMoving = true;
+      if (window.showToast) showToast('⏳ 正在把「' + text + '」移到明天…');
+      var fail = function (err) {
+        window._planMoving = false;
+        if (window.showToast) showToast('❌ 没移成功：' + ((err && err.message) || '请稍后重试') + '（任务还在今天）');
+      };
+      if (!window.FeishuSync || typeof FeishuSync.mutate !== 'function') {
+        fail(new Error('同步组件还没准备好'));
+        return;
+      }
+      FeishuSync.mutate({ action: 'move-plan', id: pid, text: text }).then(function (r) {
+        if (!r || r.status !== 'ok') throw new Error((r && r.message) || '飞书写入失败');
+        var movedId = (r.data && r.data.id) || pid;
+        var cur = window.TASKS_DATA && Array.isArray(window.TASKS_DATA.items) ? window.TASKS_DATA.items : [];
+        var pos = -1;
+        if (pid) {
+          for (var i = 0; i < cur.length; i++) if (planIdOf(cur[i]) === pid) { pos = i; break; }
+        }
+        if (pos < 0) pos = findTaskIndexById(cur, task);
+        if (pos >= 0) cur.splice(pos, 1);
+        window.TASKS_DATA.items = cur;
+        try {
+          var movedMap = JSON.parse(localStorage.getItem('dudu_plan_moved') || '{}');
+          if (movedId) movedMap['pid:' + movedId] = localDateKey();
+          movedMap[fp] = localDateKey(); // 兼容旧版按文本墓碑过滤
+          localStorage.setItem('dudu_plan_moved', JSON.stringify(movedMap));
+        } catch (e) {}
+        persistTaskOperation();
+        renderTasks();
+        updateTodoProgress();
+        window._planMoving = false;
+        if (window.showToast) showToast('✅ 已移到明天，飞书里也已更新');
+      }).catch(fail);
+    };
+
+    // 勾选按稳定 ID 写回飞书 C 列；写失败本地回滚，避免「网站勾了飞书没勾」。
+    function toggleTask(el) {
+      if (!el || !window.TASKS_DATA || !Array.isArray(window.TASKS_DATA.items)) return;
+      var items = window.TASKS_DATA.items;
+      var idx = Number(el.dataset.index);
+      var task = items[idx];
+      if (!task) return;
+      var nowDone = !task.done;
+      var pid = planIdOf(task);
+      var oldUpdatedAt = task.updatedAt;
+      task.done = nowDone;
+      task.updatedAt = Date.now();
+      el.classList.toggle('done', nowDone);
+      var itemEl = el.closest && el.closest('.todo-item');
+      var textEl = itemEl && itemEl.querySelector('.todo-text');
+      if (textEl) textEl.classList.toggle('done', nowDone);
+      persistTaskOperation();
+      updateTodoProgress();
+      if (!window.FeishuSync || typeof FeishuSync.mutate !== 'function') return;
+      FeishuSync.mutate({
+        action: nowDone ? 'plan-done' : 'plan-undone',
+        id: pid,
+        text: cleanTaskText(task.text)
+      }).then(function (r) {
+        if (!r || r.status !== 'ok') throw new Error((r && r.message) || '飞书写入失败');
+        if (r.data && r.data.id && !planIdOf(task)) task.id = r.data.id;
+      }).catch(function (err) {
+        task.done = !nowDone;
+        task.updatedAt = oldUpdatedAt || Date.now();
+        el.classList.toggle('done', !nowDone);
+        if (textEl) textEl.classList.toggle('done', !nowDone);
+        persistTaskOperation();
+        updateTodoProgress();
+        if (window.showToast) showToast('❌ 飞书勾选同步失败，已恢复：' + ((err && err.message) || ''));
+      });
+    }
     });
   </script>
 

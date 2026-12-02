@@ -8,13 +8,15 @@ window.DASHBOARD_DATA = {
         "text": "定时今天和明天所有的电商笔记",
         "done": false,
         "cancelled": false,
-        "priority": "low"
+        "priority": "low",
+        "id": "p_20261202_7fa09d"
       },
       {
         "text": "排期助手把剩下的笔记也做一下排期",
         "done": false,
         "cancelled": false,
-        "priority": "low"
+        "priority": "low",
+        "id": "p_20261202_7f65ed"
       }
     ],
     "raw_text": "1.定时今天和明天所有的电商笔记\n2.排期助手把剩下的笔记也做一下排期",
@@ -23,13 +25,15 @@ window.DASHBOARD_DATA = {
         "text": "定时今天和明天所有的电商笔记",
         "done": false,
         "cancelled": false,
-        "priority": "low"
+        "priority": "low",
+        "id": "p_20261202_7fa09d"
       },
       {
         "text": "排期助手把剩下的笔记也做一下排期",
         "done": false,
         "cancelled": false,
-        "priority": "low"
+        "priority": "low",
+        "id": "p_20261202_7f65ed"
       }
     ],
     "raw_tasks_text": "1.定时今天和明天所有的电商笔记\n2.排期助手把剩下的笔记也做一下排期"

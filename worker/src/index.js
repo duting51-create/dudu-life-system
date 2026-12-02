@@ -1,7 +1,9 @@
 const FEISHU_API = "https://open.feishu.cn/open-apis";
 // 🔥 11/12: 表格每天新增一行，6/19 起算到 11/10 恰好第 125 行；11/11 起新行
 // 被原 A1:G125 截断 → findTodayRow 抛错、/api/inspirations 报错、daily_board 停更。
-const SHEET_RANGE = "A1:G500";
+// 🔥 12/2 根治：H 列是隐藏机器列，存与 C 列逐行对齐的稳定任务 ID。
+// 读取范围必须扩到 H，否则 H 列 ID 永远读不到；所有写入仍是单格写，不会互相覆盖。
+const SHEET_RANGE = "A1:H500";
 const STATE_KEY = "dudu-user-state";
 const MAX_STATE_BYTES = 100 * 1024;
 
@@ -533,6 +535,71 @@ function shanghaiNextDay(date) {
   return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
 }
 
+// ===== 🔥 12/2 根治：C 列任务的隐藏 H 列稳定 ID =====
+// H 单元格与 C 单元格逐行对齐：第 n 行 C 任务 ↔ 第 n 行 H 的 p_日期_随机ID。
+// 任务身份不再靠「日期+序号+文本」猜；完成态 ✅ 也按 ID 定位到那一行修改。
+function planIdDateKey() {
+  const t = shanghaiToday();
+  return `${t.year}${String(t.month).padStart(2, '0')}${String(t.day).padStart(2, '0')}`;
+}
+function newPlanId() {
+  const bytes = new Uint8Array(3);
+  crypto.getRandomValues(bytes);
+  const rand = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 6);
+  return `p_${planIdDateKey()}_${rand}`;
+}
+function isValidPlanId(id) {
+  return /^p_\d{8}_[0-9a-f]{6}$/.test(String(id || ''));
+}
+// 解析 C 列 + H 列；id 与 raw 按行号对齐。旧数据没有 H 时 id 为空，由 ensurePlanIds 自愈补上。
+function parsePlanCellWithIds(cValue, hValue) {
+  const text = cellText(cValue);
+  if (!text) return [];
+  const ids = cellText(hValue || '').split('\n').map((s) => s.trim());
+  return text.split('\n').map((l) => l.trim()).filter(Boolean).map((raw, i) => ({
+    raw,
+    text: planLineText(raw),
+    id: isValidPlanId(ids[i]) ? ids[i] : '',
+    done: raw.includes('✅'),
+    cancelled: raw.includes('❌'),
+  }));
+}
+function planCellIds(lines) {
+  return lines.map((l) => (isValidPlanId(l.id) ? l.id : '')).join('\n');
+}
+function ensurePlanIds(lines) {
+  let changed = false;
+  lines.forEach((line) => {
+    if (!isValidPlanId(line.id)) { line.id = newPlanId(); changed = true; }
+  });
+  return changed;
+}
+function findPlanIndex(lines, id, text) {
+  if (isValidPlanId(id)) {
+    const byId = lines.findIndex((l) => l.id === id);
+    if (byId >= 0) return byId;
+  }
+  const norm = planLineText(text || '');
+  return lines.findIndex((l) => l.text === norm);
+}
+function setPlanLineDone(raw, done) {
+  let s = String(raw == null ? '' : raw).trim();
+  s = s.replace(/^✅\s*/, '');
+  if (done) {
+    s = s.replace(/^❌\s*/, '').replace(/^\s*\d+[.、：:）)\-\s]+/, '').trim();
+    return `✅${s}`;
+  }
+  // 取消勾选时保留 ❌ 取消态；reindexPlanLines 会重新补编号。
+  return s;
+}
+async function readPlanCell(env, token, rowNumber) {
+  const [c, h] = await Promise.all([
+    readCell(env, token, 'C', rowNumber),
+    readCell(env, token, 'H', rowNumber),
+  ]);
+  return parsePlanCellWithIds(c, h);
+}
+
 function assertType(type) {
   if (!TYPE_CONFIG[type]) throw new Error(`不支持的分类：${type}`);
 }
@@ -555,66 +622,165 @@ async function mutateInspiration(env, body) {
 
   // 🔥 11/30 新需求：今日安排（C 列计划任务）的「新增 / 移到明天」。
   // 这两个动作直接操作 C 列，不经过 TYPE_CONFIG（D/E/F/G 是灵感宝箱，互不干扰）。
-  if (action === "create-plan") {
-    const text = String(body.text || "").trim();
-    if (!text) throw new Error("内容不能为空");
-    const lines = parsePlanCell(row[2]);
-    lines.push({ raw: text, text: planLineText(text) });
-    await updateCell(env, token, "C", rowNumber, reindexPlanLines(lines));
-    return {
-      item: {
-        text,
-        date: `${today.month}月${today.day}日`,
-        sourceIndex: lines.length - 1,
-      },
-    };
-  }
-
-  if (action === "move-plan") {
-    const text = String(body.text || "").trim();
-    if (!text) throw new Error("内容不能为空");
-    const norm = planLineText(text);
-    // 先确认明天那一行存在，避免「今天删成功、明天写失败」导致任务丢失。
+  // 🔥 12/2 根治：一次性给今天/明天的现有 C 列任务补 H 列稳定 ID。
+  // 只写 H 列，不改用户可见的 C 列文字；补完前端才切换为按 ID 同步。
+  if (action === "backfill-plan-ids") {
     const next = shanghaiNextDay(today);
     const nextRow = findRowByDate(rows, next);
-    if (!nextRow) throw new Error(`飞书里没有找到明天（${next.month}月${next.day}日）的日期行`);
-    const todayLines = parsePlanCell(row[2]);
-    const idx = todayLines.findIndex((l) => planLineText(l.raw) === norm);
-    if (idx < 0) throw new Error("今天的任务里没有找到这条，请刷新后重试");
-    const moved = todayLines[idx];
+    const targets = [{ rowNumber, label: "today" }];
+    if (nextRow) targets.push({ rowNumber: nextRow.rowNumber, label: "tomorrow" });
+    let backfilled = 0;
+    const ids = {};
+    for (const target of targets) {
+      const lines = await readPlanCell(env, token, target.rowNumber);
+      const changed = ensurePlanIds(lines);
+      if (changed) {
+        await updateCell(env, token, "H", target.rowNumber, planCellIds(lines));
+        const verify = await readPlanCell(env, token, target.rowNumber);
+        if (verify.length !== lines.length || verify.some((l, i) => l.id !== lines[i].id)) {
+          throw new Error(`H 列回读校验失败（${target.label}），请重试`);
+        }
+        backfilled += lines.length;
+      }
+      ids[target.label] = lines.map((l) => ({ text: l.text, id: l.id }));
+    }
+    return { backfilled, ids };
+  }
 
-    // 🔥 12/2 根因修复：先写「明天」，而且每次写入前都重新读目标单元格。
-    // 旧代码用请求开始时读到的 nextRow.row[2] 快照追加，连续移多条时后一次
-    // 会把前一次刚追加的行覆盖掉（表现：今天少 4 条，明天只多 1 条）。
-    // 这里重试 3 次，是给多设备/多 isolate 并发留一点乐观锁缓冲。
-    let appended = false;
+  // 🔥 12/2 根治：计划中心勾选/取消按稳定 ID 改 C 列行首 ✅，只动那一行。
+  if (action === "plan-done" || action === "plan-undone") {
+    const done = action === "plan-done";
+    const id = String(body.id || "");
+    let result = null;
     let lastErr = null;
     for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
-        const nextLines = parsePlanCell(await readCell(env, token, "C", nextRow.rowNumber));
-        if (!nextLines.some((l) => planLineText(l.raw) === norm)) {
-          nextLines.push({ raw: moved.text, text: moved.text });
-          await updateCell(env, token, "C", nextRow.rowNumber, reindexPlanLines(nextLines));
-        }
-        const verify = parsePlanCell(await readCell(env, token, "C", nextRow.rowNumber));
-        if (verify.some((l) => planLineText(l.raw) === norm)) {
-          appended = true;
+        const lines = await readPlanCell(env, token, rowNumber);
+        const idx = findPlanIndex(lines, id, body.text);
+        if (idx < 0) throw new Error("今天的任务里没有找到这条，请刷新后重试");
+        lines[idx].raw = setPlanLineDone(lines[idx].raw, done);
+        lines[idx].done = done;
+        await updateCell(env, token, "C", rowNumber, reindexPlanLines(lines));
+        const verify = await readPlanCell(env, token, rowNumber);
+        const hit = verify.find((l) => (isValidPlanId(id) ? l.id === id : l.text === planLineText(body.text)));
+        if (hit && hit.done === done) {
+          result = { id: hit.id || id, done, text: hit.text };
           break;
         }
       } catch (e) {
         lastErr = e;
       }
     }
-    if (!appended) throw lastErr || new Error("写入明天失败，请稍后重试");
+    if (!result) throw lastErr || new Error("写入完成态失败，请稍后重试");
+    return result;
+  }
 
-    // 明天确认写进去了，再从今天删除；同样重读今天这一格，避免删掉别的任务。
-    const freshToday = parsePlanCell(await readCell(env, token, "C", rowNumber));
-    const freshIdx = freshToday.findIndex((l) => planLineText(l.raw) === norm);
-    if (freshIdx >= 0) {
-      freshToday.splice(freshIdx, 1);
-      await updateCell(env, token, "C", rowNumber, reindexPlanLines(freshToday));
+  // 🔥 12/2 根治：按稳定 ID 删除今日安排，同时删 C 行和 H 行。
+  if (action === "plan-delete") {
+    let deleted = null;
+    let lastErr = null;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        const lines = await readPlanCell(env, token, rowNumber);
+        const idx = findPlanIndex(lines, body.id, body.text);
+        if (idx < 0) throw new Error("今天的任务里没有找到这条，请刷新后重试");
+        const removed = lines[idx];
+        lines.splice(idx, 1);
+        await updateCell(env, token, "H", rowNumber, planCellIds(lines));
+        await updateCell(env, token, "C", rowNumber, reindexPlanLines(lines));
+        const verify = await readPlanCell(env, token, rowNumber);
+        const stillThere = verify.some((l) => (
+          isValidPlanId(removed.id) ? l.id === removed.id : l.text === removed.text
+        ));
+        if (!stillThere) { deleted = removed; break; }
+      } catch (e) {
+        lastErr = e;
+      }
     }
-    return { moved: true, text: moved.text, to: `${next.month}月${next.day}日` };
+    if (!deleted) throw lastErr || new Error("删除今日安排失败，请稍后重试");
+    return { deleted: isValidPlanId(deleted.id) ? deleted.id : body.id, text: deleted.text };
+  }
+
+  if (action === "create-plan") {
+    const text = String(body.text || "").trim();
+    if (!text) throw new Error("内容不能为空");
+    const wantedId = isValidPlanId(body.id) ? String(body.id) : newPlanId();
+    let created = null;
+    let lastErr = null;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        const lines = await readPlanCell(env, token, rowNumber);
+        ensurePlanIds(lines);
+        if (lines.some((l) => l.id === wantedId)) {
+          created = { id: wantedId, text, date: `${today.month}月${today.day}日` };
+          break;
+        }
+        lines.push({ raw: text, text: planLineText(text), id: wantedId, done: false, cancelled: false });
+        await updateCell(env, token, "H", rowNumber, planCellIds(lines));
+        await updateCell(env, token, "C", rowNumber, reindexPlanLines(lines));
+        const verify = await readPlanCell(env, token, rowNumber);
+        const pos = verify.findIndex((l) => l.id === wantedId && l.text === planLineText(text));
+        if (pos >= 0) {
+          created = { id: wantedId, text, date: `${today.month}月${today.day}日`, sourceIndex: pos };
+          break;
+        }
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    if (!created) throw lastErr || new Error("写入今日安排失败，请稍后重试");
+    return { item: created };
+  }
+
+  if (action === "move-plan") {
+    const text = String(body.text || "").trim();
+    if (!text) throw new Error("内容不能为空");
+    const next = shanghaiNextDay(today);
+    const nextRow = findRowByDate(rows, next);
+    if (!nextRow) throw new Error(`飞书里没有找到明天（${next.month}月${next.day}日）的日期行`);
+    const id = String(body.id || "");
+    let moved = null;
+    let lastErr = null;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        const todayLines = await readPlanCell(env, token, rowNumber);
+        const idx = findPlanIndex(todayLines, id, text);
+        if (idx < 0) throw new Error("今天的任务里没有找到这条，请刷新后重试");
+        const item = todayLines[idx];
+        const movedId = isValidPlanId(item.id) ? item.id : newPlanId();
+
+        // 先写「明天」：每次都重读 C+H，写后回读校验；确认成功才删今天。
+        const nextLines = await readPlanCell(env, token, nextRow.rowNumber);
+        ensurePlanIds(nextLines);
+        if (!nextLines.some((l) => l.id === movedId && l.text === item.text)) {
+          nextLines.push({ raw: item.text, text: item.text, id: movedId, done: false, cancelled: false });
+          await updateCell(env, token, "H", nextRow.rowNumber, planCellIds(nextLines));
+          await updateCell(env, token, "C", nextRow.rowNumber, reindexPlanLines(nextLines));
+        }
+        const verifyNext = await readPlanCell(env, token, nextRow.rowNumber);
+        if (!verifyNext.some((l) => l.id === movedId && l.text === item.text)) {
+          throw new Error("写入明天失败，请稍后重试");
+        }
+
+        // 明天确认写进去了，再重读并从今天删除 C+H，避免删错行。
+        const freshToday = await readPlanCell(env, token, rowNumber);
+        const freshIdx = findPlanIndex(freshToday, movedId, item.text);
+        if (freshIdx >= 0) {
+          freshToday.splice(freshIdx, 1);
+          await updateCell(env, token, "H", rowNumber, planCellIds(freshToday));
+          await updateCell(env, token, "C", rowNumber, reindexPlanLines(freshToday));
+        }
+        const verifyToday = await readPlanCell(env, token, rowNumber);
+        if (!verifyToday.some((l) => l.text === item.text && l.id === movedId)) {
+          moved = { moved: true, id: movedId, text: item.text, to: `${next.month}月${next.day}日` };
+          break;
+        }
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    if (!moved) throw lastErr || new Error("移到明天失败，请稍后重试");
+    return moved;
   }
 
   if (action === "create") {
@@ -786,29 +952,23 @@ async function writeToGithub(env, path, content) {
 }
 
 // 解析「今日安排」单元格（C 列）为任务项，与 feishu_sync.py 的 parse_tasks 行为一致
-function parseTasksJs(value) {
-  const text = cellText(value);
-  if (!text) return [];
-  const out = [];
-  for (const raw of text.split("\n")) {
-    const line = raw.trim();
-    if (!line) continue;
-    const isDone = line.includes("✅");
-    const isCancelled = line.includes("❌");
-    let cleaned = line
-      .replace(/^[✅❌]\s*/, "")
-      .trim()
-      .replace(/^\d+[.、：:）)\-\s]+/, "")
-      .trim();
-    if (!cleaned) continue;
+function parseTasksJs(value, idValue) {
+  const lines = parsePlanCellWithIds(value, idValue);
+  return lines.map((line) => {
+    const cleaned = line.text;
     const priority = /必须完成|紧急|重要/.test(cleaned)
       ? "high"
       : /考虑|设计|整理/.test(cleaned)
         ? "mid"
         : "low";
-    out.push({ text: cleaned, done: isDone, cancelled: isCancelled, priority });
-  }
-  return out;
+    return {
+      id: line.id || null,
+      text: cleaned,
+      done: line.done,
+      cancelled: line.cancelled,
+      priority,
+    };
+  });
 }
 
 // 把日期单元格归一化为「M月D日」（与 feishu_sync 的 clean_date 输出格式一致）
@@ -928,7 +1088,7 @@ async function buildDailyBoard(env) {
   }
   const tasks = {
     date: `${today.month}月${today.day}日`,
-    items: todayRow ? parseTasksJs(todayRow[2]) : [],
+    items: todayRow ? parseTasksJs(todayRow[2], todayRow[7]) : [],
     raw_text: todayRow ? cellText(todayRow[2]) : "",
     tasks: [],
     raw_tasks_text: "",

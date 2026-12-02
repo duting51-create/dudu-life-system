@@ -513,15 +513,24 @@
             var m = sid.match(/^(?:feishu|local):(\d{4}-\d{2}-\d{2}):/);
             return m ? m[1] : null;
           }
+          // 🔥 12/2 根治：H 列稳定 ID 是任务唯一身份。旧 sourceId / 文本只做兼容兜底。
+          function taskStableIdOf(t) {
+            var id = t && t.id ? String(t.id) : '';
+            return /^p_\d{8}_[0-9a-f]{6}$/.test(id) ? id : '';
+          }
           function inTodayScope(t) {
             if (!isValidTaskText(t)) return false;
+            // 🔥 稳定 ID 本身就是当天任务身份；没有 ID 的旧数据才退回日期作用域校验。
+            if (taskStableIdOf(t)) return true;
             var d = taskDateOfTask(t);
-            return !d || d === todayKey;
+            return d === todayKey;
           }
           var byId = {};
           var byText = {};
           function taskKeyOf(t) {
             if (!t) return null;
+            var pid = taskStableIdOf(t);
+            if (pid) return 'pid:' + pid;
             if (t.sourceId) return 'id:' + t.sourceId;
             var text = String(t.text || '')
               .replace(/^[✅❌]\s*/, '')
@@ -572,29 +581,35 @@
           function ingest(list) {
             (Array.isArray(list) ? list : []).forEach(function (t) {
               if (!inTodayScope(t)) return;
+              var pid = taskStableIdOf(t);
+              var pKey = pid ? ('pid:' + pid) : null;
               var idKey = t.sourceId ? ('id:' + t.sourceId) : null;
               var textKey = taskTextKeyOf(t);
               var cur = null;
-              // 🔥 位置型 sourceId（feishu:日期:序号:子序号）在任务增删/「→明天」后
-              // 会指向别的任务。必须「id 相同且文本也相同」才允许合并 done，
-              // 否则按 id 合并会把 A 的完成态贴到 B 上。
-              if (idKey && byId[idKey] && taskTextKeyOf(byId[idKey]) === textKey) cur = byId[idKey];
+              // 🔥 12/2 根治：稳定 ID 优先；必须「ID 相同且文本也相同」才合并 done。
+              // 旧 sourceId / 文本仍可兜底旧数据，但不再决定新任务的身份。
+              if (pKey && byId[pKey] && taskTextKeyOf(byId[pKey]) === textKey) cur = byId[pKey];
+              if (!cur && idKey && byId[idKey] && taskTextKeyOf(byId[idKey]) === textKey) cur = byId[idKey];
               if (!cur && textKey && byText[textKey]) cur = byText[textKey];
               if (!cur) {
-                // 同一个 sourceId 被新任务复用：旧条目让位，避免两条并存/串位。
-                if (idKey && byId[idKey]) {
-                  var old = byId[idKey];
-                  delete byId[idKey];
-                  var oldText = taskTextKeyOf(old);
-                  if (oldText) delete byText[oldText];
-                }
+                // 同一个身份被新任务复用：旧条目让位，避免两条并存/串位。
+                [pKey, idKey].forEach(function (key) {
+                  if (key && byId[key]) {
+                    var old = byId[key];
+                    delete byId[key];
+                    var oldText = taskTextKeyOf(old);
+                    if (oldText) delete byText[oldText];
+                  }
+                });
                 cur = JSON.parse(JSON.stringify(t));
+                if (pKey) byId[pKey] = cur;
                 if (idKey) byId[idKey] = cur;
                 if (textKey) byText[textKey] = cur;
               } else {
                 var incomingTs = Number(t.updatedAt || t.ts || 0);
                 var currentTs = Number(cur.updatedAt || cur.ts || 0);
                 mergeTask(cur, t);
+                if (pid && !taskStableIdOf(cur)) cur.id = pid;
                 // 文本一致但序号变了，用较新那侧的 sourceId，防止下次又被旧序号套住。
                 if (idKey && incomingTs >= currentTs && t.sourceId) cur.sourceId = t.sourceId;
               }
@@ -795,7 +810,7 @@
         merged[key] = localValue !== undefined ? localValue : cloudValue;
       });
 
-      merged._meta = { last_updated: new Date().toISOString(), version: 5 };
+      merged._meta = { last_updated: new Date().toISOString(), version: 6 };
       return merged;
     },
 
@@ -962,69 +977,76 @@
         var saved = [];
         try { saved = JSON.parse(localStorage.getItem('dudu_tasks') || '[]'); } catch (e) {}
         if (!Array.isArray(saved) || !saved.length) return;
-        // 🔥 12/1 修复：dudu_tasks 跨天残留（昨天任务不会被清掉）。
-        // 云端合并后的 done 校准同样只认「今天」的任务，否则昨天划掉的同名任务
-        // 会按文本把旧完成态贴到今天任务上。
         var todayKey = localDateKey();
+        function stableIdOf(t) {
+          var id = t && t.id ? String(t.id) : '';
+          return /^p_\d{8}_[0-9a-f]{6}$/.test(id) ? id : '';
+        }
+        function textOf(t) {
+          var txt = null;
+          if (t && typeof taskTextKey === 'function') txt = taskTextKey(t);
+          if (!txt) {
+            txt = String((t && t.text) || '')
+              .replace(/^[✅❌]\s*/, '').replace(/^\d+[.、：:）)\-\s]+/, '').trim().toLowerCase();
+          }
+          return txt || null;
+        }
+        // 🔥 12/2 根治：有稳定 ID 即为当天身份；无 ID 的旧数据才退回日期作用域，
+        // 防止昨天残留的同名任务把完成态贴到今天任务上。
         saved = saved.filter(function (t) {
-          var sid = t && t.sourceId ? String(t.sourceId) : '';
+          if (!t) return false;
+          var sid = String(t.sourceId || '');
           var m = sid.match(/^(?:feishu|local):(\d{4}-\d{2}-\d{2}):/);
-          return m && m[1] === todayKey;
+          return stableIdOf(t) ? true : !!(m && m[1] === todayKey);
         });
         if (!saved.length) return;
-        function keysOf(t) {
-          var keys = {};
-          if (!t) return keys;
-          if (t.sourceId) keys['id:' + t.sourceId] = true;
-          var txt = null;
-          if (typeof taskTextKey === 'function') { txt = taskTextKey(t); }
-          if (!txt) {
-            txt = String(t.text || '').replace(/^[✅❌]\s*/, '').replace(/^\d+[.、：:）)\-\s]+/, '').trim().toLowerCase();
-          }
-          if (txt) keys['txt:' + txt] = true;
-          return keys;
-        }
         var items = window.TASKS_DATA.items;
         function findMatch(t) {
-          // 🔥 12/1 修复：文本指纹优先，位置型 sourceId 只做「文本也一致」的兜底。
-          // 旧逻辑先按 sourceId 匹配：sourceId 是 feishu:日期:序号，飞书增删/调序后
-          // 同序号指向别的任务，云端的 done 会串到错误任务上（划掉复活/没划被划）。
-          var tText = t && typeof taskTextKey === 'function' ? taskTextKey(t) : null;
-          if (tText) {
+          var pid = stableIdOf(t);
+          if (pid) {
             for (var i = 0; i < items.length; i += 1) {
-              if (items[i] && typeof taskTextKey === 'function' && taskTextKey(items[i]) === tText) return items[i];
+              if (items[i] && stableIdOf(items[i]) === pid) return items[i];
             }
           }
-          for (var i2 = 0; i2 < items.length; i2 += 1) {
-            if (t && t.sourceId && items[i2] && items[i2].sourceId === t.sourceId
-                && tText && typeof taskTextKey === 'function' && taskTextKey(items[i2]) === tText) return items[i2];
+          var txt = textOf(t);
+          if (txt) {
+            for (var j = 0; j < items.length; j += 1) {
+              if (items[j] && textOf(items[j]) === txt) return items[j];
+            }
+          }
+          if (t.sourceId) {
+            for (var k = 0; k < items.length; k += 1) {
+              if (items[k] && items[k].sourceId === t.sourceId && textOf(items[k]) === txt) return items[k];
+            }
           }
           return null;
         }
         var seenKeys = {};
-        items.forEach(function (t) {
-          var k = keysOf(t);
-          for (var key in k) seenKeys[key] = true;
-        });
-        // 只把「当天」的云端独有任务补齐进今日安排；跨天旧任务不追加，防止昨天/更早的任务
-        // 在云端没被清理时混入今日安排。
-        var todayLocalPrefix = 'local:' + localDateKey() + ':';
+        function addSeen(t) {
+          if (!t) return;
+          var pid = stableIdOf(t);
+          if (pid) seenKeys['pid:' + pid] = true;
+          if (t.sourceId) seenKeys['id:' + t.sourceId] = true;
+          var txt = textOf(t);
+          if (txt) seenKeys['txt:' + txt] = true;
+        }
+        items.forEach(addSeen);
+        var todayLocalPrefix = 'local:' + todayKey + ':';
         saved.forEach(function (t) {
           var existing = findMatch(t);
           if (existing) {
-            // 不能用 OR 合并（done 只增不减）——那会让「取消划掉」被旧的 true 永久压回。
-            // saved 是 _merge 之后写回 localStorage 的权威结果（已按时间戳择新），直接采用。
+            // saved 是 _merge 之后写回 localStorage 的权威结果（已按时间戳择新）。
             existing.done = Boolean(t.done);
             if (t.updatedAt) existing.updatedAt = t.updatedAt;
+            if (!stableIdOf(existing) && stableIdOf(t)) existing.id = stableIdOf(t);
             if (t.sourceId && !existing.sourceId) existing.sourceId = t.sourceId;
           } else {
-            var tKeys = keysOf(t);
-            var isNew = true;
-            for (var k in tKeys) { if (seenKeys[k]) { isNew = false; break; } }
-            // 仅追加今天手动添加的本地任务（sourceId 以 local:YYYY-MM-DD: 开头且为今天）
-            if (isNew && t && t.sourceId && String(t.sourceId).indexOf(todayLocalPrefix) === 0) {
+            var pid = stableIdOf(t);
+            var txt = textOf(t);
+            var isNew = !(pid && seenKeys['pid:' + pid]) && !(txt && seenKeys['txt:' + txt]);
+            if (isNew && t.sourceId && String(t.sourceId).indexOf(todayLocalPrefix) === 0) {
               items.push(JSON.parse(JSON.stringify(t)));
-              for (var k in tKeys) seenKeys[k] = true;
+              addSeen(t);
             }
           }
         });
@@ -1301,7 +1323,16 @@
         return { status: 'ok', items: [], degraded: true };
       });
     },
+    // 🔥 12/2 根治：所有写飞书动作串行执行，避免连点/多入口并发读-改-写互相覆盖。
+    // 单个 mutate 仍返回自己的 Promise；失败不阻塞后续队列。
+    _mutationChain: Promise.resolve(),
     mutate: function (payload) {
+      var self = this;
+      var run = self._mutationChain.then(function () { return self._mutateNow(payload); });
+      self._mutationChain = run.catch(function () {});
+      return run;
+    },
+    _mutateNow: function (payload) {
       var action = (payload && payload.action) || 'create';
 
       // 🔥 11/30 修复「新增一条就自动划线」：
@@ -1363,13 +1394,19 @@
         });
       }
 
-      // 🔥 11/30 今日安排（C 列）：新增 / 移到明天，直接走 Worker，不碰本地 server.py
-      if (action === 'create-plan' || action === 'move-plan') {
-        return _workerFeishu('POST', { action: action, text: payload.text })
-          .then(function (wres) {
-            if (wres.ok) return { status: 'ok', via: 'worker' };
-            throw new Error((wres.data && wres.data.message) || '飞书写入失败');
-          });
+      // 🔥 12/2 根治：今日安排（C 列）全部按 H 列稳定 ID 走 Worker。
+      // create-plan / move-plan / plan-done / plan-undone / plan-delete / backfill-plan-ids
+      if (action === 'create-plan' || action === 'move-plan' ||
+          action === 'plan-done' || action === 'plan-undone' ||
+          action === 'plan-delete' || action === 'backfill-plan-ids') {
+        return _workerFeishu('POST', {
+          action: action,
+          text: payload.text,
+          id: payload.id
+        }).then(function (wres) {
+          if (wres.ok) return { status: 'ok', via: 'worker', data: wres.data };
+          throw new Error((wres.data && wres.data.message) || '飞书写入失败');
+        });
       }
 
       // delete / update / reclassify：暂不写飞书（保持本地），避免误改飞书单元格

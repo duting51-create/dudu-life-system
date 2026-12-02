@@ -216,7 +216,7 @@ def fetch_today_tasks_and_memos():
         'lark-cli', 'sheets', '+csv-get',
         '--url', 'https://my.feishu.cn/sheets/TnOCsqGGVhgjRyt5Jj3cV9FFnhg',
         '--sheet-id', 'e7d0c4',
-        '--range', 'A1:G500'
+        '--range', 'A1:H500'
     ])
 
     # CSV 只返回文本，不包含删除线；单独读取 D 列富文本样式。
@@ -719,7 +719,7 @@ def fetch_inspirations():
         'lark-cli', 'sheets', '+csv-get',
         '--url', 'https://my.feishu.cn/sheets/TnOCsqGGVhgjRyt5Jj3cV9FFnhg',
         '--sheet-id', 'e7d0c4',
-        '--range', 'A1:G500'
+        '--range', 'A1:H500'
     ])
 
     inspirations = {'items': [], 'last_updated': '', 'today_updated': False, 'done_map': {}}
