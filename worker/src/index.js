@@ -156,6 +156,22 @@ async function readSheet(env, token) {
   return data.data?.valueRange?.values || [];
 }
 
+// 🔥 12/2：读单个单元格。move-plan 必须在写入「明天」前重新读这一格，
+// 否则连续点几次「→明天」时，后一次会拿请求开始时的旧快照覆盖前一次刚追加的行。
+async function readCell(env, token, column, rowNumber) {
+  const range = `${env.SHEET_ID}!${column}${rowNumber}:${column}${rowNumber}`;
+  const response = await fetch(
+    `${FEISHU_API}/sheets/v2/spreadsheets/${env.SPREADSHEET_TOKEN}/values/${range}`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  const data = await response.json();
+  if (!response.ok || data.code !== 0) {
+    throw new Error(`读取飞书单元格失败：${data.msg || response.status}`);
+  }
+  const values = data.data?.valueRange?.values || [];
+  return values.length && values[0].length ? values[0][0] : "";
+}
+
 async function updateCell(env, token, column, rowNumber, value) {
   const range = `${env.SHEET_ID}!${column}${rowNumber}:${column}${rowNumber}`;
   const response = await fetch(
@@ -566,11 +582,38 @@ async function mutateInspiration(env, body) {
     const idx = todayLines.findIndex((l) => planLineText(l.raw) === norm);
     if (idx < 0) throw new Error("今天的任务里没有找到这条，请刷新后重试");
     const moved = todayLines[idx];
-    todayLines.splice(idx, 1);
-    await updateCell(env, token, "C", rowNumber, reindexPlanLines(todayLines));
-    const nextLines = parsePlanCell(nextRow.row[2]);
-    nextLines.push({ raw: moved.text, text: moved.text });
-    await updateCell(env, token, "C", nextRow.rowNumber, reindexPlanLines(nextLines));
+
+    // 🔥 12/2 根因修复：先写「明天」，而且每次写入前都重新读目标单元格。
+    // 旧代码用请求开始时读到的 nextRow.row[2] 快照追加，连续移多条时后一次
+    // 会把前一次刚追加的行覆盖掉（表现：今天少 4 条，明天只多 1 条）。
+    // 这里重试 3 次，是给多设备/多 isolate 并发留一点乐观锁缓冲。
+    let appended = false;
+    let lastErr = null;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        const nextLines = parsePlanCell(await readCell(env, token, "C", nextRow.rowNumber));
+        if (!nextLines.some((l) => planLineText(l.raw) === norm)) {
+          nextLines.push({ raw: moved.text, text: moved.text });
+          await updateCell(env, token, "C", nextRow.rowNumber, reindexPlanLines(nextLines));
+        }
+        const verify = parsePlanCell(await readCell(env, token, "C", nextRow.rowNumber));
+        if (verify.some((l) => planLineText(l.raw) === norm)) {
+          appended = true;
+          break;
+        }
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    if (!appended) throw lastErr || new Error("写入明天失败，请稍后重试");
+
+    // 明天确认写进去了，再从今天删除；同样重读今天这一格，避免删掉别的任务。
+    const freshToday = parsePlanCell(await readCell(env, token, "C", rowNumber));
+    const freshIdx = freshToday.findIndex((l) => planLineText(l.raw) === norm);
+    if (freshIdx >= 0) {
+      freshToday.splice(freshIdx, 1);
+      await updateCell(env, token, "C", rowNumber, reindexPlanLines(freshToday));
+    }
     return { moved: true, text: moved.text, to: `${next.month}月${next.day}日` };
   }
 

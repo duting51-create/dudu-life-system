@@ -503,6 +503,21 @@
           // 双向同步：按 sourceId 或归一化文本合并两端任务。
           // 关键修复：同一任务在一端有 sourceId、另一端没有时，仍按文本去重，
           // 避免任务编辑器/跨设备同步后把同一任务变成两条。
+          // 🔥 12/2 修复：dudu_tasks 是「今日安排」，不是历史台账。
+          // 云端常残留 11/30、12/1 的已完成任务；旧逻辑先按文本合并，会把旧 done
+          // 贴到今天同名任务上，再把 sourceId 留在旧日期，被日期过滤丢掉 →
+          // 表现就是「划掉的变没划掉，别的任务却被划掉」。这里先限定当天作用域。
+          var todayKey = localDateKey();
+          function taskDateOfTask(t) {
+            var sid = t && t.sourceId ? String(t.sourceId) : '';
+            var m = sid.match(/^(?:feishu|local):(\d{4}-\d{2}-\d{2}):/);
+            return m ? m[1] : null;
+          }
+          function inTodayScope(t) {
+            if (!isValidTaskText(t)) return false;
+            var d = taskDateOfTask(t);
+            return !d || d === todayKey;
+          }
           var byId = {};
           var byText = {};
           function taskKeyOf(t) {
@@ -556,18 +571,32 @@
           }
           function ingest(list) {
             (Array.isArray(list) ? list : []).forEach(function (t) {
-              if (!isValidTaskText(t)) return;
+              if (!inTodayScope(t)) return;
               var idKey = t.sourceId ? ('id:' + t.sourceId) : null;
               var textKey = taskTextKeyOf(t);
               var cur = null;
-              if (idKey && byId[idKey]) cur = byId[idKey];
-              else if (textKey && byText[textKey]) cur = byText[textKey];
+              // 🔥 位置型 sourceId（feishu:日期:序号:子序号）在任务增删/「→明天」后
+              // 会指向别的任务。必须「id 相同且文本也相同」才允许合并 done，
+              // 否则按 id 合并会把 A 的完成态贴到 B 上。
+              if (idKey && byId[idKey] && taskTextKeyOf(byId[idKey]) === textKey) cur = byId[idKey];
+              if (!cur && textKey && byText[textKey]) cur = byText[textKey];
               if (!cur) {
+                // 同一个 sourceId 被新任务复用：旧条目让位，避免两条并存/串位。
+                if (idKey && byId[idKey]) {
+                  var old = byId[idKey];
+                  delete byId[idKey];
+                  var oldText = taskTextKeyOf(old);
+                  if (oldText) delete byText[oldText];
+                }
                 cur = JSON.parse(JSON.stringify(t));
                 if (idKey) byId[idKey] = cur;
                 if (textKey) byText[textKey] = cur;
               } else {
+                var incomingTs = Number(t.updatedAt || t.ts || 0);
+                var currentTs = Number(cur.updatedAt || cur.ts || 0);
                 mergeTask(cur, t);
+                // 文本一致但序号变了，用较新那侧的 sourceId，防止下次又被旧序号套住。
+                if (idKey && incomingTs >= currentTs && t.sourceId) cur.sourceId = t.sourceId;
               }
             });
           }

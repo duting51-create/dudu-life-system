@@ -2658,7 +2658,7 @@
     </div>
   </section>
 
-  <script src="cloud-sync.js?v=sync-20261202-2033" defer></script>
+  <script src="cloud-sync.js?v=sync-20261202-2055" defer></script>
   <script src="feishu_data/dashboard_data.js?v=data-20261202-2033" defer></script>
   <script src="feishu_data/extra_data.js?v=extra-20261202-2033" defer></script>
   <script src="reminder.js?v=remind-20261202-2033" defer></script>
@@ -3450,6 +3450,10 @@
     };
 
     window.movePlanToTomorrow = function (index) {
+      if (window._planMoving) {
+        if (window.showToast) showToast('⏳ 上一条还在同步，请稍等一下…');
+        return;
+      }
       var items = window.TASKS_DATA && Array.isArray(window.TASKS_DATA.items) ? window.TASKS_DATA.items : [];
       // 渲染可能有墓碑过滤，按 data-index 拿到的是过滤后数组的下标；window.TASKS_DATA.items 已被同步为过滤后数组，
       // 因此这里直接用 index 定位即可（renderTasks 过滤时已回写 items）。
@@ -3459,30 +3463,39 @@
       if (!text) return;
       if (!window.confirm('把「' + text + '」移到明天？\n（今天移除，飞书里也会移到明天的计划）')) return;
       var k = text.toLocaleLowerCase('zh-CN');
-      try {
-        var movedMap = JSON.parse(localStorage.getItem('dudu_plan_moved') || '{}');
-        movedMap[k] = localDateKey();
-        localStorage.setItem('dudu_plan_moved', JSON.stringify(movedMap));
-      } catch (e) {}
-      items.splice(index, 1);
-      window.TASKS_DATA.items = items;
-      persistTaskOperation();
-      renderTasks();
-      updateTodoProgress();
-      if (window.showToast) showToast('已移到明天，正在同步飞书…');
-      if (window.FeishuSync && typeof FeishuSync.mutate === 'function') {
-        FeishuSync.mutate({ action: 'move-plan', text: text }).then(function (r) {
-          if (window.showToast) showToast(r && r.via === 'worker' ? '✅ 飞书里也已移到明天' : '本地已移，飞书稍后同步');
-        }).catch(function (err) {
-          // 写回失败：回滚墓碑与本地移除，避免「网站移了飞书没移」造成数据不一致
-          try {
-            var mm = JSON.parse(localStorage.getItem('dudu_plan_moved') || '{}');
-            delete mm[k];
-            localStorage.setItem('dudu_plan_moved', JSON.stringify(mm));
-          } catch (e) {}
-          if (window.showToast) showToast('飞书同步失败：' + ((err && err.message) || '请稍后重试'));
-        });
+
+      // 🔥 12/2 修复：先让飞书写成功，再动本地。
+      // 旧代码先删本地再发请求，失败时只回滚墓碑、没把任务放回 today，
+      // 于是出现「网站没了、飞书也没有」。同时加锁防连点造成并发覆盖。
+      window._planMoving = true;
+      if (window.showToast) showToast('⏳ 正在把「' + text + '」移到明天…');
+      var finish = function () { window._planMoving = false; };
+      var fail = function (err) {
+        finish();
+        if (window.showToast) showToast('❌ 没移成功：' + ((err && err.message) || '请稍后重试') + '（任务还在今天）');
+      };
+      if (!window.FeishuSync || typeof FeishuSync.mutate !== 'function') {
+        fail(new Error('同步组件还没准备好'));
+        return;
       }
+      FeishuSync.mutate({ action: 'move-plan', text: text }).then(function (r) {
+        if (!r || r.status !== 'ok') throw new Error((r && r.message) || '飞书写入失败');
+        // 等请求期间列表可能重排过，按文本重新定位，不再用可能失效的 index。
+        var cur = window.TASKS_DATA && Array.isArray(window.TASKS_DATA.items) ? window.TASKS_DATA.items : [];
+        var pos = cur.findIndex(function (t) { return taskTextKey(t) === taskTextKey(task); });
+        if (pos >= 0) cur.splice(pos, 1);
+        window.TASKS_DATA.items = cur;
+        try {
+          var movedMap = JSON.parse(localStorage.getItem('dudu_plan_moved') || '{}');
+          movedMap[k] = localDateKey();
+          localStorage.setItem('dudu_plan_moved', JSON.stringify(movedMap));
+        } catch (e) {}
+        persistTaskOperation();
+        renderTasks();
+        updateTodoProgress();
+        finish();
+        if (window.showToast) showToast('✅ 已移到明天，飞书里也已更新');
+      }).catch(fail);
     };
 
     // 🔥 10/28 修复：勾选按任务身份(sourceId / 归一化文本)定位，不再用数组下标。
