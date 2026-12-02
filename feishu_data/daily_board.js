@@ -1,97 +1,30 @@
 window.DAILY_BOARD = {
-  "updated_at": "2026-12-01T01:00:43.705Z",
-  "date": "2026-12-01",
+  "updated_at": "2026-12-02T01:00:44.114Z",
+  "date": "2026-12-02",
   "source": "cloudflare-worker",
   "tasks": {
-    "date": "12月1日",
+    "date": "12月2日",
     "items": [
       {
-        "text": "闲鱼买个灰豚几天会员，调研一下博主商单收入情况",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
         "text": "化淡妆录一条口播，看看会遇到哪些问题",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "text": "看自媒体工作台的数据分析",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "text": "看已发布的商品笔记数据情况",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "text": "同步用TRAE工作，看看这个工具效果如何",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "text": "在自媒体工作台，安排 AI员工去写写3条口播脚本，去Obsidian编辑润色好",
         "done": false,
         "cancelled": false,
         "priority": "low"
       }
     ],
-    "raw_text": "1.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n2.化淡妆录一条口播，看看会遇到哪些问题\n3.看自媒体工作台的数据分析\n4.看已发布的商品笔记数据情况\n5.同步用TRAE工作，看看这个工具效果如何\n6.在自媒体工作台，安排 AI员工去写写3条口播脚本，去Obsidian编辑润色好",
+    "raw_text": "1.化淡妆录一条口播，看看会遇到哪些问题",
     "tasks": [
       {
-        "text": "闲鱼买个灰豚几天会员，调研一下博主商单收入情况",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
         "text": "化淡妆录一条口播，看看会遇到哪些问题",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "text": "看自媒体工作台的数据分析",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "text": "看已发布的商品笔记数据情况",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "text": "同步用TRAE工作，看看这个工具效果如何",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "text": "在自媒体工作台，安排 AI员工去写写3条口播脚本，去Obsidian编辑润色好",
         "done": false,
         "cancelled": false,
         "priority": "low"
       }
     ],
-    "raw_tasks_text": "1.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n2.化淡妆录一条口播，看看会遇到哪些问题\n3.看自媒体工作台的数据分析\n4.看已发布的商品笔记数据情况\n5.同步用TRAE工作，看看这个工具效果如何\n6.在自媒体工作台，安排 AI员工去写写3条口播脚本，去Obsidian编辑润色好"
+    "raw_tasks_text": "1.化淡妆录一条口播，看看会遇到哪些问题"
   },
   "inspirations": {
     "items": [
-      {
-        "date": "7月1日",
-        "inspiration": "",
-        "harvest": "",
-        "task": "",
-        "mood": ""
-      },
       {
         "date": "7月2日",
         "inspiration": "",
@@ -504,9 +437,16 @@ window.DAILY_BOARD = {
         "harvest": "今天用了TRAE 桌面端，让它和workbuddy完成同样的任务，它对于信息分析比较客观中肯，用词也很精准，整体来说还是不错，但是最后写出来的文案还是workbuddy更好，这一点还需要继续完善。",
         "task": "1.电商号的笔记，在写作台按照产品归类，不然标题太长根本看不到是什么东西，这个产品归类文件名后续也可以改或者删\n2.寻找跨设备（Mac 和华为手机）同步图片文案的方法——找到了，微信输入法的跨设备\n3.把新做的IP 号选题，图片下载，排期整理编辑好\n4.把网友分享的屏蔽词整理到文档也投喂给 AI，消化一下，可以用来起标题",
         "mood": ""
+      },
+      {
+        "date": "12月1日",
+        "inspiration": "",
+        "harvest": "我让 ChatGPT Workbuddy 的混元 Y3 和 Tree 的 DeepSeek-V4 模型同时写笔记，相比之下还是 ChatGPT 6.1 Soul 写得更好。Tree 的内容相对来说更符合我的原素材，但整体最终反馈下来，我觉得 ChatGPT 是最好的 Workbuddy。ChatGPT 就是比较啰嗦一点，而 Tree 的禁止清单会更多一些，条条框框更多。",
+        "task": "1.让 AI 分析小爆的那篇为什么数据好",
+        "mood": ""
       }
     ],
-    "last_updated": "11月30日",
+    "last_updated": "12月1日",
     "today_updated": false,
     "done_map": {
       "inspiration:ima 知识库，一个共享知识库里的内容，是否可以部分开放？比如有人买读书笔记，我就只开放这几个文件夹📂，有人买产后恢复运动，我就开放相应的文件——不能隐藏文件夹，只能隐藏单个文件": true,
@@ -542,10 +482,7 @@ window.DAILY_BOARD = {
       "task:看一下备孕相关的关键词，找一找爆款选题，得出爆款涨粉呀！": true,
       "task:完善我的自媒体工作台，学习那两个 AI 博主的分享，做一下选题库、封面制作专家，尤其选题库": true,
       "task:完善一下人生系统skill的使用规则，和日常对话进行联动和分析": true,
-      "task:电商产品图做一批，每个产品做至少15张图，下周可以直接发笔记": true,
-      "task:电商号的笔记，在写作台按照产品归类，不然标题太长根本看不到是什么东西，这个产品归类文件名后续也可以改或者删": true,
-      "task:寻找跨设备（Mac 和华为手机）同步图片文案的方法——找到了，微信输入法的跨设备": true,
-      "task:把新做的IP 号选题，图片下载，排期整理编辑好": true
+      "task:电商产品图做一批，每个产品做至少15张图，下周可以直接发笔记": true
     }
   },
   "memos": {
