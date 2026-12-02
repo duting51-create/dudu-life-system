@@ -1,29 +1,11 @@
 window.DAILY_BOARD = {
-  "updated_at": "2026-12-02T02:44:15.863Z",
+  "updated_at": "2026-12-02T12:36:51.782Z",
   "date": "2026-12-02",
   "source": "cloudflare-worker",
   "tasks": {
     "date": "12月2日",
     "items": [
       {
-        "text": "化淡妆录一条口播，看看会遇到哪些问题",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "text": "优化写AI自媒体口播脚本的工作流程",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "text": "写3条口播脚本",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
         "text": "定时今天和明天所有的电商笔记",
         "done": false,
         "cancelled": false,
@@ -34,35 +16,11 @@ window.DAILY_BOARD = {
         "done": false,
         "cancelled": false,
         "priority": "low"
-      },
-      {
-        "text": "IP号2篇写好的笔记做配图",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
       }
     ],
-    "raw_text": "1.化淡妆录一条口播，看看会遇到哪些问题\n2.优化写AI自媒体口播脚本的工作流程\n3.写3条口播脚本\n4.定时今天和明天所有的电商笔记\n5.排期助手把剩下的笔记也做一下排期\n6.IP号2篇写好的笔记做配图",
+    "raw_text": "1.定时今天和明天所有的电商笔记\n2.排期助手把剩下的笔记也做一下排期",
     "tasks": [
       {
-        "text": "化淡妆录一条口播，看看会遇到哪些问题",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "text": "优化写AI自媒体口播脚本的工作流程",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "text": "写3条口播脚本",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
         "text": "定时今天和明天所有的电商笔记",
         "done": false,
         "cancelled": false,
@@ -73,15 +31,9 @@ window.DAILY_BOARD = {
         "done": false,
         "cancelled": false,
         "priority": "low"
-      },
-      {
-        "text": "IP号2篇写好的笔记做配图",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
       }
     ],
-    "raw_tasks_text": "1.化淡妆录一条口播，看看会遇到哪些问题\n2.优化写AI自媒体口播脚本的工作流程\n3.写3条口播脚本\n4.定时今天和明天所有的电商笔记\n5.排期助手把剩下的笔记也做一下排期\n6.IP号2篇写好的笔记做配图"
+    "raw_tasks_text": "1.定时今天和明天所有的电商笔记\n2.排期助手把剩下的笔记也做一下排期"
   },
   "inspirations": {
     "items": [
@@ -542,7 +494,9 @@ window.DAILY_BOARD = {
       "task:看一下备孕相关的关键词，找一找爆款选题，得出爆款涨粉呀！": true,
       "task:完善我的自媒体工作台，学习那两个 AI 博主的分享，做一下选题库、封面制作专家，尤其选题库": true,
       "task:完善一下人生系统skill的使用规则，和日常对话进行联动和分析": true,
-      "task:电商产品图做一批，每个产品做至少15张图，下周可以直接发笔记": true
+      "task:电商产品图做一批，每个产品做至少15张图，下周可以直接发笔记": true,
+      "task:让 AI 分析小爆的那篇为什么数据好": true,
+      "task:研究分析一下物业欠费的事情，看看要不要提前交了": true
     }
   },
   "memos": {
