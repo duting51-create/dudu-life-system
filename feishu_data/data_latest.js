@@ -592,8 +592,8 @@ window.DASHBOARD_DATA = {
     "total": 62,
     "last_updated": "2026-12-02",
     "month_count": 0,
-    "ip_notes_total": 61,
-    "ip_notes_start": "2026-08-06",
+    "ip_notes_total": 62,
+    "ip_notes_start": "2026-08-04",
     "ip_notes_last": "2026-11-26",
     "ip_weekly": [
       {
@@ -620,7 +620,8 @@ window.DASHBOARD_DATA = {
         "label": "11/30",
         "count": 0
       }
-    ]
+    ],
+    "ai_notes_total": 0
   },
   "exercise": {
     "month": "2026年7月",
@@ -795,8 +796,8 @@ window.DASHBOARD_DATA = {
         "note": "还未开始"
       }
     ],
-    "ip_notes_total": 61,
-    "ip_notes_start": "2026-08-06",
+    "ip_notes_total": 62,
+    "ip_notes_start": "2026-08-04",
     "ip_notes_last": "2026-11-26",
     "ip_weekly": [
       {
@@ -823,7 +824,8 @@ window.DASHBOARD_DATA = {
         "label": "11/30",
         "count": 0
       }
-    ]
+    ],
+    "ai_notes_total": 0
   },
   "hotTopics": {
     "user_pain_points": [
