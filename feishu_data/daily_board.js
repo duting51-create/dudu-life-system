@@ -1,17 +1,19 @@
 window.DAILY_BOARD = {
-  "updated_at": "2026-12-02T12:36:51.782Z",
+  "updated_at": "2026-12-02T13:14:36.530Z",
   "date": "2026-12-02",
   "source": "cloudflare-worker",
   "tasks": {
     "date": "12月2日",
     "items": [
       {
+        "id": "p_20261202_7fa09d",
         "text": "定时今天和明天所有的电商笔记",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
+        "id": "p_20261202_7f65ed",
         "text": "排期助手把剩下的笔记也做一下排期",
         "done": false,
         "cancelled": false,
@@ -21,12 +23,14 @@ window.DAILY_BOARD = {
     "raw_text": "1.定时今天和明天所有的电商笔记\n2.排期助手把剩下的笔记也做一下排期",
     "tasks": [
       {
+        "id": "p_20261202_7fa09d",
         "text": "定时今天和明天所有的电商笔记",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
+        "id": "p_20261202_7f65ed",
         "text": "排期助手把剩下的笔记也做一下排期",
         "done": false,
         "cancelled": false,
@@ -453,7 +457,7 @@ window.DAILY_BOARD = {
       {
         "date": "12月2日",
         "inspiration": "",
-        "harvest": "",
+        "harvest": "今天发现了一个好的创作方式，就是模仿优秀的文艺作品（比如电影或者书籍里面出色的片段），去做类似的写作风格。",
         "task": "1.研究分析一下物业欠费的事情，看看要不要提前交了",
         "mood": ""
       }
