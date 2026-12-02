@@ -1,5 +1,5 @@
 window.DAILY_BOARD = {
-  "updated_at": "2026-12-02T13:24:23.007Z",
+  "updated_at": "2026-12-02T13:24:51.171Z",
   "date": "2026-12-02",
   "source": "cloudflare-worker",
   "tasks": {
@@ -18,16 +18,9 @@ window.DAILY_BOARD = {
         "done": false,
         "cancelled": false,
         "priority": "low"
-      },
-      {
-        "id": "p_20261202_abc123",
-        "text": "【测试】稳定ID回归",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
       }
     ],
-    "raw_text": "1.定时今天和明天所有的电商笔记\n2.排期助手把剩下的笔记也做一下排期\n3.【测试】稳定ID回归",
+    "raw_text": "1.定时今天和明天所有的电商笔记\n2.排期助手把剩下的笔记也做一下排期",
     "tasks": [
       {
         "id": "p_20261202_7fa09d",
@@ -42,16 +35,9 @@ window.DAILY_BOARD = {
         "done": false,
         "cancelled": false,
         "priority": "low"
-      },
-      {
-        "id": "p_20261202_abc123",
-        "text": "【测试】稳定ID回归",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
       }
     ],
-    "raw_tasks_text": "1.定时今天和明天所有的电商笔记\n2.排期助手把剩下的笔记也做一下排期\n3.【测试】稳定ID回归"
+    "raw_tasks_text": "1.定时今天和明天所有的电商笔记\n2.排期助手把剩下的笔记也做一下排期"
   },
   "inspirations": {
     "items": [
