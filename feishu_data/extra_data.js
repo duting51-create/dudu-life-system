@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "没有行动的新的领悟，是转瞬即逝的。",
-  "source": "心理课"
+  "content": "死生，命也，其有夜旦之常，天也。人之有所不得与，皆物之情也。",
+  "source": "庄子·大宗师"
 };
 window.updated = {
   "name": "嗨咻",
