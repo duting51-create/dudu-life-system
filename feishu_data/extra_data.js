@@ -12,7 +12,7 @@ window.PODCASTS_DATA = {
     },
     {
       "name": "畅所育言",
-      "latest": "最新单集加载中…"
+      "latest": "119 从双十一囤货到人生操作系统：我们买的是产品，还是向往的生活？"
     },
     {
       "name": "当个事儿",
@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "遥映人间冰雪样，暗香幽浮曲临江。遍识天下英雄路，俯首江左有梅郎。",
-  "source": "琅琊榜"
+  "content": "没有行动的新的领悟，是转瞬即逝的。",
+  "source": "心理课"
 };
 window.updated = {
   "name": "嗨咻",
