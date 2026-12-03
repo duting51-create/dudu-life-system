@@ -1,43 +1,85 @@
 window.DAILY_BOARD = {
-  "updated_at": "2026-12-02T13:24:51.171Z",
-  "date": "2026-12-02",
+  "updated_at": "2026-12-03T01:00:43.326Z",
+  "date": "2026-12-03",
   "source": "cloudflare-worker",
   "tasks": {
-    "date": "12月2日",
+    "date": "12月3日",
     "items": [
       {
-        "id": "p_20261202_7fa09d",
-        "text": "定时今天和明天所有的电商笔记",
+        "id": "p_20261202_266347",
+        "text": "闲鱼买个灰豚几天会员，调研一下博主商单收入情况",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
-        "id": "p_20261202_7f65ed",
-        "text": "排期助手把剩下的笔记也做一下排期",
+        "id": "p_20261202_4e01d5",
+        "text": "化淡妆录一条口播，看看会遇到哪些问题",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "id": "p_20261202_aae762",
+        "text": "优化写AI自媒体口播脚本的工作流程",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "id": "p_20261202_0a0553",
+        "text": "写3条口播脚本",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "id": "p_20261202_3be4ea",
+        "text": "定时今天和明天的电商笔记（必须做）",
         "done": false,
         "cancelled": false,
         "priority": "low"
       }
     ],
-    "raw_text": "1.定时今天和明天所有的电商笔记\n2.排期助手把剩下的笔记也做一下排期",
+    "raw_text": "1.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n2.化淡妆录一条口播，看看会遇到哪些问题\n3.优化写AI自媒体口播脚本的工作流程\n4.写3条口播脚本\n5.定时今天和明天的电商笔记（必须做）",
     "tasks": [
       {
-        "id": "p_20261202_7fa09d",
-        "text": "定时今天和明天所有的电商笔记",
+        "id": "p_20261202_266347",
+        "text": "闲鱼买个灰豚几天会员，调研一下博主商单收入情况",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
-        "id": "p_20261202_7f65ed",
-        "text": "排期助手把剩下的笔记也做一下排期",
+        "id": "p_20261202_4e01d5",
+        "text": "化淡妆录一条口播，看看会遇到哪些问题",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "id": "p_20261202_aae762",
+        "text": "优化写AI自媒体口播脚本的工作流程",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "id": "p_20261202_0a0553",
+        "text": "写3条口播脚本",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "id": "p_20261202_3be4ea",
+        "text": "定时今天和明天的电商笔记（必须做）",
         "done": false,
         "cancelled": false,
         "priority": "low"
       }
     ],
-    "raw_tasks_text": "1.定时今天和明天所有的电商笔记\n2.排期助手把剩下的笔记也做一下排期"
+    "raw_tasks_text": "1.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n2.化淡妆录一条口播，看看会遇到哪些问题\n3.优化写AI自媒体口播脚本的工作流程\n4.写3条口播脚本\n5.定时今天和明天的电商笔记（必须做）"
   },
   "inspirations": {
     "items": [
@@ -463,7 +505,7 @@ window.DAILY_BOARD = {
       }
     ],
     "last_updated": "12月2日",
-    "today_updated": true,
+    "today_updated": false,
     "done_map": {
       "inspiration:ima 知识库，一个共享知识库里的内容，是否可以部分开放？比如有人买读书笔记，我就只开放这几个文件夹📂，有人买产后恢复运动，我就开放相应的文件——不能隐藏文件夹，只能隐藏单个文件": true,
       "inspiration:3️⃣自己制作一套提示词/skills，这个要实操一下": true,
