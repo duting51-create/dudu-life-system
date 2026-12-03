@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "似此星辰非昨夜，为谁风露立中宵。",
-  "source": "绮怀"
+  "content": "三十功名尘与土，八千里路云和月。",
+  "source": "满江红·写怀"
 };
 window.updated = {
   "name": "嗨咻",
