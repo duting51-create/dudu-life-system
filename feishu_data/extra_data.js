@@ -1,6 +1,6 @@
 // 新增模块静态数据（由 feishu_sync.py 生成 / 手动维护）
 window.PODCASTS_DATA = {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "list": [
     {
       "name": "嗨咻",
@@ -61,7 +61,7 @@ window.INVEST_DATA = {
   ]
 };
 window.IMPORTANT_DATES_DATA = {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "list": [
     {
       "name": "爽",
@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "思君如流水，何有穷已时。",
-  "source": "室思"
+  "content": "似此星辰非昨夜，为谁风露立中宵。",
+  "source": "绮怀"
 };
 window.updated = {
   "name": "嗨咻",
