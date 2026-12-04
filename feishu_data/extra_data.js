@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "三十功名尘与土，八千里路云和月。",
-  "source": "满江红·写怀"
+  "content": "理智不是一个统计学概念。",
+  "source": "1984"
 };
 window.updated = {
   "name": "嗨咻",
