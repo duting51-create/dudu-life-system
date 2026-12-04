@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "时光是见证与检测一切成败的机器，凡膨胀欲望者，必定消失，那些保持欲望者，总能走到最后。",
-  "source": "哈斯特鹰的悲剧"
+  "content": "让子弹飞一会儿！",
+  "source": "让子弹飞"
 };
 window.updated = {
   "name": "嗨咻",
