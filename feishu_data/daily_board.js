@@ -1,95 +1,102 @@
 window.DAILY_BOARD = {
-  "updated_at": "2026-12-03T01:00:43.326Z",
-  "date": "2026-12-03",
+  "updated_at": "2026-12-04T01:00:44.316Z",
+  "date": "2026-12-04",
   "source": "cloudflare-worker",
   "tasks": {
-    "date": "12月3日",
+    "date": "12月4日",
     "items": [
       {
-        "id": "p_20261202_266347",
-        "text": "闲鱼买个灰豚几天会员，调研一下博主商单收入情况",
+        "id": "p_20261203_c83957",
+        "text": "定时今天和明天的笔记",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
         "id": "p_20261202_4e01d5",
-        "text": "化淡妆录一条口播，看看会遇到哪些问题",
+        "text": "和AI磨合出1篇教程SOP初稿，实操一遍定稿",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
-        "id": "p_20261202_aae762",
-        "text": "优化写AI自媒体口播脚本的工作流程",
+        "id": "p_20261202_266347",
+        "text": "写1篇口播脚本",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
-        "id": "p_20261202_0a0553",
-        "text": "写3条口播脚本",
+        "id": null,
+        "text": "录制1篇视频",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
-        "id": "p_20261202_3be4ea",
-        "text": "定时今天和明天的电商笔记（必须做）",
+        "id": null,
+        "text": "尝试各种录屏软件，学习研究功能",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "id": null,
+        "text": "化淡妆为录制视频做准备",
         "done": false,
         "cancelled": false,
         "priority": "low"
       }
     ],
-    "raw_text": "1.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n2.化淡妆录一条口播，看看会遇到哪些问题\n3.优化写AI自媒体口播脚本的工作流程\n4.写3条口播脚本\n5.定时今天和明天的电商笔记（必须做）",
+    "raw_text": "1.定时今天和明天的笔记\n2.和AI磨合出1篇教程SOP初稿，实操一遍定稿\n3.写1篇口播脚本\n4.录制1篇视频\n5.尝试各种录屏软件，学习研究功能\n6.化淡妆为录制视频做准备",
     "tasks": [
       {
-        "id": "p_20261202_266347",
-        "text": "闲鱼买个灰豚几天会员，调研一下博主商单收入情况",
+        "id": "p_20261203_c83957",
+        "text": "定时今天和明天的笔记",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
         "id": "p_20261202_4e01d5",
-        "text": "化淡妆录一条口播，看看会遇到哪些问题",
+        "text": "和AI磨合出1篇教程SOP初稿，实操一遍定稿",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
-        "id": "p_20261202_aae762",
-        "text": "优化写AI自媒体口播脚本的工作流程",
+        "id": "p_20261202_266347",
+        "text": "写1篇口播脚本",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
-        "id": "p_20261202_0a0553",
-        "text": "写3条口播脚本",
+        "id": null,
+        "text": "录制1篇视频",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
-        "id": "p_20261202_3be4ea",
-        "text": "定时今天和明天的电商笔记（必须做）",
+        "id": null,
+        "text": "尝试各种录屏软件，学习研究功能",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "id": null,
+        "text": "化淡妆为录制视频做准备",
         "done": false,
         "cancelled": false,
         "priority": "low"
       }
     ],
-    "raw_tasks_text": "1.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n2.化淡妆录一条口播，看看会遇到哪些问题\n3.优化写AI自媒体口播脚本的工作流程\n4.写3条口播脚本\n5.定时今天和明天的电商笔记（必须做）"
+    "raw_tasks_text": "1.定时今天和明天的笔记\n2.和AI磨合出1篇教程SOP初稿，实操一遍定稿\n3.写1篇口播脚本\n4.录制1篇视频\n5.尝试各种录屏软件，学习研究功能\n6.化淡妆为录制视频做准备"
   },
   "inspirations": {
     "items": [
-      {
-        "date": "7月3日",
-        "inspiration": "",
-        "harvest": "",
-        "task": "",
-        "mood": ""
-      },
       {
         "date": "7月4日",
         "inspiration": "",
@@ -502,9 +509,16 @@ window.DAILY_BOARD = {
         "harvest": "今天发现了一个好的创作方式，就是模仿优秀的文艺作品（比如电影或者书籍里面出色的片段），去做类似的写作风格。",
         "task": "1.研究分析一下物业欠费的事情，看看要不要提前交了",
         "mood": ""
+      },
+      {
+        "date": "12月3日",
+        "inspiration": "",
+        "harvest": "",
+        "task": "1.整理新调研的选题，并且把视频脚本做好同步",
+        "mood": ""
       }
     ],
-    "last_updated": "12月2日",
+    "last_updated": "12月3日",
     "today_updated": false,
     "done_map": {
       "inspiration:ima 知识库，一个共享知识库里的内容，是否可以部分开放？比如有人买读书笔记，我就只开放这几个文件夹📂，有人买产后恢复运动，我就开放相应的文件——不能隐藏文件夹，只能隐藏单个文件": true,
