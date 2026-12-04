@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "呐，做人呢，最重要的是开心，你饿不饿，我煮碗面给你吃啊。",
-  "source": "大内密探零零发"
+  "content": "江畔何人初见月？江月何年初照人？",
+  "source": "春江花月夜"
 };
 window.updated = {
   "name": "嗨咻",
