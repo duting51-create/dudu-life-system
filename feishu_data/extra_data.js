@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "让子弹飞一会儿！",
-  "source": "让子弹飞"
+  "content": "那就是在梦里，找一个很高很高的地方，然后往下跳，不管再恐怖的噩梦都会结束。",
+  "source": "想加你"
 };
 window.updated = {
   "name": "嗨咻",
