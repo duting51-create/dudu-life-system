@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "混乱本来是我们最害怕的，但我逐渐相信，这也可能是我们最想要的。",
-  "source": "生活成本"
+  "content": "枯藤老树昏鸦，小桥流水人家，古道西风瘦马。",
+  "source": "天净沙·秋思"
 };
 window.updated = {
   "name": "嗨咻",
