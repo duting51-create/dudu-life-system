@@ -908,6 +908,13 @@
     },
 
     // 实际保存逻辑：读本地 → 拉云端 → 合并 → PUT。409 冲突由 _githubWriteState 内部重试。
+    // 🔥 12/4 根治「删了/划掉后几秒复活」：这是所有竞态的总源头。
+    // 旧代码在发起 PUT「之前」读 local 快照，等 PUT 成功（几百 ms~几秒）后，用这个旧快照
+    // merged 直接 _writeLocal 覆盖 localStorage。期间用户若划线/删除，localStorage 已被改，
+    // 但此刻被旧快照盖回去 → 界面「复活」/「划线消失」。saveNowAfterChain 只等链结束再存，
+    // 而链结束时旧快照已经盖过一次，故无效；删除路径更是连它都没用。
+    // 修复：PUT 成功后写回本地时，重新读当前 localStorage 再 merge 一次（live 优先），
+    // 这样飞行期间的用户操作不会被旧快照抹掉；同时把这份最新状态也补推到云端。
     _doSave: function () {
       var self = this;
       var local = this._readLocal();
@@ -921,11 +928,27 @@
           body: content
         }).then(function () {
           self._lastSaveContent = content;
-          self._pendingDeletes = {};
-          self._persistPendingDeletes();
+          // 🔥 不清空墓碑：PUT 飞行的几百 ms~几秒里，用户可能又删了某条并登记墓碑。
+          // 旧代码在这里 `self._pendingDeletes = {}` 会把飞行期间新增的删除意图抹掉，
+          // 下一次 _merge(cloud, live) 时那条又从云端并回来 → 「删了又出现」。
+          // 墓碑 id 是时间戳生成、永不重复，长期保留只是几十 KB，删除意图永不过期最稳。
+          // 🔥 关键：用「此刻最新的本地」再合并一次。飞行期间用户新划的线/新删的条目
+          // 都在 live 里，merge 的 live 优先规则会保住它们，不再被旧快照覆盖。
+          var live = self._readLocal();
+          var finalState = self._merge(merged, live);
           self._loading = true;
-          self._writeLocal(merged);
+          self._writeLocal(finalState);
           self._loading = false;
+          // 若 live 与已 PUT 的内容不同（飞行期间有改动），把最新状态补推到云端。
+          // 用 _stripMeta 去掉时间戳字段再比，避免纯 meta 变化触发无谓循环。
+          var finalContent = JSON.stringify(finalState);
+          if (JSON.stringify(self._stripMeta(finalState)) !== JSON.stringify(self._stripMeta(merged))) {
+            return apiRequest('/api/state', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: finalContent
+            }).then(function () { self._lastSaveContent = finalContent; });
+          }
         });
       });
     },
