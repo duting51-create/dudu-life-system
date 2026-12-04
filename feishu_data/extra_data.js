@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "理智不是一个统计学概念。",
-  "source": "1984"
+  "content": "混乱本来是我们最害怕的，但我逐渐相信，这也可能是我们最想要的。",
+  "source": "生活成本"
 };
 window.updated = {
   "name": "嗨咻",
