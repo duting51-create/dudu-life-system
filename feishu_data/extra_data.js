@@ -1,6 +1,6 @@
 // 新增模块静态数据（由 feishu_sync.py 生成 / 手动维护）
 window.PODCASTS_DATA = {
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "list": [
     {
       "name": "嗨咻",
@@ -61,7 +61,7 @@ window.INVEST_DATA = {
   ]
 };
 window.IMPORTANT_DATES_DATA = {
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "list": [
     {
       "name": "爽",
@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "那就是在梦里，找一个很高很高的地方，然后往下跳，不管再恐怖的噩梦都会结束。",
-  "source": "想加你"
+  "content": "被酒莫惊春睡重，赌书消得泼茶香，当时只道是寻常。",
+  "source": "浣溪沙·谁念西风独自凉"
 };
 window.updated = {
   "name": "嗨咻",
