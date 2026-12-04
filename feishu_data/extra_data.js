@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "江畔何人初见月？江月何年初照人？",
-  "source": "春江花月夜"
+  "content": "无聊的并不是时间，而是平庸无奇的我。",
+  "source": "樱花庄的宠物女孩"
 };
 window.updated = {
   "name": "嗨咻",
