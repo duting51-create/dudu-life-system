@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "今宵酒醒何处？杨柳岸，晓风残月。",
-  "source": "雨霖铃·寒蝉凄切"
+  "content": "呐，做人呢，最重要的是开心，你饿不饿，我煮碗面给你吃啊。",
+  "source": "大内密探零零发"
 };
 window.updated = {
   "name": "嗨咻",
