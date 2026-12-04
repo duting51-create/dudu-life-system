@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "如果我们对一个人的本质加以彻底谴责的话，那这个人唯一的选择就是视我们为敌人。",
-  "source": "人生的智慧"
+  "content": "时光是见证与检测一切成败的机器，凡膨胀欲望者，必定消失，那些保持欲望者，总能走到最后。",
+  "source": "哈斯特鹰的悲剧"
 };
 window.updated = {
   "name": "嗨咻",
