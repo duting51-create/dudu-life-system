@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "枯藤老树昏鸦，小桥流水人家，古道西风瘦马。",
-  "source": "天净沙·秋思"
+  "content": "午夜花寒风作伴。参宿扬帆，翼轸分明灿。",
+  "source": "蝶恋花·星月暖"
 };
 window.updated = {
   "name": "嗨咻",
