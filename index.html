@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://dudu-life-sync.duting51.workers.dev">
   <link rel="dns-prefetch" href="https://dudu-life-sync.duting51.workers.dev">
-  <link rel="preload" href="feishu_data/dashboard_data.js?v=data-20261204-0750" as="script">
+  <link rel="preload" href="feishu_data/dashboard_data.js?v=data-20261204-0851" as="script">
   <link rel="preload" href="feishu_data/extra_data.js?v=extra-20261204-0750" as="script">
   <link rel="preload" href="feishu_data/douban_data.js?v=douban-48faeaf-2" as="script">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -2658,8 +2658,8 @@
     </div>
   </section>
 
-  <script src="cloud-sync.js?v=sync-20261204-0750" defer></script>
-  <script src="feishu_data/dashboard_data.js?v=data-20261204-0750" defer></script>
+  <script src="cloud-sync.js?v=sync-20261204-0851" defer></script>
+  <script src="feishu_data/dashboard_data.js?v=data-20261204-0851" defer></script>
   <script src="feishu_data/extra_data.js?v=extra-20261204-0750" defer></script>
   <script src="reminder.js?v=remind-20261204-0750" defer></script>
   <script src="feishu_data/douban_data.js?v=douban-48faeaf-2" defer></script>
@@ -4354,7 +4354,12 @@
       }
       localStorage.setItem('dudu_inspire_done', JSON.stringify(doneMap));
       localStorage.setItem('dudu_inspire_done_meta', JSON.stringify(doneMeta));
-      if (window.CloudSync) window.CloudSync.saveNow();
+      // 12/4 修复「划掉后过一会儿复活」：setItem 拦截器已启动一次旧快照的 save，
+      // 直接 saveNow() 会复用那条旧链、把旧完成态写回本地。等链结束后再存一次。
+      if (window.CloudSync) {
+        if (typeof window.CloudSync.saveNowAfterChain === 'function') window.CloudSync.saveNowAfterChain();
+        else window.CloudSync.saveNow();
+      }
       // 划掉 → 在飞书对应列「该条内容」上写删除线（精准到行）；飞书划线即跨设备一致的「已完成」真相源。
       // 仅用户显式划掉时才写飞书，渲染/展示绝不触发写飞书（避免重复写）。
       // 🔥「换个脑子」只存在网站，划线不写飞书；临时任务照旧精准回写删除线。

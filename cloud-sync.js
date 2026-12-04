@@ -831,6 +831,26 @@
       return this.save();
     },
 
+    // 12/4 修复「划掉后过一会儿自己复活」：localStorage.setItem 拦截器会先触发一次
+    // scheduleSave，其 _doSave 读到的是划掉「前」的快照；紧接着的 saveNow() 因
+    // save() 里 `if (this._saveChain) return this._saveChain` 直接复用了那次旧保存，
+    // 旧保存完成后 _writeLocal(merged) 又把旧完成态写回本地 → 划掉态被抹掉、任务复活。
+    // 这里等当前保存链彻底结束后再标脏保存一次，确保 _doSave 读到的是最新 localStorage。
+    // 只给「换个脑子/灵感划线」这类写完 localStorage 立刻需要落盘的场景调用，不改其他调用点。
+    saveNowAfterChain: function () {
+      var self = this;
+      self._dirty = true;
+      clearTimeout(self._saveTimer);
+      self._saveTimer = null;
+      var tail = self._saveChain || Promise.resolve();
+      return tail.catch(function () {}).then(function () {
+        // 链结束后的 _writeLocal 可能已写回旧值；这里重新标脏并再存一次，
+        // 让 _doSave 从最新 localStorage 读取刚划掉的状态。
+        self._dirty = true;
+        return self.save();
+      });
+    },
+
     markDeleted: function (key, id) {
       if (!id) return;
       this._pendingDeletes[key] = this._pendingDeletes[key] || [];
