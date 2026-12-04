@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "午夜花寒风作伴。参宿扬帆，翼轸分明灿。",
-  "source": "蝶恋花·星月暖"
+  "content": "今宵酒醒何处？杨柳岸，晓风残月。",
+  "source": "雨霖铃·寒蝉凄切"
 };
 window.updated = {
   "name": "嗨咻",
