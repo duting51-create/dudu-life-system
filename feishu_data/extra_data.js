@@ -20,7 +20,7 @@ window.PODCASTS_DATA = {
     },
     {
       "name": "Alison Yu心理",
-      "latest": "ep106 | 健康的亲密关系是什么样的？"
+      "latest": "最新单集加载中…"
     }
   ]
 };
@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "只要结局有可能变好，我们就不能胆怯，就像只要能看到一点蓝天，就不能对天气绝望。",
-  "source": "人生的智慧"
+  "content": "剃刀边缘怎能起造伽蓝。",
+  "source": "爱默生家的恶客"
 };
 window.updated = {
   "name": "嗨咻",
