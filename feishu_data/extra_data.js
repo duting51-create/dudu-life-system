@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "让子弹飞一会儿！",
-  "source": "让子弹飞"
+  "content": "只要结局有可能变好，我们就不能胆怯，就像只要能看到一点蓝天，就不能对天气绝望。",
+  "source": "人生的智慧"
 };
 window.updated = {
   "name": "嗨咻",
