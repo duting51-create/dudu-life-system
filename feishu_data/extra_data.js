@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "荷叶生时春恨生，荷叶枯时秋恨成。",
-  "source": "暮秋独游曲江"
+  "content": "让子弹飞一会儿！",
+  "source": "让子弹飞"
 };
 window.updated = {
   "name": "嗨咻",
