@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "爱的承诺，失去的苦楚，赎罪的欢愉。",
-  "source": "神探夏洛克"
+  "content": "人生而自由，却无往不在枷锁中。",
+  "source": "社会契约论"
 };
 window.updated = {
   "name": "嗨咻",
