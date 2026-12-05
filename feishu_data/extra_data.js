@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "人生而自由，却无往不在枷锁中。",
-  "source": "社会契约论"
+  "content": "如果自己不想积极认真地生活，不管得到什么样的回答都没用。",
+  "source": "解忧杂货店"
 };
 window.updated = {
   "name": "嗨咻",
