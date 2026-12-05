@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "被酒莫惊春睡重，赌书消得泼茶香，当时只道是寻常。",
-  "source": "浣溪沙·谁念西风独自凉"
+  "content": "爱的承诺，失去的苦楚，赎罪的欢愉。",
+  "source": "神探夏洛克"
 };
 window.updated = {
   "name": "嗨咻",
