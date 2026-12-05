@@ -1,99 +1,13 @@
 window.DAILY_BOARD = {
-  "updated_at": "2026-12-04T01:00:44.316Z",
-  "date": "2026-12-04",
+  "updated_at": "2026-12-05T01:00:44.553Z",
+  "date": "2026-12-05",
   "source": "cloudflare-worker",
   "tasks": {
-    "date": "12月4日",
-    "items": [
-      {
-        "id": "p_20261203_c83957",
-        "text": "定时今天和明天的笔记",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "id": "p_20261202_4e01d5",
-        "text": "和AI磨合出1篇教程SOP初稿，实操一遍定稿",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "id": "p_20261202_266347",
-        "text": "写1篇口播脚本",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "id": null,
-        "text": "录制1篇视频",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "id": null,
-        "text": "尝试各种录屏软件，学习研究功能",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "id": null,
-        "text": "化淡妆为录制视频做准备",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      }
-    ],
-    "raw_text": "1.定时今天和明天的笔记\n2.和AI磨合出1篇教程SOP初稿，实操一遍定稿\n3.写1篇口播脚本\n4.录制1篇视频\n5.尝试各种录屏软件，学习研究功能\n6.化淡妆为录制视频做准备",
-    "tasks": [
-      {
-        "id": "p_20261203_c83957",
-        "text": "定时今天和明天的笔记",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "id": "p_20261202_4e01d5",
-        "text": "和AI磨合出1篇教程SOP初稿，实操一遍定稿",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "id": "p_20261202_266347",
-        "text": "写1篇口播脚本",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "id": null,
-        "text": "录制1篇视频",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "id": null,
-        "text": "尝试各种录屏软件，学习研究功能",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "id": null,
-        "text": "化淡妆为录制视频做准备",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      }
-    ],
-    "raw_tasks_text": "1.定时今天和明天的笔记\n2.和AI磨合出1篇教程SOP初稿，实操一遍定稿\n3.写1篇口播脚本\n4.录制1篇视频\n5.尝试各种录屏软件，学习研究功能\n6.化淡妆为录制视频做准备"
+    "date": "12月5日",
+    "items": [],
+    "raw_text": "",
+    "tasks": [],
+    "raw_tasks_text": ""
   },
   "inspirations": {
     "items": [
