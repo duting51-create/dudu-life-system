@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "如果自己不想积极认真地生活，不管得到什么样的回答都没用。",
-  "source": "解忧杂货店"
+  "content": "荷叶生时春恨生，荷叶枯时秋恨成。",
+  "source": "暮秋独游曲江"
 };
 window.updated = {
   "name": "嗨咻",
