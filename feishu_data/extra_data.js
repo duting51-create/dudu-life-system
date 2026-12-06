@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "我们只有一条出路，那就是胜利！还有另外一条出路，死亡。死亡不属于工人阶级！",
-  "source": "列宁在1918"
+  "content": "也许，一个人对另一个人的爱，在那个人不在时会体现得更加充分。",
+  "source": "守护荣光"
 };
 window.updated = {
   "name": "嗨咻",
