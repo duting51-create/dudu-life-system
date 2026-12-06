@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "曾盛开过一朵，曾不会败落，曾在他眼中流淌过浩瀚的银河。",
-  "source": "不痛"
+  "content": "鸿雁长飞光不度，鱼龙潜跃水成文。",
+  "source": "春江花月夜"
 };
 window.updated = {
   "name": "嗨咻",
