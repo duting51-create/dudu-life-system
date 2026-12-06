@@ -1,9 +1,9 @@
 window.DAILY_BOARD = {
-  "updated_at": "2026-12-05T01:00:44.553Z",
-  "date": "2026-12-05",
+  "updated_at": "2026-12-06T01:00:44.563Z",
+  "date": "2026-12-06",
   "source": "cloudflare-worker",
   "tasks": {
-    "date": "12月5日",
+    "date": "12月6日",
     "items": [],
     "raw_text": "",
     "tasks": [],
@@ -11,20 +11,6 @@ window.DAILY_BOARD = {
   },
   "inspirations": {
     "items": [
-      {
-        "date": "7月4日",
-        "inspiration": "",
-        "harvest": "",
-        "task": "",
-        "mood": ""
-      },
-      {
-        "date": "7月5日",
-        "inspiration": "",
-        "harvest": "",
-        "task": "",
-        "mood": ""
-      },
       {
         "date": "7月6日",
         "inspiration": "",
@@ -430,10 +416,24 @@ window.DAILY_BOARD = {
         "harvest": "",
         "task": "1.整理新调研的选题，并且把视频脚本做好同步",
         "mood": ""
+      },
+      {
+        "date": "12月5日",
+        "inspiration": "",
+        "harvest": "",
+        "task": "1.自媒体工作台的脚本拆解问题继续解决",
+        "mood": ""
+      },
+      {
+        "date": "12月6日",
+        "inspiration": "",
+        "harvest": "",
+        "task": "1.周日教妹妹使用 Obsidian 搭建自己的工作台，并且如何让 AI 学习相关的内容建立初始的工作规范\n2.教妹妹的时候，录制整个过程，可以作为 AI 号的素材，正式教 Obsidian 的时候，可以先教她用微信语音输入法，并且录制看看效果，找到一个好的录制方式\n3.HTML 白板展示方式，可以看一下其他 AI 博主比较好的截图，优化一下，现在感觉字太多了。",
+        "mood": ""
       }
     ],
-    "last_updated": "12月3日",
-    "today_updated": false,
+    "last_updated": "12月6日",
+    "today_updated": true,
     "done_map": {
       "inspiration:ima 知识库，一个共享知识库里的内容，是否可以部分开放？比如有人买读书笔记，我就只开放这几个文件夹📂，有人买产后恢复运动，我就开放相应的文件——不能隐藏文件夹，只能隐藏单个文件": true,
       "inspiration:3️⃣自己制作一套提示词/skills，这个要实操一下": true,
