@@ -12,7 +12,7 @@ window.PODCASTS_DATA = {
     },
     {
       "name": "畅所育言",
-      "latest": "最新单集加载中…"
+      "latest": "119 从双十一囤货到人生操作系统：我们买的是产品，还是向往的生活？"
     },
     {
       "name": "当个事儿",
@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "诗之为道，既以描写人生为事，而人生者，非孤立之生活，而在家族、国家及社会中之生活也。",
-  "source": "屈子文学之精神"
+  "content": "曾盛开过一朵，曾不会败落，曾在他眼中流淌过浩瀚的银河。",
+  "source": "不痛"
 };
 window.updated = {
   "name": "嗨咻",
