@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "博观而约取，厚积而薄发",
-  "source": "稼说送张琥"
+  "content": "我想虽然现在是太空时代，人类早就可以坐太空船去月球，但永远无法探索别人内心的宇宙。",
+  "source": "大佛普拉斯"
 };
 window.updated = {
   "name": "嗨咻",
