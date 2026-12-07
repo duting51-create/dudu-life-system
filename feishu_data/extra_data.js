@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "When all is lost, then all is found.",
-  "source": "Frozen II"
+  "content": "生当复来归，死当长相思。",
+  "source": "留别妻"
 };
 window.updated = {
   "name": "嗨咻",
