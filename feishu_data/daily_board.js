@@ -1,13 +1,29 @@
 window.DAILY_BOARD = {
-  "updated_at": "2026-12-06T01:00:44.563Z",
-  "date": "2026-12-06",
+  "updated_at": "2026-12-07T01:00:44.371Z",
+  "date": "2026-12-07",
   "source": "cloudflare-worker",
   "tasks": {
-    "date": "12月6日",
-    "items": [],
-    "raw_text": "",
-    "tasks": [],
-    "raw_tasks_text": ""
+    "date": "12月7日",
+    "items": [
+      {
+        "id": null,
+        "text": "IP号4篇写好的笔记做配图（尝试新的配图形式）",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      }
+    ],
+    "raw_text": "1.IP号4篇写好的笔记做配图（尝试新的配图形式）",
+    "tasks": [
+      {
+        "id": null,
+        "text": "IP号4篇写好的笔记做配图（尝试新的配图形式）",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      }
+    ],
+    "raw_tasks_text": "1.IP号4篇写好的笔记做配图（尝试新的配图形式）"
   },
   "inspirations": {
     "items": [
@@ -433,7 +449,7 @@ window.DAILY_BOARD = {
       }
     ],
     "last_updated": "12月6日",
-    "today_updated": true,
+    "today_updated": false,
     "done_map": {
       "inspiration:ima 知识库，一个共享知识库里的内容，是否可以部分开放？比如有人买读书笔记，我就只开放这几个文件夹📂，有人买产后恢复运动，我就开放相应的文件——不能隐藏文件夹，只能隐藏单个文件": true,
       "inspiration:3️⃣自己制作一套提示词/skills，这个要实操一下": true,
