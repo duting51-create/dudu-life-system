@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "我的思绪如海上沉骸在无限中沉没。",
-  "source": "无限"
+  "content": "When all is lost, then all is found.",
+  "source": "Frozen II"
 };
 window.updated = {
   "name": "嗨咻",
