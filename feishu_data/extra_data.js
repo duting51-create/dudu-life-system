@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "人是万灵之长，智慧的差异是很小的，经历本身也是文化。",
-  "source": "牧马人"
+  "content": "When all is lost, then all is found.",
+  "source": "Frozen II"
 };
 window.updated = {
   "name": "嗨咻",
