@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "当你足够期待失望时，你就永远不会失望。",
-  "source": "蜘蛛侠：英雄无归"
+  "content": "博观而约取，厚积而薄发",
+  "source": "稼说送张琥"
 };
 window.updated = {
   "name": "嗨咻",
