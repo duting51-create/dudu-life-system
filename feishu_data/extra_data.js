@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "我们办的不是案子，是别人的人生。",
-  "source": "第二十条"
+  "content": "我的思绪如海上沉骸在无限中沉没。",
+  "source": "无限"
 };
 window.updated = {
   "name": "嗨咻",
