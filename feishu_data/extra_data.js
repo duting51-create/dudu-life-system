@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "我想虽然现在是太空时代，人类早就可以坐太空船去月球，但永远无法探索别人内心的宇宙。",
-  "source": "大佛普拉斯"
+  "content": "我们办的不是案子，是别人的人生。",
+  "source": "第二十条"
 };
 window.updated = {
   "name": "嗨咻",
