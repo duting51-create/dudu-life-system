@@ -5,35 +5,35 @@ window.DASHBOARD_DATA = {
     "date": "12月7日",
     "items": [
       {
-        "id": null,
+        "id": "p_20261207_d9f0fe",
         "text": "IP号3篇写好的笔记做配图",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
-        "id": null,
+        "id": "p_20261207_2fc29b",
         "text": "整理一周数据分析复盘做调整",
         "done": false,
         "cancelled": false,
         "priority": "mid"
       },
       {
-        "id": null,
+        "id": "p_20261207_1fd926",
         "text": "按照研究框架，研究持仓的几只股票",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
-        "id": null,
+        "id": "p_20261207_0b3de2",
         "text": "做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
-        "id": null,
+        "id": "p_20261207_883fb5",
         "text": "整理新调研的选题，并且把视频脚本做好同步",
         "done": false,
         "cancelled": false,
@@ -43,35 +43,35 @@ window.DASHBOARD_DATA = {
     "raw_text": "1.IP号3篇写好的笔记做配图\n2.整理一周数据分析复盘做调整\n3.按照研究框架，研究持仓的几只股票\n4.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案\n5.整理新调研的选题，并且把视频脚本做好同步",
     "tasks": [
       {
-        "id": null,
+        "id": "p_20261207_d9f0fe",
         "text": "IP号3篇写好的笔记做配图",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
-        "id": null,
+        "id": "p_20261207_2fc29b",
         "text": "整理一周数据分析复盘做调整",
         "done": false,
         "cancelled": false,
         "priority": "mid"
       },
       {
-        "id": null,
+        "id": "p_20261207_1fd926",
         "text": "按照研究框架，研究持仓的几只股票",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
-        "id": null,
+        "id": "p_20261207_0b3de2",
         "text": "做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
-        "id": null,
+        "id": "p_20261207_883fb5",
         "text": "整理新调研的选题，并且把视频脚本做好同步",
         "done": false,
         "cancelled": false,
