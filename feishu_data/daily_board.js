@@ -1,5 +1,5 @@
 window.DAILY_BOARD = {
-  "updated_at": "2026-12-07T01:00:44.371Z",
+  "updated_at": "2026-12-07T02:56:27.394Z",
   "date": "2026-12-07",
   "source": "cloudflare-worker",
   "tasks": {
@@ -7,33 +7,82 @@ window.DAILY_BOARD = {
     "items": [
       {
         "id": null,
-        "text": "IP号4篇写好的笔记做配图（尝试新的配图形式）",
+        "text": "IP号3篇写好的笔记做配图",
         "done": false,
         "cancelled": false,
         "priority": "low"
+      },
+      {
+        "id": null,
+        "text": "整理一周数据分析复盘做调整",
+        "done": false,
+        "cancelled": false,
+        "priority": "mid"
+      },
+      {
+        "id": null,
+        "text": "按照研究框架，研究持仓的几只股票",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "id": null,
+        "text": "做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "id": null,
+        "text": "整理新调研的选题，并且把视频脚本做好同步",
+        "done": false,
+        "cancelled": false,
+        "priority": "mid"
       }
     ],
-    "raw_text": "1.IP号4篇写好的笔记做配图（尝试新的配图形式）",
+    "raw_text": "1.IP号3篇写好的笔记做配图\n2.整理一周数据分析复盘做调整\n3.按照研究框架，研究持仓的几只股票\n4.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案\n5.整理新调研的选题，并且把视频脚本做好同步",
     "tasks": [
       {
         "id": null,
-        "text": "IP号4篇写好的笔记做配图（尝试新的配图形式）",
+        "text": "IP号3篇写好的笔记做配图",
         "done": false,
         "cancelled": false,
         "priority": "low"
+      },
+      {
+        "id": null,
+        "text": "整理一周数据分析复盘做调整",
+        "done": false,
+        "cancelled": false,
+        "priority": "mid"
+      },
+      {
+        "id": null,
+        "text": "按照研究框架，研究持仓的几只股票",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "id": null,
+        "text": "做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "id": null,
+        "text": "整理新调研的选题，并且把视频脚本做好同步",
+        "done": false,
+        "cancelled": false,
+        "priority": "mid"
       }
     ],
-    "raw_tasks_text": "1.IP号4篇写好的笔记做配图（尝试新的配图形式）"
+    "raw_tasks_text": "1.IP号3篇写好的笔记做配图\n2.整理一周数据分析复盘做调整\n3.按照研究框架，研究持仓的几只股票\n4.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案\n5.整理新调研的选题，并且把视频脚本做好同步"
   },
   "inspirations": {
     "items": [
-      {
-        "date": "7月6日",
-        "inspiration": "",
-        "harvest": "",
-        "task": "",
-        "mood": ""
-      },
       {
         "date": "7月7日",
         "inspiration": "",
@@ -446,10 +495,17 @@ window.DAILY_BOARD = {
         "harvest": "",
         "task": "1.周日教妹妹使用 Obsidian 搭建自己的工作台，并且如何让 AI 学习相关的内容建立初始的工作规范\n2.教妹妹的时候，录制整个过程，可以作为 AI 号的素材，正式教 Obsidian 的时候，可以先教她用微信语音输入法，并且录制看看效果，找到一个好的录制方式\n3.HTML 白板展示方式，可以看一下其他 AI 博主比较好的截图，优化一下，现在感觉字太多了。",
         "mood": ""
+      },
+      {
+        "date": "12月7日",
+        "inspiration": "",
+        "harvest": "",
+        "task": "1.自媒体工作台的脚本拆解问题继续解决",
+        "mood": ""
       }
     ],
-    "last_updated": "12月6日",
-    "today_updated": false,
+    "last_updated": "12月7日",
+    "today_updated": true,
     "done_map": {
       "inspiration:ima 知识库，一个共享知识库里的内容，是否可以部分开放？比如有人买读书笔记，我就只开放这几个文件夹📂，有人买产后恢复运动，我就开放相应的文件——不能隐藏文件夹，只能隐藏单个文件": true,
       "inspiration:3️⃣自己制作一套提示词/skills，这个要实操一下": true,
@@ -486,7 +542,8 @@ window.DAILY_BOARD = {
       "task:完善一下人生系统skill的使用规则，和日常对话进行联动和分析": true,
       "task:电商产品图做一批，每个产品做至少15张图，下周可以直接发笔记": true,
       "task:让 AI 分析小爆的那篇为什么数据好": true,
-      "task:研究分析一下物业欠费的事情，看看要不要提前交了": true
+      "task:研究分析一下物业欠费的事情，看看要不要提前交了": true,
+      "task:自媒体工作台的脚本拆解问题继续解决": true
     }
   },
   "memos": {
