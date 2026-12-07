@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "只身千里客，孤枕一灯秋。",
-  "source": "陆游"
+  "content": "当你足够期待失望时，你就永远不会失望。",
+  "source": "蜘蛛侠：英雄无归"
 };
 window.updated = {
   "name": "嗨咻",
