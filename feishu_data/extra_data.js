@@ -1,10 +1,10 @@
 // 新增模块静态数据（由 feishu_sync.py 生成 / 手动维护）
 window.PODCASTS_DATA = {
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "list": [
     {
       "name": "嗨咻",
-      "latest": "117. 爱你这么久，还想对你有欲望"
+      "latest": "118. 和大暄哥聊天 ｜人到中年识人：不揣测人心，不高估人性"
     },
     {
       "name": "头回当妈",
@@ -61,7 +61,7 @@ window.INVEST_DATA = {
   ]
 };
 window.IMPORTANT_DATES_DATA = {
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "list": [
     {
       "name": "爽",
@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "生当复来归，死当长相思。",
-  "source": "留别妻"
+  "content": "人们生于信仰，毁于信仰。人们在信仰的灰烬重生。",
+  "source": "残次品"
 };
 window.updated = {
   "name": "嗨咻",
