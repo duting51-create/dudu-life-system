@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "上人生的旅途罢，前途很远，也很暗。然而不要怕，不怕的人的面前才有路。",
-  "source": "且介亭杂文"
+  "content": "时光是见证与检测一切成败的机器，凡膨胀欲望者，必定消失，那些保持欲望者，总能走到最后。",
+  "source": "哈斯特鹰的悲剧"
 };
 window.updated = {
   "name": "嗨咻",
