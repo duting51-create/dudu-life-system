@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "高山仰止，景行行止。",
-  "source": "诗经"
+  "content": "世界观的转变是一个根本的转变。",
+  "source": "关于如何正确处理人民内部矛盾的问题"
 };
 window.updated = {
   "name": "嗨咻",
