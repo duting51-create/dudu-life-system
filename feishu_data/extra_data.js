@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "人们生于信仰，毁于信仰。人们在信仰的灰烬重生。",
-  "source": "残次品"
+  "content": "高山仰止，景行行止。",
+  "source": "诗经"
 };
 window.updated = {
   "name": "嗨咻",
