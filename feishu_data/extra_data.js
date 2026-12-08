@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "为天地立心，为生民立命，为往圣继绝学，为万世开太平。",
-  "source": "横渠语录"
+  "content": "盈盈一水间，脉脉不得语。",
+  "source": "迢迢牵牛星"
 };
 window.updated = {
   "name": "嗨咻",
