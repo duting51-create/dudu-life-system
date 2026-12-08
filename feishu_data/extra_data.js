@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "人生而自由，却无往不在枷锁中。",
-  "source": "社会契约论"
+  "content": "那么多的梦你一点也不记得，它们又是谁梦见的？",
+  "source": "心我论"
 };
 window.updated = {
   "name": "嗨咻",
