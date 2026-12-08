@@ -2654,7 +2654,7 @@
     </div>
   </section>
 
-  <script src="../cloud-sync.js?v=sync-20261208-2035" defer></script>
+  <script src="../cloud-sync.js?v=sync-20261208-2042" defer></script>
   <script src="../feishu_data/dashboard_data.js?v=data-20261208-2035" defer></script>
   <script src="../feishu_data/extra_data.js?v=extra-20261208-2035" defer></script>
   <script src="../reminder.js?v=remind-20261208-2035" defer></script>
@@ -4209,7 +4209,18 @@
           return isToday || isTodayTs(doneMeta[bk]);
         }
         if (isToday || item.syncPending) return true;     // 普通临时任务：项本身是今天 → 当天展示
-        // 12/1 规则：非今天创建 + 已划掉 → 不再显示（不再看划掉时间）
+        // 🔥 12/8 修复：普通临时任务「今天划掉的旧任务」也要当天保留（带删除线），次日才消失。
+        // 过去只看创建日期，导致 11/30、12/5 的旧任务今天一划掉就立刻不见，跟 🌱 规则不一致。
+        // 用划掉时间戳判断（与 🌱 同口径）；同步写回的同义 key 里任一是今天划的即保留。
+        try {
+          var eqKeys = inspireEquivalentKeys(item, doneMap);
+          if (item.fp && eqKeys.indexOf(item.fp) < 0) eqKeys.push(item.fp);
+          if (item.id && eqKeys.indexOf(item.id) < 0) eqKeys.push(item.id);
+          for (var ki = 0; ki < eqKeys.length; ki += 1) {
+            if (isTodayTs(doneMeta[eqKeys[ki]])) return true;
+          }
+        } catch (e) {}
+        // 非今天创建 + 非今天划掉 → 不再显示
         return false;
       });
 
