@@ -1,30 +1,23 @@
 window.DAILY_BOARD = {
-  "updated_at": "2026-12-07T02:57:01.789Z",
-  "date": "2026-12-07",
+  "updated_at": "2026-12-08T01:00:44.299Z",
+  "date": "2026-12-08",
   "source": "cloudflare-worker",
   "tasks": {
-    "date": "12月7日",
+    "date": "12月8日",
     "items": [
       {
-        "id": "p_20261207_d9f0fe",
-        "text": "IP号3篇写好的笔记做配图",
+        "id": "p_20261207_b637ea",
+        "text": "闲鱼买个灰豚几天会员，调研一下博主商单收入情况",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
-        "id": "p_20261207_2fc29b",
-        "text": "整理一周数据分析复盘做调整",
+        "id": "p_20261207_aa9d38",
+        "text": "化妆录视频（这是最重要的事情）",
         "done": false,
         "cancelled": false,
-        "priority": "mid"
-      },
-      {
-        "id": "p_20261207_1fd926",
-        "text": "按照研究框架，研究持仓的几只股票",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
+        "priority": "high"
       },
       {
         "id": "p_20261207_0b3de2",
@@ -32,37 +25,23 @@ window.DAILY_BOARD = {
         "done": false,
         "cancelled": false,
         "priority": "low"
-      },
-      {
-        "id": "p_20261207_883fb5",
-        "text": "整理新调研的选题，并且把视频脚本做好同步",
-        "done": false,
-        "cancelled": false,
-        "priority": "mid"
       }
     ],
-    "raw_text": "1.IP号3篇写好的笔记做配图\n2.整理一周数据分析复盘做调整\n3.按照研究框架，研究持仓的几只股票\n4.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案\n5.整理新调研的选题，并且把视频脚本做好同步",
+    "raw_text": "1.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n2.化妆录视频（这是最重要的事情）\n3.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案",
     "tasks": [
       {
-        "id": "p_20261207_d9f0fe",
-        "text": "IP号3篇写好的笔记做配图",
+        "id": "p_20261207_b637ea",
+        "text": "闲鱼买个灰豚几天会员，调研一下博主商单收入情况",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
-        "id": "p_20261207_2fc29b",
-        "text": "整理一周数据分析复盘做调整",
+        "id": "p_20261207_aa9d38",
+        "text": "化妆录视频（这是最重要的事情）",
         "done": false,
         "cancelled": false,
-        "priority": "mid"
-      },
-      {
-        "id": "p_20261207_1fd926",
-        "text": "按照研究框架，研究持仓的几只股票",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
+        "priority": "high"
       },
       {
         "id": "p_20261207_0b3de2",
@@ -70,16 +49,9 @@ window.DAILY_BOARD = {
         "done": false,
         "cancelled": false,
         "priority": "low"
-      },
-      {
-        "id": "p_20261207_883fb5",
-        "text": "整理新调研的选题，并且把视频脚本做好同步",
-        "done": false,
-        "cancelled": false,
-        "priority": "mid"
       }
     ],
-    "raw_tasks_text": "1.IP号3篇写好的笔记做配图\n2.整理一周数据分析复盘做调整\n3.按照研究框架，研究持仓的几只股票\n4.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案\n5.整理新调研的选题，并且把视频脚本做好同步"
+    "raw_tasks_text": "1.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n2.化妆录视频（这是最重要的事情）\n3.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案"
   },
   "inspirations": {
     "items": [
@@ -500,12 +472,12 @@ window.DAILY_BOARD = {
         "date": "12月7日",
         "inspiration": "",
         "harvest": "",
-        "task": "1.自媒体工作台的脚本拆解问题继续解决",
+        "task": "1.自媒体工作台的脚本拆解问题继续解决\n2.装推荐的 github 项目，剪辑和 Obsidian 的，顺便看一下最近的榜单，看有没有适合我的",
         "mood": ""
       }
     ],
     "last_updated": "12月7日",
-    "today_updated": true,
+    "today_updated": false,
     "done_map": {
       "inspiration:ima 知识库，一个共享知识库里的内容，是否可以部分开放？比如有人买读书笔记，我就只开放这几个文件夹📂，有人买产后恢复运动，我就开放相应的文件——不能隐藏文件夹，只能隐藏单个文件": true,
       "inspiration:3️⃣自己制作一套提示词/skills，这个要实操一下": true,
@@ -542,8 +514,7 @@ window.DAILY_BOARD = {
       "task:完善一下人生系统skill的使用规则，和日常对话进行联动和分析": true,
       "task:电商产品图做一批，每个产品做至少15张图，下周可以直接发笔记": true,
       "task:让 AI 分析小爆的那篇为什么数据好": true,
-      "task:研究分析一下物业欠费的事情，看看要不要提前交了": true,
-      "task:自媒体工作台的脚本拆解问题继续解决": true
+      "task:研究分析一下物业欠费的事情，看看要不要提前交了": true
     }
   },
   "memos": {
