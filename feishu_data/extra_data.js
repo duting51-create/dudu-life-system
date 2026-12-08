@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "盈盈一水间，脉脉不得语。",
-  "source": "迢迢牵牛星"
+  "content": "上人生的旅途罢，前途很远，也很暗。然而不要怕，不怕的人的面前才有路。",
+  "source": "且介亭杂文"
 };
 window.updated = {
   "name": "嗨咻",
