@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "死亡不是生命的终点，遗忘才是。",
-  "source": "寻梦环游记"
+  "content": "不是要达到那个点，在其上人们不再说“我”，而是要达到这样一个点，在其上是否说“我”已经不再重要。",
+  "source": "千高原"
 };
 window.updated = {
   "name": "嗨咻",
