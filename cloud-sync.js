@@ -1250,22 +1250,36 @@
     var arr;
     try { arr = JSON.parse(localStorage.getItem('dudu_feishu_pending') || '[]'); } catch (e) { return; }
     if (!Array.isArray(arr) || !arr.length) return;
-    // 🔥 12/9 修复：判重必须看「飞书全量行」，不能只看 liveItems（Worker 只返回今天+昨天）。
-    // 过去一条 12/5 遗留的 create 补写项，因为躺在历史行、不在今明两天，
-    // 每次刷新都被判定「飞书没有」→ 反复 create 到今天 → 用户删了又出现的死循环。
-    // 静态 INSPIRATIONS_DATA.items 是 feishu_sync 扫全量行生成的（最近 60 条），用它兜底判重。
-    var liveTexts = {};
-    (liveItems || []).forEach(function (it) { if (it && it.text) liveTexts[_normalizeJotText(it.text)] = true; });
+    // 🔥 12/9 修复（二次）：判重必须「按条目自己的创建日期作用域」，不能看全量文本。
+    // 为什么不能看全量：用户有每天重复的任务（做选题 / 写笔记），文本完全相同。
+    //   若按全量文本判重，今天新加的「做选题」会因为历史行有同名而被误判「飞书已有」→ 出队不写。
+    // 正确规则：待写项只和「它创建那天」的飞书行比对：
+    //   - 僵尸项（ts=12/5）：查 12/5 行，有→出队，不再复活；
+    //   - 今天的重复任务（ts=今天）：只查今天行，今天行没有→照常补写，历史同名不干扰。
+    // 日期串格式与飞书/Worker 一致：M月D日。
+    function _pendingDateStr(ts) {
+      var d = new Date(ts || Date.now());
+      return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+    }
+    // date -> {归一化文本:true}：静态全量（历史行）+ liveItems（今明实时）合并
+    var liveTextsByDate = {};
+    function _indexLiveText(date, text) {
+      if (!date || !text) return;
+      var day = String(date);
+      if (!liveTextsByDate[day]) liveTextsByDate[day] = {};
+      String(text).split('\n').forEach(function (line) {
+        var t = _normalizeJotText(line.replace(/^\s*\d+[.、）)\-\s]+/, ''));
+        if (t) liveTextsByDate[day][t] = true;
+      });
+    }
     try {
       var fullData = window.INSPIRATIONS_DATA || (typeof INSPIRATIONS_DATA !== 'undefined' ? INSPIRATIONS_DATA : null);
       var fullItems = fullData && Array.isArray(fullData.items) ? fullData.items : [];
-      fullItems.forEach(function (it) { if (it && it.task) {
-        String(it.task).split('\n').forEach(function (line) {
-          var t = _normalizeJotText(line.replace(/^\s*\d+[.、）)\-\s]+/, ''));
-          if (t) liveTexts[t] = true;
-        });
-      }});
+      fullItems.forEach(function (it) {
+        if (it && it.date) _indexLiveText(it.date, [it.task, it.inspiration, it.harvest, it.mood].filter(Boolean).join('\n'));
+      });
     } catch (e) {}
+    (liveItems || []).forEach(function (it) { if (it) _indexLiveText(it.date || _pendingDateStr(it.ts), it.text); });
     arr.forEach(function (it) {
       if (!it || !it.text) return;
       // 12/1：划掉/取消划掉的补写项（带 action），按 id 出队，不能按文本（会和 create 项混淆）
@@ -1284,8 +1298,10 @@
           .catch(function () {});
         return;
       }
-      // create 补写项
-      if (liveTexts[_normalizeJotText(it.text)]) { _dequeueFeishuPending(it.text); return; }
+      // create 补写项：只和「它创建那天」的飞书行比对，历史同名不再干扰今天的重复任务
+      var ownDay = _pendingDateStr(it.ts);
+      var dayTexts = liveTextsByDate[ownDay] || {};
+      if (dayTexts[_normalizeJotText(it.text)]) { _dequeueFeishuPending(it.text); return; }
       _workerFeishu('POST', { action: 'create', type: it.type || 'task', text: it.text })
         .then(function (wres) { if (wres.ok) _dequeueFeishuPending(it.text); })
         .catch(function () {});
