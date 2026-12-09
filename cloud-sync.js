@@ -1299,10 +1299,19 @@
     //    已划掉的条目飞书不再返回，绝不能凭「不在 LIVE」就推断完成/未完成。
     var liveByText = {};
     var liveById = {};
+    // 🔥 12/9 修复：同一条任务可能在飞书「多个日期行」重复出现（如「自媒体工作台的脚本拆解」
+    // 同时写在 12/5、12/7、12/8 三行），而 Worker 只返回今天+昨天两行。若其中一行没划线、
+    // 另一行划了线，按文本归并会互相覆盖：没划线的那行把划掉态冲成 false → 隔天「复活」。
+    // 规则：同文本任一副本被划线，就认定这条任务在飞书已完成（划掉优先），不能被未划线副本盖掉。
     items.forEach(function (it) {
       if (!it || !it.text) return;
-      liveByText[_normalizeJotText(it.text)] = it.done === true;
-      if (it.id) liveById[it.id] = it.done === true;
+      var nt = _normalizeJotText(it.text);
+      if (it.done === true) liveByText[nt] = true;
+      else if (!(nt in liveByText)) liveByText[nt] = false;
+      if (it.id) {
+        if (it.done === true) liveById[it.id] = true;
+        else if (!(it.id in liveById)) liveById[it.id] = false;
+      }
     });
     var changed = false;
     var now = Date.now();
@@ -1533,6 +1542,30 @@
       localStorage.setItem('dudu_inspire_done', JSON.stringify(doneMap));
       localStorage.setItem('dudu_inspire_done_meta', JSON.stringify(metaMap));
       localStorage.setItem('dudu_done_restore_20261201', '1');
+      if (typeof CloudSync.saveNow === 'function') CloudSync.saveNow();
+    } catch (e) {}
+  })();
+
+  // 🔥 12/9 一次性修复：今早 10:32「刷新飞书」把这条已划掉的任务误冲成 false
+  // （飞书 E 列里它确实划了线，但同名任务散落在 12/5、12/7、12/8 三行，
+  //  未划线的副本盖掉了划掉态）。显式写回 true + 新戳，压过云端那条错误的 false。
+  // 写墓碑值而非 delete，避免 _merge 时又被云端旧值顶回；flag 保证只跑一次，
+  // 之后用户在飞书真正取消划线仍能被正常校准。
+  (function () {
+    try {
+      if (localStorage.getItem('dudu_done_restore_20261209')) return;
+      var k = 'task:自媒体工作台的脚本拆解问题继续解决';
+      var doneMap, metaMap;
+      try { doneMap = JSON.parse(localStorage.getItem('dudu_inspire_done') || '{}'); } catch (e) { doneMap = {}; }
+      try { metaMap = JSON.parse(localStorage.getItem('dudu_inspire_done_meta') || '{}'); } catch (e) { metaMap = {}; }
+      if (!doneMap || typeof doneMap !== 'object') doneMap = {};
+      if (!metaMap || typeof metaMap !== 'object') metaMap = {};
+      var now = Date.now();
+      doneMap[k] = true;
+      metaMap[k] = now;
+      localStorage.setItem('dudu_inspire_done', JSON.stringify(doneMap));
+      localStorage.setItem('dudu_inspire_done_meta', JSON.stringify(metaMap));
+      localStorage.setItem('dudu_done_restore_20261209', '1');
       if (typeof CloudSync.saveNow === 'function') CloudSync.saveNow();
     } catch (e) {}
   })();
