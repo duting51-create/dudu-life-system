@@ -20,14 +20,35 @@ window.DAILY_BOARD = {
         "priority": "low"
       },
       {
-        "id": null,
+        "id": "p_20261209_984670",
         "text": "编辑2篇 IP 号的图片",
         "done": false,
         "cancelled": false,
         "priority": "low"
+      },
+      {
+        "id": "p_20261209_16478f",
+        "text": "研究视频博主分享的打光方式，买道具回来看看效果",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "id": "p_20261209_8cb1a6",
+        "text": "收音麦再测试一下，看看离远一点是不是声音不会很闷",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "id": "p_20261209_cdf85c",
+        "text": "GitHub 项目做一个收藏整理",
+        "done": false,
+        "cancelled": false,
+        "priority": "mid"
       }
     ],
-    "raw_text": "1.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n2.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案\n3.编辑2篇 IP 号的图片",
+    "raw_text": "1.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n2.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案\n3.编辑2篇 IP 号的图片\n4.研究视频博主分享的打光方式，买道具回来看看效果\n5.收音麦再测试一下，看看离远一点是不是声音不会很闷\n6.GitHub 项目做一个收藏整理",
     "tasks": [
       {
         "id": "p_20261207_b637ea",
@@ -44,14 +65,35 @@ window.DAILY_BOARD = {
         "priority": "low"
       },
       {
-        "id": null,
+        "id": "p_20261209_984670",
         "text": "编辑2篇 IP 号的图片",
         "done": false,
         "cancelled": false,
         "priority": "low"
+      },
+      {
+        "id": "p_20261209_16478f",
+        "text": "研究视频博主分享的打光方式，买道具回来看看效果",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "id": "p_20261209_8cb1a6",
+        "text": "收音麦再测试一下，看看离远一点是不是声音不会很闷",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "id": "p_20261209_cdf85c",
+        "text": "GitHub 项目做一个收藏整理",
+        "done": false,
+        "cancelled": false,
+        "priority": "mid"
       }
     ],
-    "raw_tasks_text": "1.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n2.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案\n3.编辑2篇 IP 号的图片"
+    "raw_tasks_text": "1.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n2.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案\n3.编辑2篇 IP 号的图片\n4.研究视频博主分享的打光方式，买道具回来看看效果\n5.收音麦再测试一下，看看离远一点是不是声音不会很闷\n6.GitHub 项目做一个收藏整理"
   },
   "inspirations": {
     "items": [

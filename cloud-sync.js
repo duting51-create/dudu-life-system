@@ -1250,9 +1250,22 @@
     var arr;
     try { arr = JSON.parse(localStorage.getItem('dudu_feishu_pending') || '[]'); } catch (e) { return; }
     if (!Array.isArray(arr) || !arr.length) return;
-    // 已在飞书里的（按归一化文本匹配）直接出队，避免重复写入
+    // 🔥 12/9 修复：判重必须看「飞书全量行」，不能只看 liveItems（Worker 只返回今天+昨天）。
+    // 过去一条 12/5 遗留的 create 补写项，因为躺在历史行、不在今明两天，
+    // 每次刷新都被判定「飞书没有」→ 反复 create 到今天 → 用户删了又出现的死循环。
+    // 静态 INSPIRATIONS_DATA.items 是 feishu_sync 扫全量行生成的（最近 60 条），用它兜底判重。
     var liveTexts = {};
     (liveItems || []).forEach(function (it) { if (it && it.text) liveTexts[_normalizeJotText(it.text)] = true; });
+    try {
+      var fullData = window.INSPIRATIONS_DATA || (typeof INSPIRATIONS_DATA !== 'undefined' ? INSPIRATIONS_DATA : null);
+      var fullItems = fullData && Array.isArray(fullData.items) ? fullData.items : [];
+      fullItems.forEach(function (it) { if (it && it.task) {
+        String(it.task).split('\n').forEach(function (line) {
+          var t = _normalizeJotText(line.replace(/^\s*\d+[.、）)\-\s]+/, ''));
+          if (t) liveTexts[t] = true;
+        });
+      }});
+    } catch (e) {}
     arr.forEach(function (it) {
       if (!it || !it.text) return;
       // 12/1：划掉/取消划掉的补写项（带 action），按 id 出队，不能按文本（会和 create 项混淆）
@@ -1546,26 +1559,57 @@
     } catch (e) {}
   })();
 
-  // 🔥 12/9 一次性修复：今早 10:32「刷新飞书」把这条已划掉的任务误冲成 false
-  // （飞书 E 列里它确实划了线，但同名任务散落在 12/5、12/7、12/8 三行，
-  //  未划线的副本盖掉了划掉态）。显式写回 true + 新戳，压过云端那条错误的 false。
-  // 写墓碑值而非 delete，避免 _merge 时又被云端旧值顶回；flag 保证只跑一次，
-  // 之后用户在飞书真正取消划线仍能被正常校准。
+  // 🔥 12/9 一次性彻底清除：「自媒体工作台的脚本拆解问题继续解决」这条早就做完，
+  // 用户已在飞书删除。但它散落在 12/5/12/7/12/8 历史行 + 本地 dudu_jots/done +
+  // dudu_feishu_pending 僵尸补写队列里，靠划掉态恢复（旧逻辑）只会让它反复复活。
+  // 现在改为：① 写文本墓碑（渲染层永久过滤）② 清 pending/本地 jot/done/meta 里的残留
+  // ③ 墓碑跨设备同步，所有入口一次性干净。flag 保证只跑一次。
   (function () {
     try {
-      if (localStorage.getItem('dudu_done_restore_20261209')) return;
-      var k = 'task:自媒体工作台的脚本拆解问题继续解决';
-      var doneMap, metaMap;
-      try { doneMap = JSON.parse(localStorage.getItem('dudu_inspire_done') || '{}'); } catch (e) { doneMap = {}; }
-      try { metaMap = JSON.parse(localStorage.getItem('dudu_inspire_done_meta') || '{}'); } catch (e) { metaMap = {}; }
-      if (!doneMap || typeof doneMap !== 'object') doneMap = {};
-      if (!metaMap || typeof metaMap !== 'object') metaMap = {};
-      var now = Date.now();
-      doneMap[k] = true;
-      metaMap[k] = now;
-      localStorage.setItem('dudu_inspire_done', JSON.stringify(doneMap));
-      localStorage.setItem('dudu_inspire_done_meta', JSON.stringify(metaMap));
-      localStorage.setItem('dudu_done_restore_20261209', '1');
+      if (localStorage.getItem('dudu_cleanup_scriptjot_20261209')) return;
+      var norm = '自媒体工作台的脚本拆解问题继续解决'; // 已归一化（无编号、无前缀）
+
+      // ① 文本墓碑（复用现有 dudu_deleted_feishu_text，渲染层 _isFeishuDeleted 会过滤）
+      var delText = JSON.parse(localStorage.getItem('dudu_deleted_feishu_text') || '[]');
+      if (!Array.isArray(delText)) delText = [];
+      ['自媒体工作台的脚本拆解问题继续解决', '1.自媒体工作台的脚本拆解问题继续解决'].forEach(function (t) {
+        if (delText.indexOf(t) === -1) delText.push(t);
+      });
+      localStorage.setItem('dudu_deleted_feishu_text', JSON.stringify(delText));
+
+      // ② 清 dudu_jots 里的残留（未划掉/已划掉副本都删）
+      try {
+        var jots = JSON.parse(localStorage.getItem('dudu_jots') || '[]');
+        if (Array.isArray(jots)) {
+          var kept = jots.filter(function (j) {
+            return !j || String(j.text || '').indexOf(norm) === -1;
+          });
+          if (kept.length !== jots.length) localStorage.setItem('dudu_jots', JSON.stringify(kept));
+        }
+      } catch (e) {}
+
+      // ③ 清 dudu_inspire_done / meta 里的残留（避免完成态回流把它点亮）
+      ['dudu_inspire_done', 'dudu_inspire_done_meta'].forEach(function (key) {
+        try {
+          var m = JSON.parse(localStorage.getItem(key) || '{}');
+          if (!m || typeof m !== 'object') return;
+          Object.keys(m).forEach(function (k) { if (k.indexOf(norm) !== -1) delete m[k]; });
+          localStorage.setItem(key, JSON.stringify(m));
+        } catch (e) {}
+      });
+
+      // ④ 清 dudu_feishu_pending 僵尸补写项（否则下次刷新又 create 到今天）
+      try {
+        var pend = JSON.parse(localStorage.getItem('dudu_feishu_pending') || '[]');
+        if (Array.isArray(pend)) {
+          var pkept = pend.filter(function (p) {
+            return !p || String(p.text || '').indexOf(norm) === -1;
+          });
+          if (pkept.length !== pend.length) localStorage.setItem('dudu_feishu_pending', JSON.stringify(pkept));
+        }
+      } catch (e) {}
+
+      localStorage.setItem('dudu_cleanup_scriptjot_20261209', '1');
       if (typeof CloudSync.saveNow === 'function') CloudSync.saveNow();
     } catch (e) {}
   })();

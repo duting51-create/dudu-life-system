@@ -2658,7 +2658,7 @@
     </div>
   </section>
 
-  <script src="cloud-sync.js?v=sync-20261209-1045" defer></script>
+  <script src="cloud-sync.js?v=sync-20261209-1105" defer></script>
   <script src="feishu_data/dashboard_data.js?v=data-20261209-1026" defer></script>
   <script src="feishu_data/extra_data.js?v=extra-20261209-1026" defer></script>
   <script src="reminder.js?v=remind-20261209-1026" defer></script>
@@ -4079,6 +4079,8 @@
             const t = i.type;
             const txt = (i.text != null ? i.text : '').trim();
             if (!txt) return;
+            // 🔥 12/9：墓碑过滤必须覆盖实时分支（Worker 数据），否则飞书删了网站仍显示
+            if (_isFeishuDeleted(i.id || `live_${di}`, txt)) return;
             const isToday = i.date && i.date.includes(todayStr);
             const fp = inspireFp(t, txt);
             // 灵感宝箱只处理 task；收获/情绪已从本板块移除，不再读取对应列
