@@ -4,7 +4,7 @@ window.PODCASTS_DATA = {
   "list": [
     {
       "name": "嗨咻",
-      "latest": "118. 和大暄哥聊天 ｜人到中年识人：不揣测人心，不高估人性"
+      "latest": "最新单集加载中…"
     },
     {
       "name": "头回当妈",
