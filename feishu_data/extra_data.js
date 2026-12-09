@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "我们等待着戈多，在等待的过程中发现戈多就是等待本身。",
-  "source": "王希明"
+  "content": "我喜欢猪，狗崇拜人类，猫鄙视人类，猪对我们一视同仁。",
+  "source": "温斯顿·丘吉尔"
 };
 window.updated = {
   "name": "嗨咻",
