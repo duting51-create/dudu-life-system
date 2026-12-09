@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "我们生活在阴沟里，但有人依然仰望星空。",
-  "source": "少年的你"
+  "content": "死亡不是生命的终点，遗忘才是。",
+  "source": "寻梦环游记"
 };
 window.updated = {
   "name": "嗨咻",
