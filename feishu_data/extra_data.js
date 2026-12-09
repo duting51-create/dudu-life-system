@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "我们的科学永远只是找到近似真理。",
-  "source": "爱因斯坦"
+  "content": "我们生活在阴沟里，但有人依然仰望星空。",
+  "source": "少年的你"
 };
 window.updated = {
   "name": "嗨咻",
