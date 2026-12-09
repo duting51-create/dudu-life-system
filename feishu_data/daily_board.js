@@ -1,9 +1,9 @@
 window.DAILY_BOARD = {
-  "updated_at": "2026-12-08T01:00:44.299Z",
-  "date": "2026-12-08",
+  "updated_at": "2026-12-09T01:00:43.553Z",
+  "date": "2026-12-09",
   "source": "cloudflare-worker",
   "tasks": {
-    "date": "12月8日",
+    "date": "12月9日",
     "items": [
       {
         "id": "p_20261207_b637ea",
@@ -13,21 +13,21 @@ window.DAILY_BOARD = {
         "priority": "low"
       },
       {
-        "id": "p_20261207_aa9d38",
-        "text": "化妆录视频（这是最重要的事情）",
-        "done": false,
-        "cancelled": false,
-        "priority": "high"
-      },
-      {
         "id": "p_20261207_0b3de2",
         "text": "做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案",
         "done": false,
         "cancelled": false,
         "priority": "low"
+      },
+      {
+        "id": null,
+        "text": "编辑2篇 IP 号的图片",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
       }
     ],
-    "raw_text": "1.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n2.化妆录视频（这是最重要的事情）\n3.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案",
+    "raw_text": "1.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n2.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案\n3.编辑2篇 IP 号的图片",
     "tasks": [
       {
         "id": "p_20261207_b637ea",
@@ -37,31 +37,24 @@ window.DAILY_BOARD = {
         "priority": "low"
       },
       {
-        "id": "p_20261207_aa9d38",
-        "text": "化妆录视频（这是最重要的事情）",
-        "done": false,
-        "cancelled": false,
-        "priority": "high"
-      },
-      {
         "id": "p_20261207_0b3de2",
         "text": "做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案",
         "done": false,
         "cancelled": false,
         "priority": "low"
+      },
+      {
+        "id": null,
+        "text": "编辑2篇 IP 号的图片",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
       }
     ],
-    "raw_tasks_text": "1.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n2.化妆录视频（这是最重要的事情）\n3.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案"
+    "raw_tasks_text": "1.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n2.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案\n3.编辑2篇 IP 号的图片"
   },
   "inspirations": {
     "items": [
-      {
-        "date": "7月7日",
-        "inspiration": "",
-        "harvest": "",
-        "task": "",
-        "mood": ""
-      },
       {
         "date": "7月8日",
         "inspiration": "",
@@ -474,9 +467,16 @@ window.DAILY_BOARD = {
         "harvest": "",
         "task": "1.自媒体工作台的脚本拆解问题继续解决\n2.装推荐的 github 项目，剪辑和 Obsidian 的，顺便看一下最近的榜单，看有没有适合我的",
         "mood": ""
+      },
+      {
+        "date": "12月8日",
+        "inspiration": "",
+        "harvest": "",
+        "task": "1.自媒体工作台的脚本拆解问题继续解决",
+        "mood": ""
       }
     ],
-    "last_updated": "12月7日",
+    "last_updated": "12月8日",
     "today_updated": false,
     "done_map": {
       "inspiration:ima 知识库，一个共享知识库里的内容，是否可以部分开放？比如有人买读书笔记，我就只开放这几个文件夹📂，有人买产后恢复运动，我就开放相应的文件——不能隐藏文件夹，只能隐藏单个文件": true,
@@ -514,7 +514,8 @@ window.DAILY_BOARD = {
       "task:完善一下人生系统skill的使用规则，和日常对话进行联动和分析": true,
       "task:电商产品图做一批，每个产品做至少15张图，下周可以直接发笔记": true,
       "task:让 AI 分析小爆的那篇为什么数据好": true,
-      "task:研究分析一下物业欠费的事情，看看要不要提前交了": true
+      "task:研究分析一下物业欠费的事情，看看要不要提前交了": true,
+      "task:自媒体工作台的脚本拆解问题继续解决": true
     }
   },
   "memos": {
