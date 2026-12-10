@@ -25,9 +25,16 @@ window.DAILY_BOARD = {
         "done": false,
         "cancelled": false,
         "priority": "low"
+      },
+      {
+        "id": "p_20261210_a09135",
+        "text": "学习博主的低丸子头扎发",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
       }
     ],
-    "raw_text": "1.看 AI 博主分享让网页变好看的一些网站，整理一下\n2.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案\n3.闲鱼买个灰豚几天会员，调研一下博主商单收入情况",
+    "raw_text": "1.看 AI 博主分享让网页变好看的一些网站，整理一下\n2.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案\n3.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n4.学习博主的低丸子头扎发",
     "tasks": [
       {
         "id": "p_20261209_f7f770",
@@ -49,9 +56,16 @@ window.DAILY_BOARD = {
         "done": false,
         "cancelled": false,
         "priority": "low"
+      },
+      {
+        "id": "p_20261210_a09135",
+        "text": "学习博主的低丸子头扎发",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
       }
     ],
-    "raw_tasks_text": "1.看 AI 博主分享让网页变好看的一些网站，整理一下\n2.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案\n3.闲鱼买个灰豚几天会员，调研一下博主商单收入情况"
+    "raw_tasks_text": "1.看 AI 博主分享让网页变好看的一些网站，整理一下\n2.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案\n3.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n4.学习博主的低丸子头扎发"
   },
   "inspirations": {
     "items": [
