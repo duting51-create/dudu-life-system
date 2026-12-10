@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "应是天仙狂醉，乱把白云揉碎。",
-  "source": "清平乐·画堂晨起"
+  "content": "他告诉我们，坚强的意志和决心可以战胜一切困难；他告诉我们，执著的信念和无畏的心灵才是最强大的武器。",
+  "source": "明朝那些事儿"
 };
 window.updated = {
   "name": "嗨咻",
