@@ -4,7 +4,7 @@ window.PODCASTS_DATA = {
   "list": [
     {
       "name": "嗨咻",
-      "latest": "最新单集加载中…"
+      "latest": "118. 和大暄哥聊天 ｜人到中年识人：不揣测人心，不高估人性"
     },
     {
       "name": "头回当妈",
@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "一个细胞里，却分裂出了两种截然不同的命运。",
-  "source": "法医秦明"
+  "content": "应是天仙狂醉，乱把白云揉碎。",
+  "source": "清平乐·画堂晨起"
 };
 window.updated = {
   "name": "嗨咻",
