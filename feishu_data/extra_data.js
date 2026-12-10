@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "知识改变命运，可是没有告诉她，什么样的命运才算好。",
-  "source": "这么多年"
+  "content": "爱你所爱，行你所行，听从你心，无问西东。",
+  "source": "无问西东"
 };
 window.updated = {
   "name": "嗨咻",
