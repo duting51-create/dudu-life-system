@@ -171,10 +171,7 @@ window.IMPORTANT_DATES_DATA = {
     }
   ]
 };
-window.DAILY_QUOTE = {
-  "content": "他告诉我们，坚强的意志和决心可以战胜一切困难；他告诉我们，执著的信念和无畏的心灵才是最强大的武器。",
-  "source": "明朝那些事儿"
-};
+window.DAILY_QUOTE = null;
 window.updated = {
   "name": "嗨咻",
   "latest": "100. 为什么越想表现自己，越容易在社交中露怯？"
