@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "春复一春，枝头黄莺飞。秋复一秋，城头大雁归。",
-  "source": "雪中悍刀行"
+  "content": "不是每一次出走，都能再回去的。",
+  "source": "残次品"
 };
 window.updated = {
   "name": "嗨咻",
