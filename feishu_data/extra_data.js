@@ -4,7 +4,7 @@ window.PODCASTS_DATA = {
   "list": [
     {
       "name": "嗨咻",
-      "latest": "118. 和大暄哥聊天 ｜人到中年识人：不揣测人心，不高估人性"
+      "latest": "最新单集加载中…"
     },
     {
       "name": "头回当妈",
@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "爱你所爱，行你所行，听从你心，无问西东。",
-  "source": "无问西东"
+  "content": "一个细胞里，却分裂出了两种截然不同的命运。",
+  "source": "法医秦明"
 };
 window.updated = {
   "name": "嗨咻",
