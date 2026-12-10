@@ -29,6 +29,9 @@
     'dudu_deleted_feishu',
     'dudu_sleep',
     'dudu_english',
+    // 🔥 12/10 养发打卡：鸡蛋每日 + 牛红肉按天记（本周次数现算），跨设备同步
+    'dudu_egg',
+    'dudu_redmeat',
     'dudu_travel',
     'dudu_travel_updated_at',
     'dudu_monthly_goals',
@@ -1107,6 +1110,8 @@
       try { if (typeof renderInvest === 'function') renderInvest(); } catch (error) {}
       try { if (typeof renderLatestMemos === 'function') renderLatestMemos(); } catch (error) {}
       try { if (typeof renderSleep === 'function') renderSleep(); } catch (error) {}
+      // 养发打卡：另一台设备点的鸡蛋/红肉此刻落到本地，即时刷新卡片
+      try { if (typeof window.renderHair === 'function') window.renderHair(); } catch (error) {}
       // 周复盘：云端合并后重算本周数据（灵感/完成态来自本地+云端）
       try { if (window.DuduWeeklyReview && typeof window.DuduWeeklyReview.refresh === 'function') window.DuduWeeklyReview.refresh(); } catch (error) {}
       try { if (typeof window.renderMonthlyGoals === 'function') window.renderMonthlyGoals(); } catch (error) {}

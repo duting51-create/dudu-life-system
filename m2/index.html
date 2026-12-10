@@ -1562,6 +1562,16 @@
 
     /* 本月目标 / 房贷通用头 */
     .monthly-goals-card, .mortgage-card, .invest-card, .sleep-card, .english-card, .weekly-report-card { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 6px 20px rgba(0,0,0,.06); border: 1px solid var(--border); margin-top: 22px; }
+    /* 养发打卡精简长条 */
+    .hair-card { background: #fff; border-radius: 16px; padding: 12px 18px; box-shadow: 0 4px 16px rgba(0,0,0,.05); border: 1px solid var(--border); margin-bottom: 18px; }
+    .hair-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 9px; }
+    .hair-title { font-weight: 700; font-size: 1rem; }
+    .hair-tip { font-size: .76rem; color: var(--ink-faint); }
+    .hair-rows { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .hair-check-btn { border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 6px 14px; cursor: pointer; font-size: .82rem; transition: all .15s; }
+    .hair-check-btn.checked { background: var(--green); color: #fff; border-color: var(--green); }
+    .hair-count { font-size: .8rem; color: var(--ink-soft); margin-left: auto; }
+    .hair-count.met { color: var(--green); font-weight: 700; }
     .mg-head, .sleep-head, .english-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .mg-title, .sleep-title, .english-title { font-weight: 700; font-size: 1.05rem; }
     .mg-edit-btn, .sleep-add-btn, .english-check-btn { border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 5px 12px; cursor: pointer; font-size: .8rem; }
@@ -2338,6 +2348,19 @@
         <p class="section-sub">训练计划（飞书）+ 睡眠记录（手动录入）· 长期观察身体状态</p>
       </div>
 
+      <!-- 养发打卡：每天2个鸡蛋 + 每周2-3次牛红肉，精简长条 -->
+      <div class="hair-card reveal">
+        <div class="hair-head">
+          <span class="hair-title">🥚 养发打卡</span>
+          <span class="hair-tip">每天 2 个鸡蛋 · 每周 2–3 次牛红肉 · 多补蛋白</span>
+        </div>
+        <div class="hair-rows">
+          <button class="hair-check-btn" id="eggCheckBtn" onclick="toggleEggToday()">🥚 今日鸡蛋</button>
+          <button class="hair-check-btn" id="redmeatCheckBtn" onclick="toggleRedmeatToday()">🥩 今日牛红肉</button>
+          <span class="hair-count" id="hairWeekCount">本周红肉 0/3 次</span>
+        </div>
+      </div>
+
       <div class="ex-layout reveal">
         <!-- LEFT: Calendar Card -->
         <div class="ex-calendar-card">
@@ -2654,7 +2677,7 @@
     </div>
   </section>
 
-  <script src="../cloud-sync.js?v=sync-20261210-0919" defer></script>
+  <script src="../cloud-sync.js?v=sync-20261210-0940" defer></script>
   <script src="../feishu_data/dashboard_data.js?v=data-20261210-0919" defer></script>
   <script src="../feishu_data/extra_data.js?v=extra-20261210-0919" defer></script>
   <script src="../reminder.js?v=remind-20261210-0919" defer></script>
@@ -6298,6 +6321,45 @@
       sv('dudu_english', arr); renderEnglish(); renderDashboard();
     };
 
+    /* ---------- 养发打卡（鸡蛋每日 + 牛红肉每周 2-3 次） ---------- */
+    // 红肉按「哪几天吃了」存日期数组，本周次数按 ISO 周过滤 → 天然防一天重复刷、跨周自动归零
+    function weekMondayKey(dateStr) {
+      var d = dateStr ? new Date(dateStr + 'T12:00:00') : new Date();
+      var day = d.getDay() || 7; // 周日=7，周一=1
+      d.setDate(d.getDate() - day + 1); // 回到本周一
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function renderHair() {
+      var t = todayKey();
+      var eggs = nm('dudu_egg', []);
+      var reds = nm('dudu_redmeat', []);
+      var eggBtn = $('eggCheckBtn'), redBtn = $('redmeatCheckBtn'), cnt = $('hairWeekCount');
+      if (!eggBtn || !redBtn || !cnt) return;
+      var eggOn = eggs.indexOf(t) >= 0;
+      var redOn = reds.indexOf(t) >= 0;
+      eggBtn.textContent = eggOn ? '🥚 今日已吃 ✓' : '🥚 今日鸡蛋';
+      eggBtn.classList.toggle('checked', eggOn);
+      redBtn.textContent = redOn ? '🥩 今日已吃 ✓' : '🥩 今日牛红肉';
+      redBtn.classList.toggle('checked', redOn);
+      var wk = weekMondayKey(t);
+      var weekCount = reds.filter(function (d) { return weekMondayKey(d) === wk; }).length;
+      cnt.textContent = '本周红肉 ' + weekCount + '/3 次';
+      cnt.classList.toggle('met', weekCount >= 2);
+    }
+    window.toggleEggToday = function () {
+      var arr = nm('dudu_egg', []); var t = todayKey(); var i = arr.indexOf(t);
+      if (i >= 0) arr.splice(i, 1); else arr.push(t);
+      sv('dudu_egg', arr); renderHair();
+      if (window.CloudSync) window.CloudSync.saveNow();
+    };
+    window.toggleRedmeatToday = function () {
+      var arr = nm('dudu_redmeat', []); var t = todayKey(); var i = arr.indexOf(t);
+      if (i >= 0) arr.splice(i, 1); else arr.push(t);
+      sv('dudu_redmeat', arr); renderHair();
+      if (window.CloudSync) window.CloudSync.saveNow();
+    };
+    window.renderHair = renderHair;
+
     /* ---------- 房贷 ---------- */
     function monthsSincePayDay(startYM, payDay) {
       var now = new Date();
@@ -6955,6 +7017,7 @@
       try { renderMonthlyGoals(); } catch (e) {}
       try { renderSleep(); } catch (e) {}
       try { renderEnglish(); } catch (e) {}
+      try { renderHair(); } catch (e) {}
       try { renderMortgage(); } catch (e) {}
       try { renderInvest(); } catch (e) {}
       try { renderDouban(); } catch (e) {}
