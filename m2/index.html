@@ -1567,7 +1567,7 @@
     .hair-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 9px; }
     .hair-title { font-weight: 700; font-size: 1rem; }
     .hair-tip { font-size: .76rem; color: var(--ink-faint); }
-    .hair-rows { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .hair-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
     .hair-check-btn { border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 6px 14px; cursor: pointer; font-size: .82rem; transition: all .15s; }
     .hair-check-btn.checked { background: var(--green); color: #fff; border-color: var(--green); }
     .hair-count { font-size: .8rem; color: var(--ink-soft); margin-left: auto; }
@@ -2348,16 +2348,19 @@
         <p class="section-sub">训练计划（飞书）+ 睡眠记录（手动录入）· 长期观察身体状态</p>
       </div>
 
-      <!-- 养发打卡：每天2个鸡蛋 + 每周2-3次牛红肉，精简长条 -->
+      <!-- 养发打卡：每天2个鸡蛋 + 每天一顿高蛋白，两行精简 -->
       <div class="hair-card reveal">
         <div class="hair-head">
           <span class="hair-title">🥚 养发打卡</span>
-          <span class="hair-tip">每天 2 个鸡蛋 · 每周 2–3 次牛红肉 · 多补蛋白</span>
+          <span class="hair-tip">每天 2 个鸡蛋 · 每天一顿高蛋白 · 多补蛋白</span>
         </div>
-        <div class="hair-rows">
+        <div class="hair-row">
           <button class="hair-check-btn" id="eggCheckBtn" onclick="toggleEggToday()">🥚 今日鸡蛋</button>
-          <button class="hair-check-btn" id="redmeatCheckBtn" onclick="toggleRedmeatToday()">🥩 今日牛红肉</button>
-          <span class="hair-count" id="hairWeekCount">本周红肉 0/3 次</span>
+          <span class="hair-count" id="eggWeekCount">本周 0/7 天</span>
+        </div>
+        <div class="hair-row">
+          <button class="hair-check-btn" id="proteinCheckBtn" onclick="toggleProteinToday()">💪 今日高蛋白</button>
+          <span class="hair-count" id="proteinWeekCount">本周 0/7 天</span>
         </div>
       </div>
 
@@ -2677,7 +2680,7 @@
     </div>
   </section>
 
-  <script src="../cloud-sync.js?v=sync-20261210-1000" defer></script>
+  <script src="../cloud-sync.js?v=sync-20261210-1025" defer></script>
   <script src="../feishu_data/dashboard_data.js?v=data-20261210-0919" defer></script>
   <script src="../feishu_data/extra_data.js?v=extra-20261210-0919" defer></script>
   <script src="../reminder.js?v=remind-20261210-0919" defer></script>
@@ -6333,8 +6336,8 @@
       sv('dudu_english', arr); renderEnglish(); renderDashboard();
     };
 
-    /* ---------- 养发打卡（鸡蛋每日 + 牛红肉每周 2-3 次） ---------- */
-    // 红肉按「哪几天吃了」存日期数组，本周次数按 ISO 周过滤 → 天然防一天重复刷、跨周自动归零
+    /* ---------- 养发打卡（鸡蛋每日 + 高蛋白每日，本周次数按 ISO 周） ---------- */
+    // 鸡蛋/高蛋白都按「哪几天打卡」存日期数组，本周次数按 ISO 周过滤 → 跨周自动归零。
     function weekMondayKey(dateStr) {
       var d = dateStr ? new Date(dateStr + 'T12:00:00') : new Date();
       var day = d.getDay() || 7; // 周日=7，周一=1
@@ -6344,19 +6347,23 @@
     function renderHair() {
       var t = todayKey();
       var eggs = nm('dudu_egg', []);
-      var reds = nm('dudu_redmeat', []);
-      var eggBtn = $('eggCheckBtn'), redBtn = $('redmeatCheckBtn'), cnt = $('hairWeekCount');
-      if (!eggBtn || !redBtn || !cnt) return;
+      var pros = nm('dudu_redmeat', []); // 内部 key 沿用，跨设备同步不受影响；界面显示「高蛋白」
+      var eggBtn = $('eggCheckBtn'), proBtn = $('proteinCheckBtn');
+      var eggCnt = $('eggWeekCount'), proCnt = $('proteinWeekCount');
+      if (!eggBtn || !proBtn || !eggCnt || !proCnt) return;
       var eggOn = eggs.indexOf(t) >= 0;
-      var redOn = reds.indexOf(t) >= 0;
+      var proOn = pros.indexOf(t) >= 0;
       eggBtn.textContent = eggOn ? '🥚 今日已吃 ✓' : '🥚 今日鸡蛋';
       eggBtn.classList.toggle('checked', eggOn);
-      redBtn.textContent = redOn ? '🥩 今日已吃 ✓' : '🥩 今日牛红肉';
-      redBtn.classList.toggle('checked', redOn);
+      proBtn.textContent = proOn ? '💪 今日已吃 ✓' : '💪 今日高蛋白';
+      proBtn.classList.toggle('checked', proOn);
       var wk = weekMondayKey(t);
-      var weekCount = reds.filter(function (d) { return weekMondayKey(d) === wk; }).length;
-      cnt.textContent = '本周红肉 ' + weekCount + '/3 次';
-      cnt.classList.toggle('met', weekCount >= 2);
+      var eggWeek = eggs.filter(function (d) { return weekMondayKey(d) === wk; }).length;
+      var proWeek = pros.filter(function (d) { return weekMondayKey(d) === wk; }).length;
+      eggCnt.textContent = '本周 ' + eggWeek + '/7 天';
+      eggCnt.classList.toggle('met', eggWeek >= 7);
+      proCnt.textContent = '本周 ' + proWeek + '/7 天';
+      proCnt.classList.toggle('met', proWeek >= 7);
     }
     window.toggleEggToday = function () {
       var arr = nm('dudu_egg', []); var t = todayKey(); var i = arr.indexOf(t);
@@ -6364,12 +6371,13 @@
       sv('dudu_egg', arr); renderHair();
       if (window.CloudSync) window.CloudSync.saveNow();
     };
-    window.toggleRedmeatToday = function () {
+    window.toggleProteinToday = function () {
       var arr = nm('dudu_redmeat', []); var t = todayKey(); var i = arr.indexOf(t);
       if (i >= 0) arr.splice(i, 1); else arr.push(t);
       sv('dudu_redmeat', arr); renderHair();
       if (window.CloudSync) window.CloudSync.saveNow();
     };
+    window.toggleRedmeatToday = window.toggleProteinToday; // 兼容旧缓存
     window.renderHair = renderHair;
 
     /* ---------- 房贷 ---------- */
