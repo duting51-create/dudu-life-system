@@ -1,16 +1,16 @@
 window.DAILY_BOARD = {
-  "updated_at": "2026-12-09T01:00:43.553Z",
-  "date": "2026-12-09",
+  "updated_at": "2026-12-10T01:00:44.515Z",
+  "date": "2026-12-10",
   "source": "cloudflare-worker",
   "tasks": {
-    "date": "12月9日",
+    "date": "12月10日",
     "items": [
       {
-        "id": "p_20261207_b637ea",
-        "text": "闲鱼买个灰豚几天会员，调研一下博主商单收入情况",
+        "id": "p_20261209_f7f770",
+        "text": "看 AI 博主分享让网页变好看的一些网站，整理一下",
         "done": false,
         "cancelled": false,
-        "priority": "low"
+        "priority": "mid"
       },
       {
         "id": "p_20261207_0b3de2",
@@ -20,42 +20,21 @@ window.DAILY_BOARD = {
         "priority": "low"
       },
       {
-        "id": "p_20261209_984670",
-        "text": "编辑2篇 IP 号的图片",
+        "id": "p_20261207_b637ea",
+        "text": "闲鱼买个灰豚几天会员，调研一下博主商单收入情况",
         "done": false,
         "cancelled": false,
         "priority": "low"
-      },
-      {
-        "id": "p_20261209_16478f",
-        "text": "研究视频博主分享的打光方式，买道具回来看看效果",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "id": "p_20261209_8cb1a6",
-        "text": "收音麦再测试一下，看看离远一点是不是声音不会很闷",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "id": "p_20261209_cdf85c",
-        "text": "GitHub 项目做一个收藏整理",
-        "done": false,
-        "cancelled": false,
-        "priority": "mid"
       }
     ],
-    "raw_text": "1.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n2.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案\n3.编辑2篇 IP 号的图片\n4.研究视频博主分享的打光方式，买道具回来看看效果\n5.收音麦再测试一下，看看离远一点是不是声音不会很闷\n6.GitHub 项目做一个收藏整理",
+    "raw_text": "1.看 AI 博主分享让网页变好看的一些网站，整理一下\n2.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案\n3.闲鱼买个灰豚几天会员，调研一下博主商单收入情况",
     "tasks": [
       {
-        "id": "p_20261207_b637ea",
-        "text": "闲鱼买个灰豚几天会员，调研一下博主商单收入情况",
+        "id": "p_20261209_f7f770",
+        "text": "看 AI 博主分享让网页变好看的一些网站，整理一下",
         "done": false,
         "cancelled": false,
-        "priority": "low"
+        "priority": "mid"
       },
       {
         "id": "p_20261207_0b3de2",
@@ -65,35 +44,14 @@ window.DAILY_BOARD = {
         "priority": "low"
       },
       {
-        "id": "p_20261209_984670",
-        "text": "编辑2篇 IP 号的图片",
+        "id": "p_20261207_b637ea",
+        "text": "闲鱼买个灰豚几天会员，调研一下博主商单收入情况",
         "done": false,
         "cancelled": false,
         "priority": "low"
-      },
-      {
-        "id": "p_20261209_16478f",
-        "text": "研究视频博主分享的打光方式，买道具回来看看效果",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "id": "p_20261209_8cb1a6",
-        "text": "收音麦再测试一下，看看离远一点是不是声音不会很闷",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "id": "p_20261209_cdf85c",
-        "text": "GitHub 项目做一个收藏整理",
-        "done": false,
-        "cancelled": false,
-        "priority": "mid"
       }
     ],
-    "raw_tasks_text": "1.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n2.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案\n3.编辑2篇 IP 号的图片\n4.研究视频博主分享的打光方式，买道具回来看看效果\n5.收音麦再测试一下，看看离远一点是不是声音不会很闷\n6.GitHub 项目做一个收藏整理"
+    "raw_tasks_text": "1.看 AI 博主分享让网页变好看的一些网站，整理一下\n2.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案\n3.闲鱼买个灰豚几天会员，调研一下博主商单收入情况"
   },
   "inspirations": {
     "items": [
@@ -511,14 +469,14 @@ window.DAILY_BOARD = {
         "mood": ""
       },
       {
-        "date": "12月8日",
+        "date": "12月9日",
         "inspiration": "",
         "harvest": "",
-        "task": "1.自媒体工作台的脚本拆解问题继续解决",
+        "task": "1.验孕棒自白换个画风，找一下好看的漫画风格",
         "mood": ""
       }
     ],
-    "last_updated": "12月8日",
+    "last_updated": "12月9日",
     "today_updated": false,
     "done_map": {
       "inspiration:ima 知识库，一个共享知识库里的内容，是否可以部分开放？比如有人买读书笔记，我就只开放这几个文件夹📂，有人买产后恢复运动，我就开放相应的文件——不能隐藏文件夹，只能隐藏单个文件": true,
