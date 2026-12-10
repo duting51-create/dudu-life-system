@@ -1,7 +1,19 @@
 // 豆瓣观影清单（由 feishu_sync.py fetch_douban() 生成）
 window.DOUBAN_DATA = {
-  "updated": "2026-12-03",
+  "updated": "2026-12-10",
   "wish": [
+    {
+      "title": "猜火车",
+      "year": "",
+      "rating": "",
+      "link": "https://movie.douban.com/subject/1292528/"
+    },
+    {
+      "title": "一切如你所见",
+      "year": "",
+      "rating": "",
+      "link": "https://movie.douban.com/subject/38643086/"
+    },
     {
       "title": "戏梦巴黎",
       "year": "",
