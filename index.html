@@ -2681,7 +2681,7 @@
     </div>
   </section>
 
-  <script src="cloud-sync.js?v=sync-20261210-0940" defer></script>
+  <script src="cloud-sync.js?v=sync-20261210-1000" defer></script>
   <script src="feishu_data/dashboard_data.js?v=data-20261210-0919" defer></script>
   <script src="feishu_data/extra_data.js?v=extra-20261210-0919" defer></script>
   <script src="reminder.js?v=remind-20261210-0919" defer></script>
@@ -5854,8 +5854,20 @@
         return planIdOf(t) ? true : !!(m && m[1] === today);
       });
       var localPrefix = 'local:' + today + ':';
+      // 12/10 修复：网站「新增」按钮生成的任务 sourceId 是 plan:p_YYYYMMDD_xxx，
+      // 写进了 localStorage/飞书，但静态数据源(飞书快照)还没刷新时，
+      // 重建今日任务只认 local: 前缀 → 这类新任务被丢掉，刷新后「不见了」。
+      // 把「今天新建的 plan: 任务」也纳入补回：用 ID 里的日期严格限定当天，
+      // 历史任务(p_旧日期)、移到明天的任务都不会被误补回今天。
+      var todayCompact = today.replace(/-/g, '');
       var localToday = saved.filter(function (t) {
-        return t && String(t.sourceId || '').indexOf(localPrefix) === 0;
+        if (!t) return false;
+        var sid = String(t.sourceId || '');
+        if (sid.indexOf(localPrefix) === 0) return true;
+        if (sid.indexOf('plan:') !== 0) return false;
+        var pid = planIdOf(t);
+        var pm = pid && pid.match(/^p_(\d{8})_/);
+        return !!(pm && pm[1] === todayCompact);
       });
 
       var next = preparedFeed.map(function (task) {
