@@ -2691,7 +2691,7 @@
     </div>
   </section>
 
-  <script src="cloud-sync.js?v=sync-20261211-1645" defer></script>
+  <script src="cloud-sync.js?v=sync-20261211-1650" defer></script>
   <script src="feishu_data/dashboard_data.js?v=data-20261211-1645" defer></script>
   <script src="feishu_data/extra_data.js?v=extra-20261211-1645" defer></script>
   <script src="reminder.js?v=remind-20261211-1645" defer></script>
@@ -3466,12 +3466,15 @@
       document.querySelectorAll('.reclassify-menu').forEach(m => m.style.display = 'none');
       var clean = String(text || '').replace(/^\s*🌱\s*/, '').trim();
       if (!clean) return;
-      if (!window.confirm('把「' + clean + '」移入长期任务？\n（从临时任务移除，写进当天飞书的备忘提醒列）')) return;
+      if (!window.confirm('把「' + clean + '」移入长期任务？\n（从临时任务移除，写进今天飞书的备忘提醒列）')) return;
       if (window.showToast) window.showToast('⏳ 正在移入长期任务…');
       try {
-        var payload = { action: 'move-to-memo', text: clean, id: id || '', date: itemDate || '' };
+        var _md = new Date();
+        var movedDate = _md.getFullYear() + '-' + String(_md.getMonth() + 1).padStart(2, '0') + '-' + String(_md.getDate()).padStart(2, '0');
+        var payload = { action: 'move-to-memo', text: clean, id: id || '', date: itemDate || '', movedDate: movedDate };
+        var syncResult = null;
         if (window.FeishuSync && window.FeishuSync.mutate) {
-          await window.FeishuSync.mutate(payload);
+          syncResult = await window.FeishuSync.mutate(payload);
         }
         // 本地：加入补充列表（去重）
         var added = nm('dudu_memo_local_added', []) || [];
@@ -3491,7 +3494,11 @@
         if (window.CloudSync) window.CloudSync.saveNow();
         renderLatestMemos();
         if (typeof renderInspirations === 'function') renderInspirations();
-        if (window.showToast) window.showToast('✅ 已移入长期任务（飞书备忘提醒）');
+        if (syncResult && syncResult.deferred) {
+          if (window.showToast) window.showToast('⏳ 已加入网站长期任务，飞书写入排队中，稍后自动重试');
+        } else {
+          if (window.showToast) window.showToast('✅ 已移入长期任务（飞书备忘提醒）');
+        }
       } catch (error) {
         if (window.showToast) window.showToast('❌ 移入失败：' + (error.message || '请重试'));
       }

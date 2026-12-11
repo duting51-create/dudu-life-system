@@ -1312,7 +1312,10 @@
       // 12/11 移入长期任务补写项：必须走 move-to-memo 专用动作，绝不能掉进下面的 create 分支
       // （否则 E 列那条本该删除的临时任务会被重新 create 回来）
       if (it.action === 'move-to-memo') {
-        _workerFeishu('POST', { action: 'move-to-memo', id: it.jotId || '', text: it.text, date: it.date || '' })
+        // date=原条目日期（定位历史 E 行）；movedDate=用户实际点移入那天（写目标 D 行）。
+        // 老队列项没有 movedDate 字段，用入队时间兜底，仍写到用户操作的当天。
+        var moveDay = it.movedDate || _pendingDateStr(it.ts);
+        _workerFeishu('POST', { action: 'move-to-memo', id: it.jotId || '', text: it.text, date: it.date || '', movedDate: moveDay })
           .then(function (wres) { if (wres.ok) _dequeueFeishuPending(it.id, true); })
           .catch(function () {});
         return;
@@ -1510,13 +1513,14 @@
         });
       }
 
-      // 12/11 临时任务移入长期任务(备忘)：删 E 列 + 当天 D 列写无💡备忘，直连 Worker，失败入队重试
+      // 12/11 临时任务移入长期任务(备忘)：删原日期 E 列 + 移动当天 D 列写无💡备忘，直连 Worker，失败入队重试
       if (action === 'move-to-memo') {
         return _workerFeishu('POST', {
           action: 'move-to-memo',
           id: payload.id,
           text: payload.text,
-          date: payload.date
+          date: payload.date,
+          movedDate: payload.movedDate || ''
         }).then(function (wres) {
           if (wres.ok) return { status: 'ok', via: 'worker', data: wres.data };
           // 失败入队，等下次 refresh 补写（按 text 定位兜底）
@@ -1525,7 +1529,7 @@
             if (!Array.isArray(arr)) arr = [];
             var key = 'move-memo:' + _normalizeJotText(payload.text);
             if (!arr.some(function (x) { return x && x.id === key; })) {
-              arr.push({ id: key, action: 'move-to-memo', type: 'task', jotId: payload.id, text: payload.text, date: payload.date, ts: Date.now() });
+              arr.push({ id: key, action: 'move-to-memo', type: 'task', jotId: payload.id, text: payload.text, date: payload.date, movedDate: payload.movedDate || '', ts: Date.now() });
               localStorage.setItem('dudu_feishu_pending', JSON.stringify(arr));
               if (window.CloudSync) window.CloudSync.saveNow();
             }
@@ -1606,7 +1610,9 @@
         'task:电商号的笔记，在写作台按照产品归类，不然标题太长根本看不到是什么东西，这个产品归类文件名后续也可以改或者删',
         'task:把新做的IP 号选题，图片下载，排期整理编辑好'
       ];
-      var now = Math.max(Date.now(), 1796094651516);
+      // 🔥 12/11 校正：这里原本用 Date.now()，新设备首次打开会把这三条 11/30 旧任务
+      // 误判成「今天划掉」又显示出来。它们真实划掉时间是 12/8 20:39:10，固定写该时间戳。
+      var now = 1796733550000;
       var doneMap, metaMap;
       try { doneMap = JSON.parse(localStorage.getItem('dudu_inspire_done') || '{}'); } catch (e) { doneMap = {}; }
       try { metaMap = JSON.parse(localStorage.getItem('dudu_inspire_done_meta') || '{}'); } catch (e) { metaMap = {}; }
@@ -1617,6 +1623,40 @@
       localStorage.setItem('dudu_inspire_done_meta', JSON.stringify(metaMap));
       localStorage.setItem('dudu_done_restore_20261201', '1');
       if (typeof CloudSync.saveNow === 'function') CloudSync.saveNow();
+    } catch (e) {}
+  })();
+
+  // 🔥 12/11 一次性数据修正：上面三条 11/30 旧任务原本 12/8 已完成，今天浏览器实测误点
+  // 把完成时间戳推成 12/11 16:05，导致「今天划掉」判定把它们又显示出来。
+  // 云端 sync_state.json 已同步改回 1796733550000；这里把本机残留的新戳一并压回去。
+  // 只处理这三条 key，写旗标后只跑一次；不动 12/1 迁移（它是初次恢复完成态用的）。
+  (function () {
+    try {
+      if (localStorage.getItem('dudu_oldtask_ts_restore_20261211')) return;
+      var fixedTs = 1796733550000;
+      var keys = [
+        'task:问 AI，乌冬的海象日记是什么写作风格，我又是什么写作风格',
+        'task:电商号的笔记，在写作台按照产品归类，不然标题太长根本看不到是什么东西，这个产品归类文件名后续也可以改或者删',
+        'task:把新做的IP 号选题，图片下载，排期整理编辑好'
+      ];
+      var doneMap, metaMap, changed = false;
+      try { doneMap = JSON.parse(localStorage.getItem('dudu_inspire_done') || '{}'); } catch (e) { doneMap = {}; }
+      try { metaMap = JSON.parse(localStorage.getItem('dudu_inspire_done_meta') || '{}'); } catch (e) { metaMap = {}; }
+      if (!doneMap || typeof doneMap !== 'object') doneMap = {};
+      if (!metaMap || typeof metaMap !== 'object') metaMap = {};
+      keys.forEach(function (k) {
+        if (Number(metaMap[k]) > fixedTs || doneMap[k] !== true) {
+          metaMap[k] = fixedTs;
+          doneMap[k] = true;
+          changed = true;
+        }
+      });
+      if (changed) {
+        localStorage.setItem('dudu_inspire_done', JSON.stringify(doneMap));
+        localStorage.setItem('dudu_inspire_done_meta', JSON.stringify(metaMap));
+      }
+      localStorage.setItem('dudu_oldtask_ts_restore_20261211', '1');
+      if (changed && typeof CloudSync.saveNow === 'function') CloudSync.saveNow();
     } catch (e) {}
   })();
 
