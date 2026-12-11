@@ -1,27 +1,27 @@
 window.DAILY_BOARD = {
-  "updated_at": "2026-12-10T01:00:44.515Z",
-  "date": "2026-12-10",
+  "updated_at": "2026-12-11T01:00:43.438Z",
+  "date": "2026-12-11",
   "source": "cloudflare-worker",
   "tasks": {
-    "date": "12月10日",
+    "date": "12月11日",
     "items": [
       {
-        "id": "p_20261209_f7f770",
-        "text": "看 AI 博主分享让网页变好看的一些网站，整理一下",
-        "done": false,
-        "cancelled": false,
-        "priority": "mid"
-      },
-      {
-        "id": "p_20261207_0b3de2",
-        "text": "做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案",
+        "id": "p_20261210_13c635",
+        "text": "两个麦克风都到了，研究对比3个麦克风的收音效果",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
-        "id": "p_20261207_b637ea",
-        "text": "闲鱼买个灰豚几天会员，调研一下博主商单收入情况",
+        "id": "p_20261210_4b05cf",
+        "text": "深度学习股票投资文档",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "id": "p_20261210_afb088",
+        "text": "研究好我的持仓股票，确定后续的策略",
         "done": false,
         "cancelled": false,
         "priority": "low"
@@ -34,25 +34,25 @@ window.DAILY_BOARD = {
         "priority": "low"
       }
     ],
-    "raw_text": "1.看 AI 博主分享让网页变好看的一些网站，整理一下\n2.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案\n3.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n4.学习博主的低丸子头扎发",
+    "raw_text": "1.两个麦克风都到了，研究对比3个麦克风的收音效果\n2.深度学习股票投资文档\n3.研究好我的持仓股票，确定后续的策略\n4.学习博主的低丸子头扎发",
     "tasks": [
       {
-        "id": "p_20261209_f7f770",
-        "text": "看 AI 博主分享让网页变好看的一些网站，整理一下",
-        "done": false,
-        "cancelled": false,
-        "priority": "mid"
-      },
-      {
-        "id": "p_20261207_0b3de2",
-        "text": "做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案",
+        "id": "p_20261210_13c635",
+        "text": "两个麦克风都到了，研究对比3个麦克风的收音效果",
         "done": false,
         "cancelled": false,
         "priority": "low"
       },
       {
-        "id": "p_20261207_b637ea",
-        "text": "闲鱼买个灰豚几天会员，调研一下博主商单收入情况",
+        "id": "p_20261210_4b05cf",
+        "text": "深度学习股票投资文档",
+        "done": false,
+        "cancelled": false,
+        "priority": "low"
+      },
+      {
+        "id": "p_20261210_afb088",
+        "text": "研究好我的持仓股票，确定后续的策略",
         "done": false,
         "cancelled": false,
         "priority": "low"
@@ -65,7 +65,7 @@ window.DAILY_BOARD = {
         "priority": "low"
       }
     ],
-    "raw_tasks_text": "1.看 AI 博主分享让网页变好看的一些网站，整理一下\n2.做新的AI选题（AI做心理学教练）-教程SOP、实操、口播脚本、HTML文案\n3.闲鱼买个灰豚几天会员，调研一下博主商单收入情况\n4.学习博主的低丸子头扎发"
+    "raw_tasks_text": "1.两个麦克风都到了，研究对比3个麦克风的收音效果\n2.深度学习股票投资文档\n3.研究好我的持仓股票，确定后续的策略\n4.学习博主的低丸子头扎发"
   },
   "inspirations": {
     "items": [
