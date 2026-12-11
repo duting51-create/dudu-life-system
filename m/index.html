@@ -1006,7 +1006,7 @@
 
     /* ====== EXERCISE ====== */
     .ex-layout {
-      display: grid; grid-template-columns: 320px 1fr; gap: 24px; align-items: stretch;
+      display: grid; grid-template-columns: 440px 1fr; gap: 24px; align-items: stretch;
     }
 
     /* Left: Calendar Card */
@@ -1022,7 +1022,7 @@
     }
     .ex-calendar-grid {
       display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
-      width: 100%; max-width: 290px; /* constrain to card width */
+      width: 100%; max-width: 400px; /* constrain to card width */
     }
     .ex-calendar-grid span.cal-wh {
       text-align: center; font-size: 0.7rem; color: var(--ink-faint); font-weight: 600;
@@ -1030,10 +1030,10 @@
     }
     .ex-cal-day {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      min-height: 44px; border-radius: 10px;
-      font-size: 0.8rem; font-family: 'Fredoka', cursive; color: var(--ink-light);
+      min-height: 52px; border-radius: 10px;
+      font-size: 0.82rem; font-family: 'Fredoka', cursive; color: var(--ink-light);
       cursor: pointer; transition: all 0.2s; position: relative;
-      max-width: 44px; margin: 0 auto; width: 100%; padding: 2px 0 1px;
+      max-width: 54px; margin: 0 auto; width: 100%; padding: 2px 0 1px;
       border: 1px solid transparent;
     }
     .ex-cal-day:hover { background: var(--green-bg); }
@@ -1043,13 +1043,17 @@
     .cal-daynum { line-height: 1.05; }
     .cal-marks { display: flex; align-items: center; justify-content: center; gap: 1px; margin-top: 2px; width: 100%; }
     .cal-mark {
-      font-size: 0.62rem; line-height: 1; opacity: 0.25; filter: grayscale(1);
-      cursor: pointer; padding: 1px; border-radius: 3px; user-select: none;
-      transition: opacity .15s, filter .15s, transform .12s;
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 17px; height: 17px; box-sizing: border-box;
+      font-size: 0.6rem; line-height: 1; opacity: 0.3; filter: grayscale(1);
+      cursor: pointer; border-radius: 50%; user-select: none;
+      transition: opacity .15s, filter .15s, transform .12s, background .15s, box-shadow .15s;
     }
-    .cal-mark:hover { transform: scale(1.25); }
+    .cal-mark:hover { transform: scale(1.2); }
     .cal-mark.on { opacity: 1; filter: none; }
-    .cal-mark.ex-on::after { content: ''; }
+    .cal-mark.on[data-kind="egg"] { background: #FCE9B8; box-shadow: inset 0 0 0 1px #E8C87A; }
+    .cal-mark.on[data-kind="protein"] { background: #F7D4C4; box-shadow: inset 0 0 0 1px #E5AE94; }
+    .cal-mark.on[data-kind="exercise"] { background: #CBE7D3; box-shadow: inset 0 0 0 1px #9ACBAE; }
     .ex-calendar-legend {
       display: flex; gap: 14px; font-size: 0.72rem; color: var(--ink-faint); margin-top: 0.2rem;
     }
@@ -1066,7 +1070,7 @@
       display: flex; align-items: center; gap: 12px;
       margin-top: 0.6rem; padding-top: 0.7rem;
       border-top: 1px solid var(--border);
-      width: 100%; max-width: 290px;
+      width: 100%; max-width: 400px;
     }
     .ex-cal-footer-item {
       flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
@@ -1480,6 +1484,9 @@
       .ex-layout { grid-template-columns: 1fr !important; }
       .ex-left { display: none; }  /* 移动端隐藏侧边日历，直接显示计划 */
       .ex-right-card { padding: 1.2rem !important; }
+      /* 窄屏保护：手机每格约47px，图标缩小避免挤爆 */
+      .cal-mark { width: 15px; height: 15px; font-size: 0.56rem; }
+      .ex-calendar-grid { max-width: 100%; }
     }
     @media (max-width: 480px) {
       .ex-blocks-grid { grid-template-columns: 1fr; }
@@ -2673,7 +2680,7 @@
     </div>
   </section>
 
-  <script src="cloud-sync.js?v=sync-20261211-1212" defer></script>
+  <script src="cloud-sync.js?v=sync-20261211-1219" defer></script>
   <script src="feishu_data/dashboard_data.js?v=data-20261211-1212" defer></script>
   <script src="feishu_data/extra_data.js?v=extra-20261211-1212" defer></script>
   <script src="reminder.js?v=remind-20261211-1212" defer></script>
