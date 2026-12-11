@@ -172,8 +172,8 @@ window.IMPORTANT_DATES_DATA = {
   ]
 };
 window.DAILY_QUOTE = {
-  "content": "哲学是世界观和方法论的统一。",
-  "source": "辩证唯物主义"
+  "content": "亲近你的朋友，但更要亲近你的敌人。",
+  "source": "教父2"
 };
 window.updated = {
   "name": "嗨咻",
