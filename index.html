@@ -957,7 +957,8 @@
     .reclassify-opt.harvest    { background: var(--green-light); color: #4A8A5C; }
     .reclassify-opt.mood       { background: var(--purple-light); color: #8A6E9E; }
     .reclassify-opt:hover      { transform: scale(1.05); }
-    .reclassify-opt.memo-opt  { background: var(--pink-light, #F9E6EC); color: #A3486A; }
+    .memo-move-btn { flex-shrink:0; background:none; border:none; cursor:pointer; font-size:0.7rem; padding:2px 5px; border-radius:6px; color:var(--pink, #A3486A); opacity:0.55; transition:opacity 0.2s; white-space:nowrap; }
+    .memo-move-btn:hover { opacity:1; background:var(--pink-light, #F9E6EC); }
 
     /* ====== NEWS ====== */
     .news-three {
@@ -2690,7 +2691,7 @@
     </div>
   </section>
 
-  <script src="cloud-sync.js?v=sync-20261211-1600" defer></script>
+  <script src="cloud-sync.js?v=sync-20261211-1610" defer></script>
   <script src="feishu_data/dashboard_data.js?v=data-20261211-1543" defer></script>
   <script src="feishu_data/extra_data.js?v=extra-20261211-1543" defer></script>
   <script src="reminder.js?v=remind-20261211-1543" defer></script>
@@ -3496,6 +3497,12 @@
       }
     }
 
+    // HTML 属性安全转义（避免文本里的引号截断 onclick，12/11 bug 修复）
+    function _attr(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function toggleMemoDoneEl(el) { toggleMemoDone(el.getAttribute('data-fp'), el.getAttribute('data-text')); }
+    function removeMemoEl(el) { removeMemo(el.getAttribute('data-fp'), el.getAttribute('data-text')); }
+    function moveJotToMemoEl(el) { moveJotToMemo(el.getAttribute('data-id'), el.getAttribute('data-text'), el.getAttribute('data-date')); }
+
     // 长期任务「移除」：仅本地墓碑隐藏，飞书端不动（用户要归档保留）。
     // 墓碑按 fp 存，任一台设备移除则所有设备隐藏（OR 合并，不会被云端旧快照顶回）。
     function removeMemo(fp, text) {
@@ -3568,10 +3575,10 @@
       }
 
       container.innerHTML = list.map((m, i) => `
-        <div class="memo-pink-item${m.done ? ' done' : ''}" onclick="toggleMemoDone(${JSON.stringify(m.fp)}, ${JSON.stringify(m.text)})" title="点击划掉 / 恢复">
+        <div class="memo-pink-item${m.done ? ' done' : ''}" onclick="toggleMemoDoneEl(this)" title="点击划掉 / 恢复" data-fp="${_attr(m.fp)}" data-text="${_attr(m.text)}">
           <span class="memo-pink-num">${i + 1}</span>
           <span class="memo-pink-text">${esc(m.text)}</span>
-          <button class="memo-remove-btn" onclick="event.stopPropagation(); removeMemo(${JSON.stringify(m.fp)}, ${JSON.stringify(m.text)})" title="从网站移除（飞书保留归档）">移除</button>
+          <button class="memo-remove-btn" onclick="event.stopPropagation(); removeMemoEl(this)" title="从网站移除（飞书保留归档）" data-fp="${_attr(m.fp)}" data-text="${_attr(m.text)}">移除</button>
         </div>
       `).join('');
     }
@@ -4512,13 +4519,7 @@
               <div class="inspire-check-text ${isStruck ? 'done' : ''}">${displayText}${_ageHtml}</div>
             </div>
             <div class="inspire-check-actions">
-              <div class="reclassify-menu" style="display:none;position:absolute;bottom:100%;right:0;background:white;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.15);padding:8px;z-index:10;gap:4px;flex-wrap:wrap;max-width:200px;">
-                <button class="reclassify-opt task" onclick="reclassifyJot('${item.id}','task')">📋 临时任务</button>
-                <button class="reclassify-opt break" onclick="reclassifyJot('${item.id}','break')">🌱 换个脑子</button>
-                ${isToggle && !/^\s*🌱/.test(String(item.text||'')) ? `<button class="reclassify-opt memo-opt" onclick="moveJotToMemo(${JSON.stringify(item.id)}, ${JSON.stringify(item.text)}, ${JSON.stringify(item.date || '')})">📌 移入长期任务</button>` : ''}
-              </div>
-              <button class="reclassify-btn" onclick="showReclassifyMenu(this, '${item.id}')" title="重新分类" style="background:none;border:none;cursor:pointer;font-size:0.7rem;padding:2px 5px;border-radius:6px;color:var(--ink-faint);transition:all 0.2s;">🔄</button>
-              <button onclick="deleteJot(${JSON.stringify(item.id)}, ${JSON.stringify(item.text)})" title="删除" style="background:none;border:none;cursor:pointer;font-size:0.7rem;padding:2px 5px;border-radius:6px;color:var(--ink-faint);transition:all 0.2s;">🗑️</button>
+              ${isToggle && !/^\s*🌱/.test(String(item.text||'')) ? `<button class="memo-move-btn" onclick="moveJotToMemoEl(this)" title="移入长期任务（写进飞书备忘提醒列）" data-id="${_attr(item.id)}" data-text="${_attr(item.text)}" data-date="${_attr(item.date || '')}">📌 移入长期任务</button>` : ''}
             </div>
           </div>`;
         }).join('') + '</div>';

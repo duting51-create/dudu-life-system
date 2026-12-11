@@ -2683,7 +2683,7 @@
     </div>
   </section>
 
-  <script src="../cloud-sync.js?v=sync-20261211-1600" defer></script>
+  <script src="../cloud-sync.js?v=sync-20261211-1610" defer></script>
   <script src="../feishu_data/dashboard_data.js?v=data-20261211-1543" defer></script>
   <script src="../feishu_data/extra_data.js?v=extra-20261211-1543" defer></script>
   <script src="../reminder.js?v=remind-20261211-1543" defer></script>
@@ -4404,14 +4404,7 @@
             <div class="inspire-check-body">
               <div class="inspire-check-text ${isStruck ? 'done' : ''}">${displayText}${_ageHtml}</div>
             </div>
-            <div class="inspire-check-actions">
-              <div class="reclassify-menu" style="display:none;position:absolute;bottom:100%;right:0;background:white;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.15);padding:8px;z-index:10;gap:4px;flex-wrap:wrap;max-width:200px;">
-                <button class="reclassify-opt task" onclick="reclassifyJot('${item.id}','task')">📋 临时任务</button>
-                <button class="reclassify-opt break" onclick="reclassifyJot('${item.id}','break')">🌱 换个脑子</button>
-              </div>
-              <button class="reclassify-btn" onclick="showReclassifyMenu(this, '${item.id}')" title="重新分类" style="background:none;border:none;cursor:pointer;font-size:0.7rem;padding:2px 5px;border-radius:6px;color:var(--ink-faint);transition:all 0.2s;">🔄</button>
-              <button onclick="deleteJot(${JSON.stringify(item.id)}, ${JSON.stringify(item.text)})" title="删除" style="background:none;border:none;cursor:pointer;font-size:0.7rem;padding:2px 5px;border-radius:6px;color:var(--ink-faint);transition:all 0.2s;">🗑️</button>
-            </div>
+            <div class="inspire-check-actions"></div>
           </div>`;
         }).join('') + '</div>';
       }
