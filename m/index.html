@@ -23,8 +23,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://dudu-life-sync.duting51.workers.dev">
   <link rel="dns-prefetch" href="https://dudu-life-sync.duting51.workers.dev">
-  <link rel="preload" href="feishu_data/dashboard_data.js?v=data-20261211-1110" as="script">
-  <link rel="preload" href="feishu_data/extra_data.js?v=extra-20261211-1110" as="script">
+  <link rel="preload" href="feishu_data/dashboard_data.js?v=data-20261211-1159" as="script">
+  <link rel="preload" href="feishu_data/extra_data.js?v=extra-20261211-1159" as="script">
   <link rel="preload" href="feishu_data/douban_data.js?v=douban-48faeaf-2" as="script">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet"></noscript>
@@ -1011,7 +1011,7 @@
 
     /* Left: Calendar Card */
     .ex-calendar-card {
-      background: var(--card-bg); border-radius: 20px; padding: 1.4rem 1rem 1.2rem;
+      background: #f2f9f3; border-radius: 20px; padding: 1.4rem 1rem 1.2rem;
       box-shadow: 0 2px 12px rgba(45,45,58,0.05);
       display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
       overflow: hidden; /* prevent content from breaking out */
@@ -1029,32 +1029,27 @@
       padding: 4px 0;
     }
     .ex-cal-day {
-      display: flex; align-items: center; justify-content: center;
-      aspect-ratio: 1; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 44px; border-radius: 10px;
       font-size: 0.8rem; font-family: 'Fredoka', cursive; color: var(--ink-light);
       cursor: pointer; transition: all 0.2s; position: relative;
-      max-width: 42px; margin: 0 auto; width: 100%;
+      max-width: 44px; margin: 0 auto; width: 100%; padding: 2px 0 1px;
+      border: 1px solid transparent;
     }
-    .ex-cal-day:hover { background: var(--green-bg); color: var(--green); }
-    .ex-cal-day.checked {
-      background: var(--green); color: white; font-weight: 700;
-    }
-    .ex-cal-day.checked::after {
-      content: '✓'; position: absolute; top: -1px; right: -1px;
-      background: white; color: var(--green); border-radius: 50%;
-      width: 13px; height: 13px; font-size: 7px;
-      display: flex; align-items: center; justify-content: center;
-      border: 1px solid var(--green);
-    }
+    .ex-cal-day:hover { background: var(--green-bg); }
     .ex-cal-day.today { border: 2px solid var(--green); font-weight: 700; }
+    .ex-cal-day.selected { background: var(--purple-light); color: var(--purple); border: 2px solid var(--purple); }
     .ex-cal-day.empty { visibility: hidden; cursor: default; }
-    .ex-cal-day.selected {
-      background: var(--purple-light); color: var(--purple); font-weight: 700;
-      border: 2px solid var(--purple);
+    .cal-daynum { line-height: 1.05; }
+    .cal-marks { display: flex; align-items: center; justify-content: center; gap: 1px; margin-top: 2px; width: 100%; }
+    .cal-mark {
+      font-size: 0.62rem; line-height: 1; opacity: 0.25; filter: grayscale(1);
+      cursor: pointer; padding: 1px; border-radius: 3px; user-select: none;
+      transition: opacity .15s, filter .15s, transform .12s;
     }
-    .ex-cal-day.selected.checked {
-      background: var(--green); color: white; border-color: var(--green);
-    }
+    .cal-mark:hover { transform: scale(1.25); }
+    .cal-mark.on { opacity: 1; filter: none; }
+    .cal-mark.ex-on::after { content: ''; }
     .ex-calendar-legend {
       display: flex; gap: 14px; font-size: 0.72rem; color: var(--ink-faint); margin-top: 0.2rem;
     }
@@ -1063,6 +1058,8 @@
     }
     .cal-dot.checked { background: var(--green); }
     .cal-dot.today { border: 2px solid var(--green); background: transparent; }
+    .ex-cal-hint { font-size: 0.66rem; color: var(--ink-faint); margin-top: 2px; text-align: center; line-height: 1.5; }
+    .ex-cal-hint b { color: var(--green); font-weight: 600; }
 
     /* Calendar Footer: progress + calories */
     .ex-cal-footer {
@@ -2348,22 +2345,6 @@
         <p class="section-sub">训练计划（飞书）+ 睡眠记录（手动录入）· 长期观察身体状态</p>
       </div>
 
-      <!-- 养发打卡：每天2个鸡蛋 + 每天一顿高蛋白，两行精简 -->
-      <div class="hair-card reveal">
-        <div class="hair-head">
-          <span class="hair-title">🥚 养发打卡</span>
-          <span class="hair-tip">每天 2 个鸡蛋 · 每天一顿高蛋白 · 多补蛋白</span>
-        </div>
-        <div class="hair-row">
-          <button class="hair-check-btn" id="eggCheckBtn" onclick="toggleEggToday()">🥚 今日鸡蛋</button>
-          <span class="hair-count" id="eggWeekCount">本周 0/7 天</span>
-        </div>
-        <div class="hair-row">
-          <button class="hair-check-btn" id="proteinCheckBtn" onclick="toggleProteinToday()">💪 今日高蛋白</button>
-          <span class="hair-count" id="proteinWeekCount">本周 0/7 天</span>
-        </div>
-      </div>
-
       <div class="ex-layout reveal">
         <!-- LEFT: Calendar Card -->
         <div class="ex-calendar-card">
@@ -2373,19 +2354,31 @@
             <span class="cal-wh">四</span><span class="cal-wh">五</span><span class="cal-wh">六</span><span class="cal-wh">日</span>
           </div>
           <div class="ex-calendar-legend">
-            <span class="cal-dot checked"></span> 已打卡
-            <span class="cal-dot today"></span> 今天
+            <span>🥚鸡蛋</span><span>🍗高蛋白</span><span>🏃运动</span>
           </div>
+          <div class="ex-cal-hint">点<b>图标</b>打卡/补打卡（可点往期日期）<br>点<b>日期</b>查看当天训练计划</div>
           <div class="ex-cal-footer">
             <div class="ex-cal-footer-item">
-              <span class="ex-cal-footer-icon">📊</span>
-              <span class="ex-cal-footer-label">打卡进度</span>
+              <span class="ex-cal-footer-icon">🥚</span>
+              <span class="ex-cal-footer-label">鸡蛋</span>
+              <span class="ex-cal-footer-value" id="ex-cal-egg-progress">--/--</span>
+            </div>
+            <div class="ex-cal-footer-divider"></div>
+            <div class="ex-cal-footer-item">
+              <span class="ex-cal-footer-icon">🍗</span>
+              <span class="ex-cal-footer-label">蛋白</span>
+              <span class="ex-cal-footer-value" id="ex-cal-protein-progress">--/--</span>
+            </div>
+            <div class="ex-cal-footer-divider"></div>
+            <div class="ex-cal-footer-item">
+              <span class="ex-cal-footer-icon">🏃</span>
+              <span class="ex-cal-footer-label">运动</span>
               <span class="ex-cal-footer-value" id="ex-cal-progress">--/--</span>
             </div>
             <div class="ex-cal-footer-divider"></div>
             <div class="ex-cal-footer-item">
               <span class="ex-cal-footer-icon">🔥</span>
-              <span class="ex-cal-footer-label">今日热量</span>
+              <span class="ex-cal-footer-label">热量</span>
               <span class="ex-cal-footer-value" id="ex-cal-calories">-- kcal</span>
             </div>
           </div>
@@ -2680,10 +2673,10 @@
     </div>
   </section>
 
-  <script src="cloud-sync.js?v=sync-20261211-1110" defer></script>
-  <script src="feishu_data/dashboard_data.js?v=data-20261211-1110" defer></script>
-  <script src="feishu_data/extra_data.js?v=extra-20261211-1110" defer></script>
-  <script src="reminder.js?v=remind-20261211-1110" defer></script>
+  <script src="cloud-sync.js?v=sync-20261211-1159" defer></script>
+  <script src="feishu_data/dashboard_data.js?v=data-20261211-1159" defer></script>
+  <script src="feishu_data/extra_data.js?v=extra-20261211-1159" defer></script>
+  <script src="reminder.js?v=remind-20261211-1159" defer></script>
   <script src="feishu_data/douban_data.js?v=douban-48faeaf-2" defer></script>
   <script>
     // 全局错误兜底：任何脚本运行时错误都显示可见错误条，并强制显示所有内容，避免移动端白屏「打不开」
@@ -5054,6 +5047,12 @@
         if (stored) userChecked = JSON.parse(stored);
       } catch(e) {}
       const checked = new Set(userChecked);
+      // 鸡蛋/高蛋白：全局日期数组（不是按月），历史补打直接往数组写日期
+      let eggArr = [], proArr = [];
+      try { eggArr = JSON.parse(localStorage.getItem('dudu_egg') || '[]'); } catch(e) {}
+      try { proArr = JSON.parse(localStorage.getItem('dudu_redmeat') || '[]'); } catch(e) {}
+      const eggSet = new Set(eggArr);
+      const proSet = new Set(proArr);
       let html = '<span class="cal-wh">一</span><span class="cal-wh">二</span><span class="cal-wh">三</span><span class="cal-wh">四</span><span class="cal-wh">五</span><span class="cal-wh">六</span><span class="cal-wh">日</span>';
 
       for (let i = 0; i < startDay; i++) {
@@ -5062,73 +5061,89 @@
       for (let d = 1; d <= daysInMonth; d++) {
         const dayStr = String(d);
         const dateStr = `${year}-${String(month).padStart(2,'0')}-${dayStr.padStart(2,'0')}`;
-        const isChecked = checked.has(dayStr) || checked.has(dateStr);
+        const exOn = checked.has(dayStr) || checked.has(dateStr);
+        const eggOn = eggSet.has(dateStr);
+        const proOn = proSet.has(dateStr);
         const isToday = dateStr === todayStr;
         const isSelected = data.selected_date === dateStr;
         const cls = ['ex-cal-day'];
-        if (isChecked) cls.push('checked');
         if (isToday) cls.push('today');
         if (isSelected) cls.push('selected');
-        const label = isChecked ? '✓' : d;
-        html += `<span class="${cls.join(' ')}" data-day="${dayStr}" data-date="${dateStr}">${label}</span>`;
+        html += `<span class="${cls.join(' ')}" data-day="${dayStr}" data-date="${dateStr}">
+          <span class="cal-daynum">${d}</span>
+          <span class="cal-marks">
+            <span class="cal-mark${eggOn ? ' on' : ''}" data-kind="egg" title="鸡蛋">🥚</span>
+            <span class="cal-mark${proOn ? ' on' : ''}" data-kind="protein" title="高蛋白">🍗</span>
+            <span class="cal-mark${exOn ? ' on' : ''}" data-kind="exercise" title="运动">🏃‍♀️</span>
+          </span>
+        </span>`;
       }
       grid.innerHTML = html;
 
-      // Click to toggle check-in + select date
+      // 点图标：只切换对应那套打卡数据（鸡蛋/高蛋白/运动），支持往期补打
       // 核心原则：localStorage 是用户打卡数据的唯一权威来源
-      // 服务器数据只用于首次初始化（localStorage 为空时）
+      grid.querySelectorAll('.cal-mark').forEach(mark => {
+        mark.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const cell = mark.closest('.ex-cal-day');
+          const date = cell ? cell.dataset.date : null;
+          if (!date) return;
+          const kind = mark.dataset.kind;
+          toggleCheckinMark(kind, date);
+        });
+      });
+
+      // 点日期：照旧选中并查看当天训练计划（不再切换打卡状态）
       grid.querySelectorAll('.ex-cal-day:not(.empty)').forEach(el => {
         el.addEventListener('click', () => {
           const date = el.dataset.date;
-          const day = el.dataset.day;
-          const storageKey = 'exercise_checked_' + (EXERCISE_DATA.month_key || '2026-07');
-          const metaKey = 'exercise_checked_meta_' + (EXERCISE_DATA.month_key || '2026-07');
-
-          // 从 localStorage 读取当前用户打卡记录（唯一权威）
-          let userChecked = [];
-          try {
-            const stored = localStorage.getItem(storageKey);
-            if (stored) userChecked = JSON.parse(stored);
-          } catch(e) {}
-          const checkedSet = new Set(userChecked);
-
-          const nextChecked = !(checkedSet.has(day) || checkedSet.has(date));
-          el.classList.toggle('checked', nextChecked);
-          if (nextChecked) {
-            checkedSet.add(date);
-          } else {
-            checkedSet.delete(day); checkedSet.delete(date);
-          }
-
-          let operationMeta = {};
-          try {
-            operationMeta = JSON.parse(localStorage.getItem(metaKey) || '{}');
-          } catch(e) {}
-          operationMeta[date] = { checked: nextChecked, updatedAt: Date.now() };
-
-          // 记录每个日期的最后操作，取消打卡也会同步到其他设备。
-          localStorage.setItem(storageKey, JSON.stringify([...checkedSet]));
-          localStorage.setItem(metaKey, JSON.stringify(operationMeta));
-          if (window.CloudSync) window.CloudSync.saveNow();
-
-          // 更新 cell 显示
-          if (nextChecked) {
-            el.innerHTML = '✓';
-          } else {
-            el.innerHTML = el.dataset.day;
-          }
-
-          // Select this date → show daily plan
           EXERCISE_DATA.selected_date = date;
           selectDate(date);
-
-          // Update footer stats
-          updateCalendarFooter();
         });
       });
 
       // Update footer stats
       updateCalendarFooter();
+    }
+
+    // 三合一打卡切换：各自读写各自的数据集，互不干扰
+    function toggleCheckinMark(kind, date) {
+      if (kind === 'exercise') {
+        // 运动：沿用原按月存储 + meta 时间戳（跨设备同步用）
+        const monthKey = EXERCISE_DATA.month_key || '2026-07';
+        const storageKey = 'exercise_checked_' + monthKey;
+        const metaKey = 'exercise_checked_meta_' + monthKey;
+        const day = String(parseInt(date.slice(8), 10));
+        let userChecked = [];
+        try { const s = localStorage.getItem(storageKey); if (s) userChecked = JSON.parse(s); } catch(e) {}
+        const checkedSet = new Set(userChecked);
+        const nextChecked = !(checkedSet.has(day) || checkedSet.has(date));
+        if (nextChecked) checkedSet.add(date);
+        else { checkedSet.delete(day); checkedSet.delete(date); }
+        let operationMeta = {};
+        try { operationMeta = JSON.parse(localStorage.getItem(metaKey) || '{}'); } catch(e) {}
+        operationMeta[date] = { checked: nextChecked, updatedAt: Date.now() };
+        localStorage.setItem(storageKey, JSON.stringify([...checkedSet]));
+        localStorage.setItem(metaKey, JSON.stringify(operationMeta));
+      } else {
+        // 鸡蛋/高蛋白：全局日期数组，往期补打直接写对应日期
+        const key = kind === 'egg' ? 'dudu_egg' : 'dudu_redmeat';
+        let arr = [];
+        try { const s = localStorage.getItem(key); if (s) arr = JSON.parse(s); } catch(e) {}
+        const i = arr.indexOf(date);
+        if (i >= 0) arr.splice(i, 1); else arr.push(date);
+        localStorage.setItem(key, JSON.stringify(arr));
+      }
+      if (window.CloudSync) window.CloudSync.saveNow();
+      renderCalendar(EXERCISE_DATA);
+    }
+
+    // 日历自用的 ISO 周计算（与养发块 weekMondayKey 同逻辑，避免跨 script 块依赖）
+    function calWeekMonday(dateStr) {
+      var d = dateStr ? new Date(dateStr + 'T12:00:00') : new Date();
+      var day = d.getDay() || 7;
+      d.setDate(d.getDate() - day + 1);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     }
 
     function updateCalendarFooter() {
@@ -5144,7 +5159,7 @@
       } catch(e) {}
       const checkedSet = new Set(userChecked);
 
-      // Progress: checked days / total days so far
+      // Progress: 鸡蛋/高蛋白按 ISO 周统计，运动按本月至今
       const today = new Date();
       const todayDay = today.getDate();
       const monthKey = data.month_key || '2026-07';
@@ -5155,6 +5170,20 @@
       }
       const progressEl = document.getElementById('ex-cal-progress');
       if (progressEl) progressEl.textContent = `${checkedCount}/${todayDay}`;
+
+      // 鸡蛋 / 高蛋白：本周（ISO 周，回本周一）打卡天数（自包含，不依赖养发脚本块）
+      const _now = new Date();
+      const _todayStr = _now.getFullYear() + '-' + String(_now.getMonth()+1).padStart(2,'0') + '-' + String(_now.getDate()).padStart(2,'0');
+      const wk = calWeekMonday(_todayStr);
+      let eggArr = [], proArr = [];
+      try { eggArr = JSON.parse(localStorage.getItem('dudu_egg') || '[]'); } catch(e) {}
+      try { proArr = JSON.parse(localStorage.getItem('dudu_redmeat') || '[]'); } catch(e) {}
+      const eggWeek = eggArr.filter(d => calWeekMonday(d) === wk).length;
+      const proWeek = proArr.filter(d => calWeekMonday(d) === wk).length;
+      const eggEl = document.getElementById('ex-cal-egg-progress');
+      if (eggEl) eggEl.textContent = `${eggWeek}/7`;
+      const proEl = document.getElementById('ex-cal-protein-progress');
+      if (proEl) proEl.textContent = `${proWeek}/7`;
 
       // Today's calories: calculate from today's plan items
       const todayStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
@@ -5352,6 +5381,8 @@
       renderCalendar(data);
       selectDate(data.selected_date);
     }
+
+    window.renderExerciseModule = renderExerciseModule;
 
     // Load exercise data
     function initExercise() {
@@ -7236,7 +7267,7 @@
     })();
   </script>
   <!-- ====== 每周复盘渲染（独立脚本，不依赖其它模块） ====== -->
-  <script src="feishu_data/weekly_review_data.js?v=weekly-20261211-1110"></script>
+  <script src="feishu_data/weekly_review_data.js?v=weekly-20261211-1159"></script>
   <script>
   (function () {
     function el(id) { return document.getElementById(id); }

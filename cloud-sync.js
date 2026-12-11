@@ -1110,7 +1110,8 @@
       try { if (typeof renderInvest === 'function') renderInvest(); } catch (error) {}
       try { if (typeof renderLatestMemos === 'function') renderLatestMemos(); } catch (error) {}
       try { if (typeof renderSleep === 'function') renderSleep(); } catch (error) {}
-      // 养发打卡：另一台设备点的鸡蛋/红肉此刻落到本地，即时刷新卡片
+      // 三合一打卡日历：另一台设备点的鸡蛋/高蛋白/运动此刻落到本地，即时刷新日历
+      try { if (typeof window.renderExerciseModule === 'function') window.renderExerciseModule(); } catch (error) {}
       try { if (typeof window.renderHair === 'function') window.renderHair(); } catch (error) {}
       // 周复盘：云端合并后重算本周数据（灵感/完成态来自本地+云端）
       try { if (window.DuduWeeklyReview && typeof window.DuduWeeklyReview.refresh === 'function') window.DuduWeeklyReview.refresh(); } catch (error) {}
