@@ -32,6 +32,8 @@
     // 🔥 12/10 养发打卡：鸡蛋每日 + 牛红肉按天记（本周次数现算），跨设备同步
     'dudu_egg',
     'dudu_redmeat',
+    // 12/11 任务耗时回填：{任务名:[{d:日期,m:分钟}]}，跨设备同步
+    'dudu_task_time',
     'dudu_travel',
     'dudu_travel_updated_at',
     'dudu_monthly_goals',

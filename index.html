@@ -23,8 +23,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://dudu-life-sync.duting51.workers.dev">
   <link rel="dns-prefetch" href="https://dudu-life-sync.duting51.workers.dev">
-  <link rel="preload" href="feishu_data/dashboard_data.js?v=data-20261211-1428" as="script">
-  <link rel="preload" href="feishu_data/extra_data.js?v=extra-20261211-1428" as="script">
+  <link rel="preload" href="feishu_data/dashboard_data.js?v=data-20261211-1445" as="script">
+  <link rel="preload" href="feishu_data/extra_data.js?v=extra-20261211-1445" as="script">
   <link rel="preload" href="feishu_data/douban_data.js?v=douban-48faeaf-2" as="script">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet"></noscript>
@@ -568,6 +568,9 @@
     .todo-text:hover { background: rgba(201,177,208,0.08); }
     .todo-text:focus { background: rgba(201,177,208,0.12); }
     .todo-text.done { text-decoration: line-through; color: var(--ink-faint); }
+    .task-time-btn { flex:none; font-size:0.66rem; padding:4px 8px; border-radius:10px; border:1px solid var(--border); background:none; cursor:pointer; color:var(--ink-faint); white-space:nowrap; opacity:0.6; transition:opacity 0.2s; }
+    .task-time-btn:hover { opacity:1; }
+    .task-time-btn.filled { color:var(--green); border-color:var(--green); opacity:1; font-weight:700; }
     .todo-priority {
       font-size: 0.62rem; padding: 1px 7px; border-radius: 10px; font-weight: 500; flex-shrink: 0; margin-top: 2px;
     }
@@ -2684,10 +2687,10 @@
     </div>
   </section>
 
-  <script src="cloud-sync.js?v=sync-20261211-1428" defer></script>
-  <script src="feishu_data/dashboard_data.js?v=data-20261211-1428" defer></script>
-  <script src="feishu_data/extra_data.js?v=extra-20261211-1428" defer></script>
-  <script src="reminder.js?v=remind-20261211-1428" defer></script>
+  <script src="cloud-sync.js?v=sync-20261211-1445" defer></script>
+  <script src="feishu_data/dashboard_data.js?v=data-20261211-1445" defer></script>
+  <script src="feishu_data/extra_data.js?v=extra-20261211-1445" defer></script>
+  <script src="reminder.js?v=remind-20261211-1445" defer></script>
   <script src="feishu_data/douban_data.js?v=douban-48faeaf-2" defer></script>
   <script>
     // 全局错误兜底：任何脚本运行时错误都显示可见错误条，并强制显示所有内容，避免移动端白屏「打不开」
@@ -3330,9 +3333,96 @@
                onblur="saveTaskText(${i}, this.textContent)"
                title="点击编辑">${t.text}</p>
           </div>
+          ${t.done ? `<button class="task-time-btn ${taskTimeLabel(taskTextKey(t)) ? 'filled' : ''}" onclick="openTaskTime(this)" data-tk="${encodeURIComponent(taskTextKey(t))}" data-tn="${encodeURIComponent(t.text || '')}" title="回填这项花了多久">${taskTimeLabel(taskTextKey(t)) ? '⏱ ' + taskTimeLabel(taskTextKey(t)) : '＋记时'}</button>` : ''}
           <button class="plan-next-btn" onclick="movePlanToTomorrow(${i})" title="移到明天（同步飞书）" style="flex:none;background:none;border:none;cursor:pointer;font-size:0.7rem;color:var(--ink-faint);padding:4px 6px;white-space:nowrap;opacity:0.6;transition:opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.6'">→明天</button>
         </div>`;
       }).join('');
+    }
+
+    // ====== 任务耗时回填（仅已完成项；按任务名聚合，{任务名:[{d:日期,m:分钟}]}，存本地并同步云端） ======
+    // 自包含在第一 script 块内：不依赖第二块的 nm/sv；localDateKey/taskTextKey/renderTasks 均在本块。
+    var TASK_TIME_KEY = 'dudu_task_time';
+    var TASK_TIME_OPTS = [{ m: 30, l: '30 分钟' }, { m: 60, l: '1 小时' }, { m: 120, l: '2 小时' }, { m: 240, l: '半天' }];
+    function taskTimeAll() {
+      try { return JSON.parse(localStorage.getItem(TASK_TIME_KEY) || '{}') || {}; } catch (e) { return {}; }
+    }
+    function fmtTaskTime(m) {
+      if (m === 30) return '30分';
+      if (m === 60) return '1时';
+      if (m === 120) return '2时';
+      if (m === 240) return '半天';
+      return m + '分';
+    }
+    function taskTimeLabel(key) {
+      if (!key) return '';
+      var all = taskTimeAll();
+      var list = all[key];
+      if (!Array.isArray(list) || !list.length) return '';
+      var today = localDateKey();
+      for (var i = list.length - 1; i >= 0; i--) {
+        if (list[i] && list[i].d === today && list[i].m) return fmtTaskTime(list[i].m);
+      }
+      return '';
+    }
+    function openTaskTime(btn) {
+      var tkEnc = btn && btn.dataset ? (btn.dataset.tk || '') : '';
+      var tnEnc = btn && btn.dataset ? (btn.dataset.tn || '') : '';
+      if (!tkEnc) return;
+      var key = decodeURIComponent(tkEnc);
+      var name = tnEnc ? decodeURIComponent(tnEnc) : key;
+      var cur = 0;
+      var list = taskTimeAll()[key] || [];
+      var today = localDateKey();
+      for (var i = 0; i < list.length; i++) { if (list[i] && list[i].d === today) cur = list[i].m; }
+      var old = document.getElementById('task-time-modal');
+      if (old) old.remove();
+      var modal = document.createElement('div');
+      modal.id = 'task-time-modal';
+      modal.style.cssText = 'position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:20px;';
+      var opts = TASK_TIME_OPTS.map(function (o) {
+        var on = o.m === cur;
+        return '<button onclick="setTaskTime(\'' + tkEnc + '\',' + o.m + ')" style="padding:9px 16px;border-radius:12px;border:1.5px solid ' + (on ? 'var(--green)' : 'var(--border)') + ';background:' + (on ? 'var(--green)' : 'white') + ';color:' + (on ? 'white' : 'inherit') + ';cursor:pointer;font-family:inherit;font-size:0.85rem;">' + o.l + '</button>';
+      }).join('');
+      modal.innerHTML = '<div style="background:white;border-radius:16px;padding:20px;max-width:360px;width:100%;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+          '<strong style="font-size:0.95rem;">这项花了多久？</strong>' +
+          '<button onclick="document.getElementById(\'task-time-modal\').remove()" style="background:none;border:none;cursor:pointer;font-size:1.2rem;opacity:0.4;">✕</button>' +
+        '</div>' +
+        '<p style="font-size:0.78rem;color:var(--ink-faint);margin:0 0 14px;line-height:1.5;">' + String(name).replace(/</g, '&lt;') + '</p>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' + opts + '</div>' +
+        (cur ? '<button onclick="clearTaskTime(\'' + tkEnc + '\')" style="margin-top:14px;background:none;border:none;color:var(--ink-faint);font-size:0.75rem;cursor:pointer;text-decoration:underline;">清除本次记录</button>' : '') +
+      '</div>';
+      modal.addEventListener('click', function (e) { if (e.target === modal) modal.remove(); });
+      document.body.appendChild(modal);
+    }
+    function setTaskTime(tkEnc, m) {
+      var key = decodeURIComponent(tkEnc);
+      var all = taskTimeAll();
+      var list = Array.isArray(all[key]) ? all[key] : [];
+      var today = localDateKey();
+      var found = false;
+      for (var i = 0; i < list.length; i++) { if (list[i] && list[i].d === today) { list[i].m = m; found = true; break; } }
+      if (!found) list.push({ d: today, m: m });
+      all[key] = list;
+      try { localStorage.setItem(TASK_TIME_KEY, JSON.stringify(all)); } catch (e) {}
+      var modal = document.getElementById('task-time-modal');
+      if (modal) modal.remove();
+      if (typeof renderTasks === 'function') renderTasks();
+      if (window.CloudSync && window.CloudSync.saveNow) window.CloudSync.saveNow();
+      if (window.showToast) window.showToast('⏱ 已记 ' + fmtTaskTime(m));
+    }
+    function clearTaskTime(tkEnc) {
+      var key = decodeURIComponent(tkEnc);
+      var all = taskTimeAll();
+      var list = Array.isArray(all[key]) ? all[key] : [];
+      var today = localDateKey();
+      all[key] = list.filter(function (x) { return !(x && x.d === today); });
+      if (!all[key].length) delete all[key];
+      try { localStorage.setItem(TASK_TIME_KEY, JSON.stringify(all)); } catch (e) {}
+      var modal = document.getElementById('task-time-modal');
+      if (modal) modal.remove();
+      if (typeof renderTasks === 'function') renderTasks();
+      if (window.CloudSync && window.CloudSync.saveNow) window.CloudSync.saveNow();
     }
 
     // ====== 长期任务（垂直列表，类似待办项） ======
@@ -7329,7 +7419,7 @@
   </script>
 
   <!-- ====== 每周复盘渲染（独立脚本，不依赖其它模块） ====== -->
-  <script src="feishu_data/weekly_review_data.js?v=weekly-20261211-1428"></script>
+  <script src="feishu_data/weekly_review_data.js?v=weekly-20261211-1445"></script>
   <script>
   (function () {
     function el(id) { return document.getElementById(id); }
