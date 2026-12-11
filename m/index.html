@@ -23,8 +23,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://dudu-life-sync.duting51.workers.dev">
   <link rel="dns-prefetch" href="https://dudu-life-sync.duting51.workers.dev">
-  <link rel="preload" href="feishu_data/dashboard_data.js?v=data-20261211-1445" as="script">
-  <link rel="preload" href="feishu_data/extra_data.js?v=extra-20261211-1445" as="script">
+  <link rel="preload" href="feishu_data/dashboard_data.js?v=data-20261211-1500" as="script">
+  <link rel="preload" href="feishu_data/extra_data.js?v=extra-20261211-1500" as="script">
   <link rel="preload" href="feishu_data/douban_data.js?v=douban-48faeaf-2" as="script">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Fredoka:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet"></noscript>
@@ -2683,10 +2683,10 @@
     </div>
   </section>
 
-  <script src="cloud-sync.js?v=sync-20261211-1445" defer></script>
-  <script src="feishu_data/dashboard_data.js?v=data-20261211-1445" defer></script>
-  <script src="feishu_data/extra_data.js?v=extra-20261211-1445" defer></script>
-  <script src="reminder.js?v=remind-20261211-1445" defer></script>
+  <script src="cloud-sync.js?v=sync-20261211-1500" defer></script>
+  <script src="feishu_data/dashboard_data.js?v=data-20261211-1500" defer></script>
+  <script src="feishu_data/extra_data.js?v=extra-20261211-1500" defer></script>
+  <script src="reminder.js?v=remind-20261211-1500" defer></script>
   <script src="feishu_data/douban_data.js?v=douban-48faeaf-2" defer></script>
   <script>
     // 全局错误兜底：任何脚本运行时错误都显示可见错误条，并强制显示所有内容，避免移动端白屏「打不开」
@@ -3329,7 +3329,7 @@
     // ====== 任务耗时回填（仅已完成项；按任务名聚合，{任务名:[{d:日期,m:分钟}]}，存本地并同步云端） ======
     // 自包含在第一 script 块内：不依赖第二块的 nm/sv；localDateKey/taskTextKey/renderTasks 均在本块。
     var TASK_TIME_KEY = 'dudu_task_time';
-    var TASK_TIME_OPTS = [{ m: 30, l: '30 分钟' }, { m: 60, l: '1 小时' }, { m: 120, l: '2 小时' }, { m: 240, l: '半天' }];
+    var TASK_TIME_OPTS = [{ m: 30, l: '30 分钟' }, { m: 60, l: '1 小时' }, { m: 120, l: '2 小时' }];
     function taskTimeAll() {
       try { return JSON.parse(localStorage.getItem(TASK_TIME_KEY) || '{}') || {}; } catch (e) { return {}; }
     }
@@ -3337,7 +3337,7 @@
       if (m === 30) return '30分';
       if (m === 60) return '1时';
       if (m === 120) return '2时';
-      if (m === 240) return '半天';
+      if (m >= 60 && m % 60 === 0) return (m / 60) + '时';
       return m + '分';
     }
     function taskTimeLabel(key) {
@@ -3370,17 +3370,35 @@
         var on = o.m === cur;
         return '<button onclick="setTaskTime(\'' + tkEnc + '\',' + o.m + ')" style="padding:9px 16px;border-radius:12px;border:1.5px solid ' + (on ? 'var(--green)' : 'var(--border)') + ';background:' + (on ? 'var(--green)' : 'white') + ';color:' + (on ? 'white' : 'inherit') + ';cursor:pointer;font-family:inherit;font-size:0.85rem;">' + o.l + '</button>';
       }).join('');
+      var customHtml = '<div style="margin-top:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+        '<span style="font-size:0.8rem;color:var(--ink-faint);">自定义</span>' +
+        '<input id="task-time-custom-num" type="number" min="1" step="any" placeholder="数字" style="width:72px;padding:7px 8px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:0.85rem;box-sizing:border-box;">' +
+        '<select id="task-time-custom-unit" style="padding:7px 8px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:0.85rem;">' +
+          '<option value="1">分钟</option><option value="60">小时</option>' +
+        '</select>' +
+        '<button onclick="setTaskTimeCustom(\'' + tkEnc + '\')" style="padding:7px 14px;border-radius:10px;border:1.5px solid var(--green);background:var(--green);color:white;cursor:pointer;font-family:inherit;font-size:0.82rem;">记下</button>' +
+      '</div>';
       modal.innerHTML = '<div style="background:white;border-radius:16px;padding:20px;max-width:360px;width:100%;">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
           '<strong style="font-size:0.95rem;">这项花了多久？</strong>' +
           '<button onclick="document.getElementById(\'task-time-modal\').remove()" style="background:none;border:none;cursor:pointer;font-size:1.2rem;opacity:0.4;">✕</button>' +
         '</div>' +
         '<p style="font-size:0.78rem;color:var(--ink-faint);margin:0 0 14px;line-height:1.5;">' + String(name).replace(/</g, '&lt;') + '</p>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' + opts + '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' + opts + '</div>' + customHtml +
         (cur ? '<button onclick="clearTaskTime(\'' + tkEnc + '\')" style="margin-top:14px;background:none;border:none;color:var(--ink-faint);font-size:0.75rem;cursor:pointer;text-decoration:underline;">清除本次记录</button>' : '') +
       '</div>';
       modal.addEventListener('click', function (e) { if (e.target === modal) modal.remove(); });
       document.body.appendChild(modal);
+    }
+    function setTaskTimeCustom(tkEnc) {
+      var numEl = document.getElementById('task-time-custom-num');
+      var unitEl = document.getElementById('task-time-custom-unit');
+      if (!numEl || !unitEl) return;
+      var n = parseFloat(numEl.value);
+      if (!isFinite(n) || n <= 0) { if (window.showToast) window.showToast('请先填一个大于 0 的数字'); return; }
+      var m = Math.round(n * parseFloat(unitEl.value));
+      if (m <= 0) return;
+      setTaskTime(tkEnc, m);
     }
     function setTaskTime(tkEnc, m) {
       var key = decodeURIComponent(tkEnc);
@@ -7364,7 +7382,7 @@
     })();
   </script>
   <!-- ====== 每周复盘渲染（独立脚本，不依赖其它模块） ====== -->
-  <script src="feishu_data/weekly_review_data.js?v=weekly-20261211-1445"></script>
+  <script src="feishu_data/weekly_review_data.js?v=weekly-20261211-1500"></script>
   <script>
   (function () {
     function el(id) { return document.getElementById(id); }
