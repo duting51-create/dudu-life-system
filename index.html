@@ -472,6 +472,8 @@
       margin-top: 1px;
     }
     .memo-pink-text { flex: 1; color: var(--ink); }
+    .memo-remove-btn { flex-shrink: 0; border: none; background: none; cursor: pointer; font-size: 0.72rem; padding: 1px 4px; color: var(--ink-faint); opacity: 0.5; transition: opacity 0.2s; }
+    .memo-remove-btn:hover { opacity: 1; color: var(--pink); }
     .app-card h3 {
       font-family: 'Noto Serif SC', serif;
       font-size: 1rem; font-weight: 700;
@@ -955,6 +957,7 @@
     .reclassify-opt.harvest    { background: var(--green-light); color: #4A8A5C; }
     .reclassify-opt.mood       { background: var(--purple-light); color: #8A6E9E; }
     .reclassify-opt:hover      { transform: scale(1.05); }
+    .reclassify-opt.memo-opt  { background: var(--pink-light, #F9E6EC); color: #A3486A; }
 
     /* ====== NEWS ====== */
     .news-three {
@@ -2687,7 +2690,7 @@
     </div>
   </section>
 
-  <script src="cloud-sync.js?v=sync-20261211-1543" defer></script>
+  <script src="cloud-sync.js?v=sync-20261211-1600" defer></script>
   <script src="feishu_data/dashboard_data.js?v=data-20261211-1543" defer></script>
   <script src="feishu_data/extra_data.js?v=extra-20261211-1543" defer></script>
   <script src="reminder.js?v=remind-20261211-1543" defer></script>
@@ -3455,6 +3458,57 @@
         .toLowerCase();
     }
 
+    // 12/11「临时任务 → 长期任务(备忘)」：
+    // 飞书端用 Worker move-to-memo 把 E 列那条删掉、当天 D 列写一条无💡备忘；
+    // 本地端：临时任务移除、长期任务立即插入补充项（跨设备同步），并去重避免飞书同步回来重复。
+    async function moveJotToMemo(id, text, itemDate) {
+      document.querySelectorAll('.reclassify-menu').forEach(m => m.style.display = 'none');
+      var clean = String(text || '').replace(/^\s*🌱\s*/, '').trim();
+      if (!clean) return;
+      if (!window.confirm('把「' + clean + '」移入长期任务？\n（从临时任务移除，写进当天飞书的备忘提醒列）')) return;
+      if (window.showToast) window.showToast('⏳ 正在移入长期任务…');
+      try {
+        var payload = { action: 'move-to-memo', text: clean, id: id || '', date: itemDate || '' };
+        if (window.FeishuSync && window.FeishuSync.mutate) {
+          await window.FeishuSync.mutate(payload);
+        }
+        // 本地：加入补充列表（去重）
+        var added = nm('dudu_memo_local_added', []) || [];
+        if (!added.some(function (x) { return x && memoFp(x.text) === memoFp(clean); })) {
+          var d = new Date();
+          added.push({ text: clean, date: d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0') });
+          sv('dudu_memo_local_added', added);
+        }
+        // 本地：从临时任务(dudu_jots)移除该条
+        var jotData = (JSON.parse(localStorage.getItem('dudu_jots') || '[]')).filter(isValidJotItem);
+        var baseId = String(id || '').split('#')[0];
+        var kept = jotData.filter(function (j) { return (j.id || 'local_' + j.ts) !== baseId; });
+        if (kept.length !== jotData.length) {
+          localStorage.setItem('dudu_jots', JSON.stringify(kept));
+          if (window.CloudSync && window.CloudSync.markDeleted) window.CloudSync.markDeleted('dudu_jots', baseId);
+        }
+        if (window.CloudSync) window.CloudSync.saveNow();
+        renderLatestMemos();
+        if (typeof renderInspirations === 'function') renderInspirations();
+        if (window.showToast) window.showToast('✅ 已移入长期任务（飞书备忘提醒）');
+      } catch (error) {
+        if (window.showToast) window.showToast('❌ 移入失败：' + (error.message || '请重试'));
+      }
+    }
+
+    // 长期任务「移除」：仅本地墓碑隐藏，飞书端不动（用户要归档保留）。
+    // 墓碑按 fp 存，任一台设备移除则所有设备隐藏（OR 合并，不会被云端旧快照顶回）。
+    function removeMemo(fp, text) {
+      if (!fp) return;
+      if (!window.confirm('从网站移除「' + (text || '') + '」？\n（仅在网站隐藏，飞书表格里会原样保留归档）')) return;
+      var removed = nm('dudu_memo_removed', {}) || {};
+      removed[fp] = true;
+      sv('dudu_memo_removed', removed);
+      if (window.CloudSync) window.CloudSync.saveNow();
+      renderLatestMemos();
+      if (window.showToast) window.showToast('已从网站移除（飞书保留）');
+    }
+
     function toggleMemoDone(fp, text) {
       if (!fp) return;
       const doneMap = nm('dudu_memo_done', {}) || {};
@@ -3470,9 +3524,22 @@
 
       // 长期任务 = 飞书表格 D列（备忘提醒）→ DASHBOARD_DATA.memos.items
       const rawMemos = (window.DASHBOARD_DATA && window.DASHBOARD_DATA.memos && window.DASHBOARD_DATA.memos.items) || MEMOS_DATA?.items || [];
+      // 12/11 移入长期任务的本地补充项（跨设备同步）；与飞书 D 列同 fp 的去重，飞书已有则不重复显示
+      var localAdded = nm('dudu_memo_local_added', []) || [];
+      const mergedMemos = rawMemos.slice();
+      if (localAdded.length) {
+        var flyFp = {};
+        (rawMemos || []).forEach(function (im) {
+          String(im.text || '').split('\n').forEach(function (ln) { flyFp[memoFp(ln.trim())] = true; });
+        });
+        localAdded.forEach(function (la) {
+          if (la && la.text && !flyFp[memoFp(la.text)]) mergedMemos.push({ text: la.text, date: la.date });
+        });
+      }
       const doneMap = nm('dudu_memo_done', {}) || {};
+      const removedMap = nm('dudu_memo_removed', {}) || {};
       const memos = [];
-      for (const item of rawMemos) {
+      for (const item of mergedMemos) {
         if (!item.text) continue;
         const lines = item.text.split('\n');
         for (const line of lines) {
@@ -3488,6 +3555,7 @@
           clean = clean.trim();
           if (!clean || clean.startsWith('🌿全部待做事项')) continue;
           const fp = memoFp(clean);
+          if (removedMap[fp]) continue;
           memos.push({ text: clean, fp: fp, done: !!doneMap[fp] });
         }
       }
@@ -3503,6 +3571,7 @@
         <div class="memo-pink-item${m.done ? ' done' : ''}" onclick="toggleMemoDone(${JSON.stringify(m.fp)}, ${JSON.stringify(m.text)})" title="点击划掉 / 恢复">
           <span class="memo-pink-num">${i + 1}</span>
           <span class="memo-pink-text">${esc(m.text)}</span>
+          <button class="memo-remove-btn" onclick="event.stopPropagation(); removeMemo(${JSON.stringify(m.fp)}, ${JSON.stringify(m.text)})" title="从网站移除（飞书保留归档）">移除</button>
         </div>
       `).join('');
     }
@@ -4446,6 +4515,7 @@
               <div class="reclassify-menu" style="display:none;position:absolute;bottom:100%;right:0;background:white;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.15);padding:8px;z-index:10;gap:4px;flex-wrap:wrap;max-width:200px;">
                 <button class="reclassify-opt task" onclick="reclassifyJot('${item.id}','task')">📋 临时任务</button>
                 <button class="reclassify-opt break" onclick="reclassifyJot('${item.id}','break')">🌱 换个脑子</button>
+                ${isToggle && !/^\s*🌱/.test(String(item.text||'')) ? `<button class="reclassify-opt memo-opt" onclick="moveJotToMemo(${JSON.stringify(item.id)}, ${JSON.stringify(item.text)}, ${JSON.stringify(item.date || '')})">📌 移入长期任务</button>` : ''}
               </div>
               <button class="reclassify-btn" onclick="showReclassifyMenu(this, '${item.id}')" title="重新分类" style="background:none;border:none;cursor:pointer;font-size:0.7rem;padding:2px 5px;border-radius:6px;color:var(--ink-faint);transition:all 0.2s;">🔄</button>
               <button onclick="deleteJot(${JSON.stringify(item.id)}, ${JSON.stringify(item.text)})" title="删除" style="background:none;border:none;cursor:pointer;font-size:0.7rem;padding:2px 5px;border-radius:6px;color:var(--ink-faint);transition:all 0.2s;">🗑️</button>

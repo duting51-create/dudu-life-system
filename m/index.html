@@ -2683,7 +2683,7 @@
     </div>
   </section>
 
-  <script src="cloud-sync.js?v=sync-20261211-1543" defer></script>
+  <script src="cloud-sync.js?v=sync-20261211-1600" defer></script>
   <script src="feishu_data/dashboard_data.js?v=data-20261211-1543" defer></script>
   <script src="feishu_data/extra_data.js?v=extra-20261211-1543" defer></script>
   <script src="reminder.js?v=remind-20261211-1543" defer></script>
@@ -3437,6 +3437,19 @@
 
       // 长期任务 = 飞书表格 D列（备忘提醒）→ DASHBOARD_DATA.memos.items
       const rawMemos = (window.DASHBOARD_DATA && window.DASHBOARD_DATA.memos && window.DASHBOARD_DATA.memos.items) || MEMOS_DATA?.items || [];
+      // 显示对齐电脑版：读跨设备同步的划掉态(done)与移除墓碑(removed)，按 fp 过滤/标记。
+      // 只做显示，不加任何操作按钮（用户只在电脑版操作）。不调用第二块的 nm/sv，避免跨块依赖。
+      var doneMap = {}, removedMap = {};
+      try { doneMap = JSON.parse(localStorage.getItem('dudu_memo_done') || '{}') || {}; } catch (e) {}
+      try { removedMap = JSON.parse(localStorage.getItem('dudu_memo_removed') || '{}') || {}; } catch (e) {}
+      function _memoFp(text) {
+        return String(text || '').trim()
+          .replace(/^\d+[.、）)]\s*/, '')
+          .replace(/^💡\s*/, '')
+          .replace(/\s+/g, ' ')
+          .replace(/[~✅]/g, '')
+          .toLowerCase();
+      }
       const memos = [];
       for (const item of rawMemos) {
         if (!item.text) continue;
@@ -3453,10 +3466,12 @@
           clean = clean.replace(/^[❶❷❸❹❺❻❼❽❾❿]+\s*/, '');
           clean = clean.trim();
           if (!clean || clean.startsWith('🌿全部待做事项')) continue;
-          memos.push({ text: clean, done: false });
+          const fp = _memoFp(clean);
+          if (removedMap[fp]) continue;
+          memos.push({ text: clean, done: !!doneMap[fp] });
         }
       }
-      const list = memos.slice(0, 10);
+      const list = memos.filter(m => !m.done).slice(0, 10);
 
       if (!list.length) {
         container.innerHTML = '<div style="color:var(--ink-faint);font-size:0.82rem;text-align:center;padding:1.5rem 0;">暂无长期任务 📝</div>';

@@ -16,6 +16,8 @@ function stateKeyFor(request) {
 
 const TYPE_CONFIG = {
   inspiration: { column: "D", index: 3, marker: "💡" },
+  // 12/11 备忘提醒：与灵感同在 D 列，但不带 💡 前缀（renderLatestMemos 只认无 💡 的行）
+  memo: { column: "D", index: 3, marker: "" },
   task: { column: "E", index: 4, marker: "" },
   harvest: { column: "F", index: 5, marker: "" },
   mood: { column: "G", index: 6, marker: "" },
@@ -816,6 +818,65 @@ async function mutateInspiration(env, body) {
         sourceIndex: lines.length - 1,
       },
     };
+  }
+
+  // 🔥 12/11「临时任务 → 长期任务(备忘)」独立动作：
+  // 把当天 E 列那条临时任务删掉，并在当天 D 列追加一条「不带💡」的备忘（=备忘提醒，不是灵感）。
+  // 完全独立于下方 done/undone/delete/reclassify 的共用定位逻辑，不碰 inspiration 类型。
+  // 每一步都回读校验，避免划掉态/其它行被误改。
+  if (action === "move-to-memo") {
+    const text = String(body.text || "").trim();
+    if (!text) throw new Error("内容不能为空");
+    const srcColumn = "E", srcIndex3 = 4;
+    const dstColumn = "D", dstIndex3 = 3;
+
+    // 读当天 E 列（带样式），按 id 的 sourceIndex 精确定位；无 id 则按文本兜底找未划掉的匹配项
+    let eLines = getColumnLinesWithStyle(row[srcIndex3]);
+    let srcIdx = -1;
+    if (body.id) {
+      try {
+        const parsed = parseItemId(body.id);
+        if (parsed.column === srcColumn && parsed.rowNumber === rowNumber) srcIdx = parsed.sourceIndex;
+      } catch (e) { srcIdx = -1; }
+    }
+    if (srcIdx < 0 || srcIdx >= eLines.length) {
+      const norm = stripLeadingNumber(text).trim();
+      srcIdx = eLines.findIndex((l) => !l.struck && stripLeadingNumber(l.raw).trim() === norm);
+    }
+    if (srcIdx < 0 || srcIdx >= eLines.length) throw new Error("临时任务已变化，请刷新后重试");
+
+    // 删 E 列那条（保留其它行的 struck 状态）
+    const eRebuilt = eLines
+      .filter((_, i) => i !== srcIdx)
+      .map((l) => ({ text: stripLeadingNumber(l.raw), struck: l.struck === true }));
+    await writeLinesRich(env, token, srcColumn, rowNumber, eRebuilt);
+
+    // 读最新 D 列，追加一条无💡备忘；保留已有行各自的 struck 状态
+    const freshRows = await readSheet(env, token);
+    const freshRow = freshRows[rowNumber - 1] || [];
+    let dLines = getColumnLinesWithStyle(freshRow[dstIndex3]).map((l) => ({
+      text: stripLeadingNumber(l.raw),
+      struck: l.struck === true,
+    }));
+    if (!dLines.some((l) => !l.struck && stripLeadingNumber(l.text).replace(/^💡\s*/, "").trim() === text)) {
+      dLines.push({ text: text, struck: false });
+    }
+    await writeLinesRich(env, token, dstColumn, rowNumber, dLines);
+
+    // 回读校验：E 列已删、D 列已有该备忘
+    const verifyRows = await readSheet(env, token);
+    const verifyRow = verifyRows[rowNumber - 1] || [];
+    const eAfter = parseLines(verifyRow[srcIndex3]);
+    const dAfter = parseLines(verifyRow[dstIndex3]);
+    // 用「行数减少」判断删除成功，避免因 E 列存在同名行而误判；
+    // D 列则确认出现一条无💡、文本匹配的备忘（灵感带💡不算）。
+    const eGone = eAfter.length === eLines.length - 1;
+    const dHas = dAfter.some((t) => {
+      const clean = stripLeadingNumber(t).trim();
+      return !clean.startsWith("💡") && clean.replace(/^💡\s*/, "").trim() === text;
+    });
+    if (!eGone || !dHas) throw new Error("回读校验失败（E列未删或D列未写入），请重试");
+    return { status: "ok", moved: text, row: rowNumber };
   }
 
   // 跨天延续项可能位于「昨天」行：按 id 定位到对应行（今天或昨天），不再强制只能改今天。

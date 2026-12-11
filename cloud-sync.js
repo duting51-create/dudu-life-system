@@ -40,6 +40,9 @@
     'dudu_monthly_goals_updated_at',
     'dudu_invest_gains',
     'dudu_memo_done',
+    'dudu_memo_removed',
+    // 12/11 移入长期任务的本地补充项（跨设备同步，与飞书 D 列按 fp 去重）
+    'dudu_memo_local_added',
     'dudu_mortgage_balance',
     'dudu_movies_wish',
     'dudu_movies_collect',
@@ -719,7 +722,7 @@
           return;
         }
 
-        if (key === 'dudu_memo_done') {
+        if (key === 'dudu_memo_done' || key === 'dudu_memo_removed') {
           // 长期任务「已完成(划掉)」标记集：以文本指纹为键，done 只增不减(OR 合并)，
           // 任一端标记过完成，所有设备都不再展示该项(渲染时按 fp 过滤)。
           var doneA = (cloudValue && typeof cloudValue === 'object') ? cloudValue : {};
@@ -1306,6 +1309,14 @@
           .catch(function () {});
         return;
       }
+      // 12/11 移入长期任务补写项：必须走 move-to-memo 专用动作，绝不能掉进下面的 create 分支
+      // （否则 E 列那条本该删除的临时任务会被重新 create 回来）
+      if (it.action === 'move-to-memo') {
+        _workerFeishu('POST', { action: 'move-to-memo', id: it.jotId || '', text: it.text, date: it.date || '' })
+          .then(function (wres) { if (wres.ok) _dequeueFeishuPending(it.id, true); })
+          .catch(function () {});
+        return;
+      }
       // create 补写项：只和「它创建那天」的飞书行比对，历史同名不再干扰今天的重复任务
       var ownDay = _pendingDateStr(it.ts);
       var dayTexts = liveTextsByDate[ownDay] || {};
@@ -1496,6 +1507,32 @@
         }).then(function (wres) {
           if (wres.ok) return { status: 'ok', via: 'worker', data: wres.data };
           throw new Error((wres.data && wres.data.message) || '飞书写入失败');
+        });
+      }
+
+      // 12/11 临时任务移入长期任务(备忘)：删 E 列 + 当天 D 列写无💡备忘，直连 Worker，失败入队重试
+      if (action === 'move-to-memo') {
+        return _workerFeishu('POST', {
+          action: 'move-to-memo',
+          id: payload.id,
+          text: payload.text,
+          date: payload.date
+        }).then(function (wres) {
+          if (wres.ok) return { status: 'ok', via: 'worker', data: wres.data };
+          // 失败入队，等下次 refresh 补写（按 text 定位兜底）
+          try {
+            var arr = JSON.parse(localStorage.getItem('dudu_feishu_pending') || '[]');
+            if (!Array.isArray(arr)) arr = [];
+            var key = 'move-memo:' + _normalizeJotText(payload.text);
+            if (!arr.some(function (x) { return x && x.id === key; })) {
+              arr.push({ id: key, action: 'move-to-memo', type: 'task', jotId: payload.id, text: payload.text, date: payload.date, ts: Date.now() });
+              localStorage.setItem('dudu_feishu_pending', JSON.stringify(arr));
+              if (window.CloudSync) window.CloudSync.saveNow();
+            }
+          } catch (e) {}
+          return { status: 'ok', deferred: true };
+        }).catch(function () {
+          return { status: 'ok', deferred: true };
         });
       }
 
