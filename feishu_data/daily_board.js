@@ -1,81 +1,32 @@
 window.DAILY_BOARD = {
-  "updated_at": "2026-12-11T01:00:43.438Z",
-  "date": "2026-12-11",
+  "updated_at": "2026-12-12T01:00:43.428Z",
+  "date": "2026-12-12",
   "source": "cloudflare-worker",
   "tasks": {
-    "date": "12月11日",
+    "date": "12月12日",
     "items": [
       {
-        "id": "p_20261210_13c635",
+        "id": "p_20261211_a0f6c4",
         "text": "两个麦克风都到了，研究对比3个麦克风的收音效果",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "id": "p_20261210_4b05cf",
-        "text": "深度学习股票投资文档",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "id": "p_20261210_afb088",
-        "text": "研究好我的持仓股票，确定后续的策略",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "id": "p_20261210_a09135",
-        "text": "学习博主的低丸子头扎发",
         "done": false,
         "cancelled": false,
         "priority": "low"
       }
     ],
-    "raw_text": "1.两个麦克风都到了，研究对比3个麦克风的收音效果\n2.深度学习股票投资文档\n3.研究好我的持仓股票，确定后续的策略\n4.学习博主的低丸子头扎发",
+    "raw_text": "1.两个麦克风都到了，研究对比3个麦克风的收音效果",
     "tasks": [
       {
-        "id": "p_20261210_13c635",
+        "id": "p_20261211_a0f6c4",
         "text": "两个麦克风都到了，研究对比3个麦克风的收音效果",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "id": "p_20261210_4b05cf",
-        "text": "深度学习股票投资文档",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "id": "p_20261210_afb088",
-        "text": "研究好我的持仓股票，确定后续的策略",
-        "done": false,
-        "cancelled": false,
-        "priority": "low"
-      },
-      {
-        "id": "p_20261210_a09135",
-        "text": "学习博主的低丸子头扎发",
         "done": false,
         "cancelled": false,
         "priority": "low"
       }
     ],
-    "raw_tasks_text": "1.两个麦克风都到了，研究对比3个麦克风的收音效果\n2.深度学习股票投资文档\n3.研究好我的持仓股票，确定后续的策略\n4.学习博主的低丸子头扎发"
+    "raw_tasks_text": "1.两个麦克风都到了，研究对比3个麦克风的收音效果"
   },
   "inspirations": {
     "items": [
-      {
-        "date": "7月8日",
-        "inspiration": "",
-        "harvest": "",
-        "task": "",
-        "mood": ""
-      },
       {
         "date": "7月9日",
         "inspiration": "",
@@ -388,7 +339,7 @@ window.DAILY_BOARD = {
         "date": "11月16日",
         "inspiration": "",
         "harvest": "",
-        "task": "1.把账号信息和数据整理到表格，每周进行数据分析，当成工作来做\n2.备忘录的灵感，分类做一下整理\n3.灵感记录，可以搭建一个工作台，便于 AI 帮我串联所有素材\n4.做一个备孕工作台，目前的功课希望有打卡和备孕知识",
+        "task": "1.把账号信息和数据整理到表格，每周进行数据分析，当成工作来做\n2.备忘录的灵感，分类做一下整理\n3.灵感记录，可以搭建一个工作台，便于 AI 帮我串联所有素材",
         "mood": ""
       },
       {
@@ -488,9 +439,16 @@ window.DAILY_BOARD = {
         "harvest": "",
         "task": "1.验孕棒自白换个画风，找一下好看的漫画风格",
         "mood": ""
+      },
+      {
+        "date": "12月11日",
+        "inspiration": "",
+        "harvest": "",
+        "task": "",
+        "mood": ""
       }
     ],
-    "last_updated": "12月9日",
+    "last_updated": "12月11日",
     "today_updated": false,
     "done_map": {
       "inspiration:ima 知识库，一个共享知识库里的内容，是否可以部分开放？比如有人买读书笔记，我就只开放这几个文件夹📂，有人买产后恢复运动，我就开放相应的文件——不能隐藏文件夹，只能隐藏单个文件": true,
@@ -535,6 +493,11 @@ window.DAILY_BOARD = {
   "memos": {
     "items": [
       {
+        "date": "12月11日",
+        "text": "做一个备孕工作台，目前的功课希望有打卡和备孕知识",
+        "id": "memo_153_0"
+      },
+      {
         "date": "11月20日",
         "text": "【汪崽小杜】封面点击率依次是求助帖、图鉴、流产、之前那版和最新版本，先尝试流产那版和纯图片看看效果",
         "id": "memo_134_0"
@@ -578,11 +541,6 @@ window.DAILY_BOARD = {
         "date": "9月12日",
         "text": "\udcdd随时记录自己的灵感到备忘录",
         "id": "memo_78_0"
-      },
-      {
-        "date": "9月2日",
-        "text": "每次做选题，最多10条，太多了后面都会变化没必要，可以收集但是没必要一下子做太多。",
-        "id": "memo_68_0"
       }
     ],
     "total": 10
